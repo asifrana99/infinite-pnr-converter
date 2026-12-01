@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function Footer() {
   return (
     <footer className="mt-16 bg-navy text-blue-100 print:hidden">
@@ -5,12 +7,25 @@ export function Footer() {
         <div>
           <p className="text-base font-semibold text-white">Infinite Journey</p>
           <p className="mt-2">Free PNR converter for travel agents.</p>
-          <p className="mt-3">
-            <a href="tel:+923111147247" className="font-medium text-white underline-offset-4 hover:underline">
+          <p className="mt-2 flex gap-4">
+            <Link href="/airlines" className="inline-block py-2 text-white underline-offset-4 hover:underline">
+              Airlines
+            </Link>
+            <Link href="/airports" className="inline-block py-2 text-white underline-offset-4 hover:underline">
+              Airports
+            </Link>
+          </p>
+          <p className="mt-2 flex flex-col items-start">
+            <a
+              href="tel:+923111147247"
+              className="inline-block py-2 font-medium text-white underline-offset-4 hover:underline"
+            >
               03111 147 247
             </a>
-            <br />
-            <a href="https://infinitejourney.com.pk/" className="text-white underline-offset-4 hover:underline">
+            <a
+              href="https://infinitejourney.com.pk/"
+              className="inline-block py-2 text-white underline-offset-4 hover:underline"
+            >
               infinitejourney.com.pk
             </a>
           </p>

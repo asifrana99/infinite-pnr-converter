@@ -16,3 +16,12 @@ export const findAirline = (code: string) => byIata.get(code.trim().toUpperCase(
 /** Every record for a code (shared codes exist in the wild), preferred first. */
 export const findAirlines = (code: string): readonly Airline[] => byIata.get(code.trim().toUpperCase()) ?? [];
 export const allAirlines = (): readonly Airline[] => AIRLINES;
+
+/** Every distinct IATA code (one /airline/{code} page each). */
+export const airlineCodes = (): string[] => [...byIata.keys()];
+/** Preferred record per code for a country, sorted by name. */
+export const airlinesInCountry = (countryCode: string): Airline[] =>
+  [...byIata.values()]
+    .map((list) => list[0])
+    .filter((a) => a.countryCode === countryCode)
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));

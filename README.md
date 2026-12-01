@@ -40,7 +40,9 @@ data/              curated inputs: airline-overrides.json, airport-overrides.jso
 scripts/           data pipeline: fetch-sources.mts, build-data.mts, lib/
 src/types/         pnr.ts itinerary.ts
 src/lib/format/    text layouts, journeys, dates, passenger names (shared by screen, copy and .txt)
-src/app/           Next.js App Router: converter home page
+src/app/           Next.js App Router: converter (/), /airlines, /airline/[iata], /airports, /airport/[iata],
+                   /country/[slug], sitemap.ts, robots.ts, not-found.tsx
+src/proxy.ts       308 lowercase redirects and real 404s for detail routes (keys: src/data/route-keys.json)
 src/components/    pnr/ (editor, issues, options, agency), itinerary/ (cards, table, editor), layout/, home/
 tests/             Vitest          e2e/   Playwright
 ```
@@ -60,4 +62,7 @@ Fix data in `data/*-overrides.json`, never by hand-editing `src/data/`. Licences
 
 ## Status
 
-Milestones 1 (foundation), 2 (data) and 3 (converter UI) complete. Next: 4 (WhatsApp, print, PDF). Original engine notes: `README.engine.md`.
+Milestones 1–5 complete (foundation, data, converter UI, sharing, directories). Next: 6 (content, hardening, deploy).
+
+Set `NEXT_PUBLIC_SITE_URL` to the final domain before deploying: canonical URLs, the sitemap and JSON-LD use it
+(fallback: https://pnr.infinitejourney.com.pk). Original engine notes: `README.engine.md`.

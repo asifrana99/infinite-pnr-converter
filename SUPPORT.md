@@ -39,6 +39,17 @@ the biggest accuracy gain still available.
 | Branded PDF (A4, real selectable text, embedded Inter font, page X of Y on every page; flights never split) | unit tested with an 8-segment, 5-passenger booking + browser download test |
 | Print (itinerary only, branding kept)                                                                       | browser tested                                                             |
 
+## Directories (Milestone 5)
+
+| Feature                                                                                                    | Status                                                         |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| /airlines: search by name, IATA, ICAO, callsign, country; country filter; show more; copy code             | unit + browser tested                                          |
+| /airports: search by city, name, IATA, ICAO, country; country, size and sort filters; size tags; copy code | unit + browser tested                                          |
+| /airline/{code} (every code), /airport/{code} (large + medium), /country/{slug}: static pages with JSON-LD | browser tested; 5,777 pages prerendered                        |
+| Uppercase URLs redirect (308); unknown codes and small airfields return 404                                | unit + browser tested                                          |
+| sitemap.xml (all detail pages) and robots.txt                                                              | unit + browser tested                                          |
+| Lighthouse SEO                                                                                             | 100 on home, both directories and sample detail pages (mobile) |
+
 ## Not supported yet (v2)
 
 Airline confirmation emails, baggage screenshots (OCR), fare lines, ticket numbers.

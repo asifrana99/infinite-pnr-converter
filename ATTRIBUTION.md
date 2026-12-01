@@ -40,6 +40,12 @@ The PDF embeds **Inter** (Regular and SemiBold, static TTF from https://github.c
 Copyright (c) 2016 The Inter Project Authors, licensed under the SIL Open Font License 1.1. The full licence
 is shipped next to the font files in `public/fonts/Inter-OFL.txt`.
 
+## Flags
+
+Country flags are SVGs from **flag-icons** (https://github.com/lipis/flag-icons), MIT licence,
+Copyright (c) 2013 Panayiotis Lipiridis. Only the flags for listed countries are copied to `public/flags/`
+by `npm run data:build`; the licence is copied alongside as `public/flags/LICENSE-flag-icons.txt`.
+
 ## Logos
 
 No airline logos are bundled. Logos may be added only from a licensed source (see `data/logos.json`);

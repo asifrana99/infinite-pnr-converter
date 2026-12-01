@@ -33,12 +33,13 @@ export function PnrConverter() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const outputRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    let live = true;
-    import("@/lib/pnr/engine").then((m) => live && setEngine(m)).catch(() => live && setEngineFailed(true));
-    return () => {
-      live = false;
-    };
+  // Parser + ~170 KB airport data load on first intent (focus, touch or hover on the editor), not on
+  // page load: this keeps the page responsive on phones until the agent actually starts.
+  const engineRequested = useRef(false);
+  const loadEngine = useCallback(() => {
+    if (engineRequested.current) return;
+    engineRequested.current = true;
+    import("@/lib/pnr/engine").then(setEngine, () => setEngineFailed(true));
   }, []);
 
   useEffect(() => {
@@ -115,17 +116,26 @@ export function PnrConverter() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start print:block">
-      <div className="space-y-5 lg:sticky lg:top-4 print:hidden">
+      <div
+        className="space-y-5 lg:sticky lg:top-4 print:hidden"
+        onFocus={loadEngine}
+        onPointerDown={loadEngine}
+        onPointerEnter={loadEngine}
+      >
         <PnrEditor
           ref={textareaRef}
           value={input}
-          onChange={setInput}
+          onChange={(v) => {
+            loadEngine();
+            setInput(v);
+          }}
           onConvert={convertNow}
           onClear={() => {
             loadText("");
             textareaRef.current?.focus();
           }}
           onSample={(id) => {
+            loadEngine();
             setGds("auto");
             loadText(SAMPLE_PNRS[id].text);
             showOutput();

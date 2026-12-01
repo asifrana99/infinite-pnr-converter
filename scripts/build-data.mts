@@ -1,6 +1,6 @@
 // Builds src/data/*.json from the cached open datasets + curated overrides in data/.
 // Usage: npm run data:build   (after npm run data:fetch)
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import tzLookup from "@photostructure/tz-lookup";
 import { isValidZone, utcToLocal } from "../src/lib/aviation/timezones";
@@ -106,6 +106,47 @@ writeFileSync(join(OUT, "airports.json"), `{"zones":${JSON.stringify(zones)},\n"
 writeFileSync(join(OUT, "airports-directory.json"), lines(airports) + "\n");
 writeFileSync(join(OUT, "airlines.json"), lines(airlines) + "\n");
 writeFileSync(join(OUT, "countries.json"), lines(countries) + "\n");
+
+// Directory search index (loaded by /airports after first paint): compact rows
+// [iata, icao, name, city, countryCode, zoneIndex, type, lat, lon]; coordinates rounded to ~1 km.
+const indexRows = airports.map((a) => [
+  a.iata,
+  a.icao ?? "",
+  a.name,
+  a.city,
+  a.countryCode,
+  zoneIdx.get(a.timeZone),
+  TYPE_CODE[a.type!],
+  Math.round(a.lat! * 100) / 100,
+  Math.round(a.lon! * 100) / 100,
+]);
+writeFileSync(
+  join(OUT, "airports-index.json"),
+  `{"zones":${JSON.stringify(zones)},\n"airports":${lines(indexRows)}}\n`,
+);
+
+// Valid detail-page keys for src/proxy.ts (it must stay small: it cannot load the full datasets).
+const routeKeys = {
+  airlines: [...new Set(airlines.map((a) => a.iata.toLowerCase()))].sort(),
+  airports: airports.filter((a) => a.type === "large" || a.type === "medium").map((a) => a.iata.toLowerCase()),
+  countries: countries.map((c) => c.slug),
+};
+writeFileSync(join(OUT, "route-keys.json"), JSON.stringify(routeKeys) + "\n");
+
+// Flags (flag-icons, MIT): copy only the SVGs for countries we list. Emoji flags do not render on Windows.
+const FLAG_SRC = "node_modules/flag-icons/flags/4x3";
+const FLAG_OUT = "public/flags";
+rmSync(FLAG_OUT, { recursive: true, force: true });
+mkdirSync(FLAG_OUT, { recursive: true });
+const missingFlags: string[] = [];
+for (const c of countries) {
+  const f = `${c.code.toLowerCase()}.svg`;
+  if (existsSync(join(FLAG_SRC, f))) copyFileSync(join(FLAG_SRC, f), join(FLAG_OUT, f));
+  else missingFlags.push(c.code);
+}
+copyFileSync("node_modules/flag-icons/LICENSE", join(FLAG_OUT, "LICENSE-flag-icons.txt"));
+if (missingFlags.length) console.warn(`No flag SVG for: ${missingFlags.join(", ")} (shown without a flag)`);
+console.log(`flags: ${readdirSync(FLAG_OUT).filter((f) => f.endsWith(".svg")).length} copied`);
 
 const fetched = existsSync(join(CACHE_DIR, "sources.json"))
   ? readJson<Record<string, { sha256: string; fetchedAt: string }>>(join(CACHE_DIR, "sources.json"))

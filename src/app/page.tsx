@@ -3,6 +3,7 @@ import { PnrConverter } from "@/components/pnr/PnrConverter";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { ReferenceTables } from "@/components/home/ReferenceTables";
 import { Faq } from "@/components/home/Faq";
+import { DirectoryTeasers } from "@/components/home/DirectoryTeasers";
 
 const CHIPS = [
   { icon: Lock, text: "Runs in your browser" },
@@ -40,6 +41,7 @@ export default function Home() {
         </div>
         <HowItWorks />
         <ReferenceTables />
+        <DirectoryTeasers />
         <Faq />
       </main>
     </>

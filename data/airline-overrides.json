@@ -260,6 +260,26 @@
       "iata": "ZA",
       "name": "Access Air",
       "reason": "Ceased operations 2001"
+    },
+    {
+      "iata": "ED",
+      "name": "Airblue",
+      "reason": "Old code; Airblue now flies as PA"
+    },
+    {
+      "iata": "CT",
+      "name": "Alitalia Cityliner",
+      "reason": "Ceased with Alitalia 2021"
+    },
+    {
+      "iata": "XM",
+      "name": "Alitalia Express",
+      "reason": "Merged into Alitalia; ceased"
+    },
+    {
+      "iata": "YK",
+      "name": "Cyprus Turkish Airlines",
+      "reason": "Ceased operations 2010"
     }
   ]
 }
