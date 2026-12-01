@@ -32,7 +32,10 @@ npm run dev                  # http://localhost:3000
 
 ```
 src/lib/pnr/       parser.ts detector.ts passengers.ts shared.ts itinerary.ts classes.ts statuses.ts issues.ts gds/*
-src/lib/aviation/  airports.ts airlines.ts (SEED data until Milestone 2) timezones.ts (DST-aware, no dependency)
+src/lib/aviation/  airports.ts airlines.ts countries.ts airports-directory.ts timezones.ts (DST-aware, no dependency)
+src/data/          generated JSON (committed): airports, airports-directory, airlines, countries, meta
+data/              curated inputs: airline-overrides.json, airport-overrides.json, logos.json; reports/
+scripts/           data pipeline: fetch-sources.mts, build-data.mts, lib/
 src/types/         pnr.ts itinerary.ts
 src/app/           Next.js App Router (placeholder home until Milestone 3)
 tests/             Vitest
@@ -40,6 +43,17 @@ tests/             Vitest
 
 Parsing and calculation are pure functions in `src/lib` with no React. The UI only renders `Itinerary` objects.
 
+## Data refresh
+
+```bash
+npm run data          # = data:fetch (downloads to .cache/, git-ignored) + data:build
+```
+
+The build fails if there are fewer than 9,000 airports or 750 airlines, a duplicate airport code, or an
+invalid time zone. Review `data/reports/data-build-report.md` after every refresh (duplicates, time-zone
+decisions, ceased/replaced airlines, shared codes) and commit the regenerated `src/data/` files.
+Fix data in `data/*-overrides.json`, never by hand-editing `src/data/`. Licences: [ATTRIBUTION.md](ATTRIBUTION.md).
+
 ## Status
 
-Milestone 1 (foundation) complete. Original engine notes: `README.engine.md`.
+Milestone 1 (foundation) and Milestone 2 (data) complete. Original engine notes: `README.engine.md`.

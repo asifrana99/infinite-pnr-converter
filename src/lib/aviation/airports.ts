@@ -1,165 +1,35 @@
-import type { Airport } from "../../types/itinerary";
+import type { Airport, AirportType } from "../../types/airport";
+import data from "../../data/airports.json";
+import { countryName } from "./countries";
+
 /**
- * SEED DATA ONLY (14 airports: enough to run and test the converter; SYD/LAX cover date-line tests).
- * Replace with a full dataset (e.g. mwgg/Airports, ~9k records) using the same shape;
- * lookups are keyed by IATA so large datasets stay O(1).
+ * Converter airport data: ~9,000 airports with an IATA code (OurAirports, public domain), time zones
+ * validated at build time. Compact rows [iata, name, city, countryCode, zoneIndex, type]; the full
+ * records (ICAO, coordinates) live in airports-directory.json for the directory pages.
+ * Regenerate with `npm run data`. Unknown codes return undefined: never invent an airport.
  */
-const SEED: Airport[] = [
-  {
-    iata: "LHE",
-    icao: "OPLA",
-    name: "Allama Iqbal International Airport",
-    city: "Lahore",
-    country: "Pakistan",
-    countryCode: "PK",
-    lat: 31.5216,
-    lon: 74.4036,
-    timeZone: "Asia/Karachi",
-  },
-  {
-    iata: "KHI",
-    icao: "OPKC",
-    name: "Jinnah International Airport",
-    city: "Karachi",
-    country: "Pakistan",
-    countryCode: "PK",
-    lat: 24.9065,
-    lon: 67.1608,
-    timeZone: "Asia/Karachi",
-  },
-  {
-    iata: "ISB",
-    icao: "OPIS",
-    name: "Islamabad International Airport",
-    city: "Islamabad",
-    country: "Pakistan",
-    countryCode: "PK",
-    lat: 33.5605,
-    lon: 72.8495,
-    timeZone: "Asia/Karachi",
-  },
-  {
-    iata: "DXB",
-    icao: "OMDB",
-    name: "Dubai International Airport",
-    city: "Dubai",
-    country: "United Arab Emirates",
-    countryCode: "AE",
-    lat: 25.2528,
-    lon: 55.3644,
-    timeZone: "Asia/Dubai",
-  },
-  {
-    iata: "AUH",
-    icao: "OMAA",
-    name: "Zayed International Airport",
-    city: "Abu Dhabi",
-    country: "United Arab Emirates",
-    countryCode: "AE",
-    lat: 24.433,
-    lon: 54.6511,
-    timeZone: "Asia/Dubai",
-  },
-  {
-    iata: "DOH",
-    icao: "OTHH",
-    name: "Hamad International Airport",
-    city: "Doha",
-    country: "Qatar",
-    countryCode: "QA",
-    lat: 25.2731,
-    lon: 51.6081,
-    timeZone: "Asia/Qatar",
-  },
-  {
-    iata: "JED",
-    icao: "OEJN",
-    name: "King Abdulaziz International Airport",
-    city: "Jeddah",
-    country: "Saudi Arabia",
-    countryCode: "SA",
-    lat: 21.6796,
-    lon: 39.1565,
-    timeZone: "Asia/Riyadh",
-  },
-  {
-    iata: "MED",
-    icao: "OEMA",
-    name: "Prince Mohammad Bin Abdulaziz Airport",
-    city: "Madinah",
-    country: "Saudi Arabia",
-    countryCode: "SA",
-    lat: 24.5534,
-    lon: 39.7051,
-    timeZone: "Asia/Riyadh",
-  },
-  {
-    iata: "IST",
-    icao: "LTFM",
-    name: "Istanbul Airport",
-    city: "Istanbul",
-    country: "Türkiye",
-    countryCode: "TR",
-    lat: 41.2753,
-    lon: 28.7519,
-    timeZone: "Europe/Istanbul",
-  },
-  {
-    iata: "LHR",
-    icao: "EGLL",
-    name: "London Heathrow Airport",
-    city: "London",
-    country: "United Kingdom",
-    countryCode: "GB",
-    lat: 51.4706,
-    lon: -0.4619,
-    timeZone: "Europe/London",
-  },
-  {
-    iata: "MAN",
-    icao: "EGCC",
-    name: "Manchester Airport",
-    city: "Manchester",
-    country: "United Kingdom",
-    countryCode: "GB",
-    lat: 53.3537,
-    lon: -2.275,
-    timeZone: "Europe/London",
-  },
-  {
-    iata: "JFK",
-    icao: "KJFK",
-    name: "John F. Kennedy International Airport",
-    city: "New York",
-    country: "United States",
-    countryCode: "US",
-    lat: 40.6398,
-    lon: -73.7789,
-    timeZone: "America/New_York",
-  },
-  {
-    iata: "SYD",
-    icao: "YSSY",
-    name: "Sydney Kingsford Smith Airport",
-    city: "Sydney",
-    country: "Australia",
-    countryCode: "AU",
-    lat: -33.9461,
-    lon: 151.1772,
-    timeZone: "Australia/Sydney",
-  },
-  {
-    iata: "LAX",
-    icao: "KLAX",
-    name: "Los Angeles International Airport",
-    city: "Los Angeles",
-    country: "United States",
-    countryCode: "US",
-    lat: 33.9425,
-    lon: -118.4081,
-    timeZone: "America/Los_Angeles",
-  },
-];
-const byIata = new Map(SEED.map((a) => [a.iata, a]));
-export const findAirport = (code: string) => byIata.get(code.toUpperCase());
-export const allAirports = () => SEED;
+type Row = [iata: string, name: string, city: string, countryCode: string, zone: number, type: string];
+const COMPACT = data as unknown as { zones: string[]; airports: Row[] };
+const TYPES: Record<string, AirportType> = { L: "large", M: "medium", S: "small", H: "heliport", W: "seaplane" };
+
+let index: Map<string, Airport> | undefined;
+function getIndex() {
+  if (!index) {
+    index = new Map();
+    for (const [iata, name, city, cc, zone, type] of COMPACT.airports)
+      index.set(iata, {
+        iata,
+        name,
+        city,
+        countryCode: cc,
+        country: countryName(cc) ?? cc,
+        timeZone: COMPACT.zones[zone],
+        type: TYPES[type],
+      });
+  }
+  return index;
+}
+
+export const findAirport = (code: string) => getIndex().get(code.trim().toUpperCase());
+export const allAirports = (): Airport[] => [...getIndex().values()];
+export const airportCount = () => COMPACT.airports.length;

@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-01",
+  "counts": {
+    "airports": 9054,
+    "majorAirports": 4571,
+    "airlines": 969,
+    "airlineCodes": 960,
+    "countries": 239,
+    "timeZones": 384
+  },
+  "timeZoneSources": {
+    "mwgg": 7564,
+    "coordinates": 1432,
+    "country": 43,
+    "override": 15
+  },
+  "timeZoneUnresolved": 1,
+  "sources": [
+    {
+      "name": "OurAirports",
+      "url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+      "licence": "Public domain",
+      "homepage": "https://ourairports.com/data/",
+      "sha256": "e58eba02c17ac4eff25b6b08ee15f9185c3eb15c77b7b44023004aee3f3af923",
+      "fetchedAt": "2026-12-01"
+    },
+    {
+      "name": "OurAirports",
+      "url": "https://davidmegginson.github.io/ourairports-data/countries.csv",
+      "licence": "Public domain",
+      "homepage": "https://ourairports.com/data/",
+      "sha256": "2a9dbee691125b0cdb8ceb5fe227c48c903f99c488963b8e53e2ab366521c639",
+      "fetchedAt": "2026-12-01"
+    },
+    {
+      "name": "mwgg/Airports (time zones)",
+      "url": "https://raw.githubusercontent.com/mwgg/Airports/master/airports.json",
+      "licence": "MIT",
+      "homepage": "https://github.com/mwgg/Airports",
+      "sha256": "a7754cbe722ea21f0f9ab1ef07f4f07ee1e85b9cc99191ebde0b49fabb3c149a",
+      "fetchedAt": "2026-12-01"
+    },
+    {
+      "name": "OpenFlights",
+      "url": "https://raw.githubusercontent.com/jpatokal/openflights/master/data/airlines.dat",
+      "licence": "Open Database License (ODbL) 1.0",
+      "homepage": "https://openflights.org/data.php",
+      "sha256": "39be1a432e8b04ebc12860c29281c974a9cb52169c82b2456a835d66ab1548a1",
+      "fetchedAt": "2026-12-01"
+    },
+    {
+      "name": "IANA tz database (zone to country table)",
+      "url": "https://raw.githubusercontent.com/eggert/tz/main/zone1970.tab",
+      "licence": "Public domain",
+      "homepage": "https://www.iana.org/time-zones",
+      "sha256": "5f23781702bf51408ff1581daa109ab3b9257fb433b1554e579d92172892c0cf",
+      "fetchedAt": "2026-12-01"
+    },
+    {
+      "name": "IANA tz database (zone to country table)",
+      "url": "https://raw.githubusercontent.com/eggert/tz/main/zone.tab",
+      "licence": "Public domain",
+      "homepage": "https://www.iana.org/time-zones",
+      "sha256": "e2e8e31c4e10f44576c79345e76060591dbb3eef6ce14e006afc8a373caa9593",
+      "fetchedAt": "2026-12-01"
+    }
+  ]
+}

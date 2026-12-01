@@ -1,25 +1,10 @@
 import type { GdsDetectionResult, ParseIssue, ParseNote, Passenger } from "./pnr";
 import type { Cabin } from "../lib/pnr/classes";
 import type { StatusFamily } from "../lib/pnr/statuses";
+import type { Airport } from "./airport";
 
-export interface Airport {
-  iata: string;
-  icao?: string;
-  name: string;
-  city: string;
-  country: string;
-  countryCode: string;
-  lat?: number;
-  lon?: number;
-  timeZone: string;
-}
-export interface Airline {
-  iata: string;
-  icao?: string;
-  name: string;
-  country?: string;
-  website?: string;
-}
+export type { Airport } from "./airport";
+export type { Airline } from "./airline";
 
 export type ArrivalDateSource = "explicit" | "same-day" | "rolled-forward";
 

@@ -1,0 +1,4 @@
+{
+  "$comment": "Registry of licensed airline logo files in /public/airlines/{iata}.svg|png. Add an entry only for a logo we are licensed to use, with its source and licence. Empty = every airline uses the fallback badge.",
+  "logos": {}
+}

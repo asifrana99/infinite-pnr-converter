@@ -2,7 +2,7 @@ import type { Connection, Itinerary, ItinerarySegment } from "../../types/itiner
 import type { ParseIssue, ParseResult } from "../../types/pnr";
 import { findAirline } from "../aviation/airlines";
 import { findAirport } from "../aviation/airports";
-import { localToUtc, pad, utcToLocal } from "../aviation/timezones";
+import { isValidZone, localToUtc, pad, utcToLocal } from "../aviation/timezones";
 import { typicalCabin } from "./classes";
 import { statusInfo } from "./statuses";
 
@@ -109,7 +109,8 @@ export function buildItinerary(parsed: ParseResult, opts: { now?: Date } = {}): 
         (dateMs(ay, s.arrDate.month, s.arrDate.day) - dateMs(year, s.date.month, s.date.day)) / 86_400_000,
       );
     }
-    if (oa && da) {
+    // A zone this browser's Intl data does not know is treated like an unknown airport (no crash).
+    if (oa && da && isValidZone(oa.timeZone) && isValidZone(da.timeZone)) {
       const dep = localToUtc(year, s.date.month, s.date.day, s.depTime.hour, s.depTime.minute, oa.timeZone);
       const arrAt = (off: number) => {
         const d = new Date(dateMs(year, s.date.month, s.date.day) + off * 86_400_000);

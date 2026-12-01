@@ -1,0 +1,34 @@
+{
+  "$comment": "Field fixes applied on top of OurAirports. Only where the source is wrong or unhelpful for travel agents. Every entry says why; every timeZone override is listed in data/reports/data-build-report.md.",
+  "airports": {
+    "ISB": { "city": "Islamabad", "reason": "OurAirports municipality is Attock; the airport serves Islamabad." },
+    "MED": { "city": "Madinah", "reason": "Spelling used by Pakistani agents and Saudi authorities (source: Medina)." },
+    "PRN": {
+      "timeZone": "Europe/Belgrade",
+      "reason": "Kosovo (XK) is not in the IANA country tables; IANA uses Europe/Belgrade for Pristina."
+    },
+    "DIO": {
+      "timeZone": "America/Nome",
+      "reason": "Little Diomede, Alaska; coordinate lookup returned the Russian side (Asia/Anadyr)."
+    },
+    "HUL": {
+      "timeZone": "America/New_York",
+      "reason": "Houlton, Maine; sources returned the Canadian zone America/Moncton."
+    },
+    "LIZ": { "timeZone": "America/New_York", "reason": "Loring, Maine; coordinate lookup returned America/Moncton." },
+    "RUF": { "timeZone": "Asia/Jayapura", "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea." },
+    "BXM": { "timeZone": "Asia/Jayapura", "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea." },
+    "MDP": { "timeZone": "Asia/Jayapura", "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea." },
+    "CWJ": { "timeZone": "Asia/Shanghai", "reason": "Yunnan, China; coordinate lookup returned Myanmar." },
+    "BBA": {
+      "timeZone": "America/Punta_Arenas",
+      "reason": "Aysen region, Chile: permanent UTC-3 since 2025 (IANA America/Coyhaique). Punta_Arenas has identical offsets and wider browser support."
+    },
+    "GXQ": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
+    "WPA": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
+    "WAP": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
+    "FFU": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
+    "CCH": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
+    "LGR": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." }
+  }
+}

@@ -31,7 +31,7 @@ describe("reference tables", () => {
       expect(h.hint.length, code).toBeGreaterThan(10);
     }
   });
-  test("seed airports all have valid IANA time zones", () => {
+  test("every shipped airport has a valid IANA time zone", () => {
     for (const a of allAirports()) expect(isValidZone(a.timeZone), a.iata).toBe(true);
   });
 });

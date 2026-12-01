@@ -34,5 +34,7 @@ Airline confirmation emails, baggage screenshots (OCR), fare lines, ticket numbe
 
 ## Data
 
-Airports and airlines are **seed data** (14 airports, 11 airlines) until Milestone 2. Codes outside the seed
-show a "not in our database" warning and no duration; nothing is invented.
+Airports: 9,054 with an IATA code (OurAirports), every time zone validated. Airlines: 969 records
+(OpenFlights, active only, plus curated corrections for Pakistani and Gulf carriers). Codes not in the
+data show a "not in our database" warning and no duration; nothing is invented. Sources and licences:
+[ATTRIBUTION.md](ATTRIBUTION.md).

@@ -94,9 +94,15 @@ describe("flight and airline codes", () => {
     expect(p.segments.map((s) => `${s.airlineCode} ${s.flightNumber}`)).toEqual(["9P 8421", "G9 541", "3U 8888"]);
   });
   test("an airline not in the dataset warns but still converts", () => {
-    const it = run("1 9P 8421Y 12OCT M LHEKHI*HK1 900A 1045A");
+    const it = run("1 Q0 8421Y 12OCT M LHEKHI*HK1 900A 1045A");
     expect(it.segments[0].durationMinutes).toBe(105);
+    expect(it.segments[0].airlineName).toBeUndefined();
     expect(it.warnings.some((w) => w.code === "UNKNOWN_AIRLINE")).toBe(true);
+  });
+  test("9P now resolves to Fly Jinnah (curated)", () => {
+    const it = run("1 9P 8421Y 12OCT M LHEKHI*HK1 900A 1045A");
+    expect(it.segments[0].airlineName).toBe("Fly Jinnah");
+    expect(it.warnings.some((w) => w.code === "UNKNOWN_AIRLINE")).toBe(false);
   });
   test("codeshare * markers", () => {
     const a = parsePnr("1  *QR 4567 Y 12OCT 1 LHEDOH HK1  0300 0500").segments[0];

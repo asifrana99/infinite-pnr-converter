@@ -1,0 +1,265 @@
+{
+  "$comment": "Curated corrections to OpenFlights (stale in places). 'upsert' records replace EVERY OpenFlights record with the same IATA code. 'remove' drops OpenFlights records (matched by IATA + name fragment) for airlines that have ceased. Fields left out are unknown to us, never guessed: the owner should fill blanks (ICAO/callsign) from an authoritative source and update verifiedAt.",
+  "verifiedAt": "2026-12-01",
+  "upsert": [
+    {
+      "iata": "PK",
+      "icao": "PIA",
+      "name": "Pakistan International Airlines",
+      "callsign": "PAKISTAN",
+      "countryCode": "PK"
+    },
+    {
+      "iata": "PA",
+      "icao": "ABQ",
+      "name": "Airblue",
+      "callsign": "PAKBLUE",
+      "countryCode": "PK"
+    },
+    {
+      "iata": "PF",
+      "icao": "SIF",
+      "name": "AirSial",
+      "countryCode": "PK"
+    },
+    {
+      "iata": "9P",
+      "icao": "FJL",
+      "name": "Fly Jinnah",
+      "countryCode": "PK"
+    },
+    {
+      "iata": "ER",
+      "icao": "SEP",
+      "name": "SereneAir",
+      "countryCode": "PK"
+    },
+    {
+      "iata": "SV",
+      "icao": "SVA",
+      "name": "Saudia",
+      "callsign": "SAUDIA",
+      "countryCode": "SA"
+    },
+    {
+      "iata": "XY",
+      "icao": "KNE",
+      "name": "flynas",
+      "callsign": "NAS EXPRESS",
+      "countryCode": "SA"
+    },
+    {
+      "iata": "F3",
+      "icao": "FAD",
+      "name": "flyadeal",
+      "countryCode": "SA"
+    },
+    {
+      "iata": "EK",
+      "icao": "UAE",
+      "name": "Emirates",
+      "callsign": "EMIRATES",
+      "countryCode": "AE"
+    },
+    {
+      "iata": "EY",
+      "icao": "ETD",
+      "name": "Etihad Airways",
+      "callsign": "ETIHAD",
+      "countryCode": "AE"
+    },
+    {
+      "iata": "QR",
+      "icao": "QTR",
+      "name": "Qatar Airways",
+      "callsign": "QATARI",
+      "countryCode": "QA"
+    },
+    {
+      "iata": "FZ",
+      "icao": "FDB",
+      "name": "flydubai",
+      "callsign": "SKYDUBAI",
+      "countryCode": "AE"
+    },
+    {
+      "iata": "G9",
+      "icao": "ABY",
+      "name": "Air Arabia",
+      "callsign": "ARABIA",
+      "countryCode": "AE"
+    },
+    {
+      "iata": "WY",
+      "icao": "OMA",
+      "name": "Oman Air",
+      "callsign": "OMAN AIR",
+      "countryCode": "OM"
+    },
+    {
+      "iata": "GF",
+      "icao": "GFA",
+      "name": "Gulf Air",
+      "callsign": "GULF AIR",
+      "countryCode": "BH"
+    },
+    {
+      "iata": "KU",
+      "icao": "KAC",
+      "name": "Kuwait Airways",
+      "callsign": "KUWAITI",
+      "countryCode": "KW"
+    },
+    {
+      "iata": "TK",
+      "icao": "THY",
+      "name": "Turkish Airlines",
+      "callsign": "TURKISH",
+      "countryCode": "TR"
+    },
+    {
+      "iata": "MS",
+      "icao": "MSR",
+      "name": "EgyptAir",
+      "callsign": "EGYPTAIR",
+      "countryCode": "EG"
+    },
+    {
+      "iata": "AZ",
+      "icao": "ITY",
+      "name": "ITA Airways",
+      "countryCode": "IT"
+    },
+    {
+      "iata": "AS",
+      "icao": "ASA",
+      "name": "Alaska Airlines",
+      "callsign": "ALASKA",
+      "countryCode": "US"
+    },
+    {
+      "iata": "AV",
+      "icao": "AVA",
+      "name": "Avianca",
+      "callsign": "AVIANCA",
+      "countryCode": "CO"
+    }
+  ],
+  "remove": [
+    {
+      "iata": "9W",
+      "name": "Jet Airways",
+      "reason": "Ceased operations 2019"
+    },
+    {
+      "iata": "NL",
+      "name": "Shaheen Air",
+      "reason": "Ceased operations 2018"
+    },
+    {
+      "iata": "AB",
+      "name": "Air Berlin",
+      "reason": "Ceased operations 2017"
+    },
+    {
+      "iata": "ZB",
+      "name": "Monarch",
+      "reason": "Ceased operations 2017"
+    },
+    {
+      "iata": "VX",
+      "name": "Virgin America",
+      "reason": "Merged into Alaska Airlines 2018"
+    },
+    {
+      "iata": "4U",
+      "name": "Germanwings",
+      "reason": "Ceased operations 2020"
+    },
+    {
+      "iata": "WW",
+      "name": "WOW",
+      "reason": "Ceased operations 2019"
+    },
+    {
+      "iata": "MT",
+      "name": "Thomas Cook",
+      "reason": "Ceased operations 2019"
+    },
+    {
+      "iata": "BE",
+      "name": "Flybe",
+      "reason": "Ceased operations 2023"
+    },
+    {
+      "iata": "CO",
+      "name": "Continental",
+      "reason": "Merged into United Airlines 2012"
+    },
+    {
+      "iata": "US",
+      "name": "US Airways",
+      "reason": "Merged into American Airlines 2015"
+    },
+    {
+      "iata": "NW",
+      "name": "Northwest",
+      "reason": "Merged into Delta Air Lines 2010"
+    },
+    {
+      "iata": "IT",
+      "name": "Kingfisher",
+      "reason": "Ceased operations 2012"
+    },
+    {
+      "iata": "KA",
+      "name": "Dragonair",
+      "reason": "Became Cathay Dragon; ceased operations 2020"
+    },
+    {
+      "iata": "CP",
+      "name": "Canadian Airlines",
+      "reason": "Merged into Air Canada 2001"
+    },
+    {
+      "iata": "WA",
+      "name": "Western Airlines",
+      "reason": "Merged into Delta Air Lines 1987"
+    },
+    {
+      "iata": "RA",
+      "name": "Royal Nepal",
+      "reason": "Renamed Nepal Airlines 2007 (record kept under new name)"
+    },
+    {
+      "iata": "8Q",
+      "name": "Onur Air",
+      "reason": "Ceased operations 2021"
+    },
+    {
+      "iata": "I9",
+      "name": "Air Italy",
+      "reason": "Ceased operations 2020"
+    },
+    {
+      "iata": "JL",
+      "name": "Japan Airlines Domestic",
+      "reason": "Merged into Japan Airlines 2006"
+    },
+    {
+      "iata": "5D",
+      "name": "Aerolitoral",
+      "reason": "Renamed Aeromexico Connect 2007"
+    },
+    {
+      "iata": "CC",
+      "name": "Macair",
+      "reason": "Ceased operations 2009"
+    },
+    {
+      "iata": "ZA",
+      "name": "Access Air",
+      "reason": "Ceased operations 2001"
+    }
+  ]
+}
