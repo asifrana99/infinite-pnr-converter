@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Infinite Journey PNR Converter: turn GDS bookings into clear itineraries";
@@ -6,6 +8,7 @@ export const contentType = "image/png";
 
 /** Share image for every page (static, generated at build time). */
 export default function OpengraphImage() {
+  const logo = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/brand/infinite-journey-logo-white.png")).toString("base64")}`;
   return new ImageResponse(
     <div
       style={{
@@ -14,31 +17,21 @@ export default function OpengraphImage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#0b1f3a",
+        background: "linear-gradient(135deg, #0b1f3a 0%, #0f2a52 55%, #0b1f3a 100%)",
         color: "#ffffff",
-        padding: 72,
+        padding: 64,
         fontFamily: "sans-serif",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <svg width="96" height="52" viewBox="10 12 44 24">
-          <path
-            d="M14 24c0-5 4-9 9-9 7 0 11 18 18 18 5 0 9-4 9-9s-4-9-9-9c-7 0-11 18-18 18-5 0-9-4-9-9z"
-            stroke="#60a5fa"
-            strokeWidth="4"
-            fill="none"
-            strokeLinecap="round"
-          />
-        </svg>
-        <div style={{ fontSize: 40, fontWeight: 700 }}>Infinite Journey</div>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05 }}>PNR Converter</div>
-        <div style={{ fontSize: 34, color: "#bfdbfe", lineHeight: 1.3 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- rendered by ImageResponse, not the browser */}
+      <img src={logo} alt="" width={264} height={157} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.05 }}>PNR Converter</div>
+        <div style={{ fontSize: 32, color: "#bfdbfe", lineHeight: 1.3 }}>
           Amadeus, Sabre, Galileo and Worldspan bookings to a clear itinerary. Free, and it runs in your browser.
         </div>
       </div>
-      <div style={{ display: "flex", gap: 16, fontSize: 26, color: "#ffffff" }}>
+      <div style={{ display: "flex", gap: 16, fontSize: 26 }}>
         <span>PDF</span>
         <span style={{ color: "#60a5fa" }}>·</span>
         <span>WhatsApp</span>

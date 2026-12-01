@@ -96,6 +96,8 @@ then add the custom domain. Any Node host also works: `npm ci && npm run build &
 - OpenFlights airline data is partly out of date; known ceased airlines are removed but some listed ones may no
   longer operate. Cabin names are the usual meaning of a booking class, not airline-specific.
 - No airline logos (only licensed logos may be added; see `data/logos.json`).
+- Brand: the Infinite Journey logo is in `public/brand/` (colour for the header, white for the footer, PDF and share image).
+  To replace it, keep the same file names and sizes.
 
 ## Licence notes
 

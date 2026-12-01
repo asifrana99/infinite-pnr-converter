@@ -18,5 +18,13 @@ export async function buildItineraryPdf(itinerary: Itinerary, options: DisplayOp
   const preparedOn = formatShortDate(
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
   );
-  return pdf(<ItineraryPdf itinerary={itinerary} options={options} agency={agency} preparedOn={preparedOn} />).toBlob();
+  return pdf(
+    <ItineraryPdf
+      itinerary={itinerary}
+      options={options}
+      agency={agency}
+      preparedOn={preparedOn}
+      brandLogoSrc={`${window.location.origin}/brand/infinite-journey-logo-white.png`}
+    />,
+  ).toBlob();
 }

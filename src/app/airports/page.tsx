@@ -5,7 +5,7 @@ import type { AirportRow } from "@/lib/directory/search";
 import meta from "@/data/meta.json";
 import { AirportDirectory } from "@/components/airports/AirportDirectory";
 import { BrowseByCountry } from "@/components/directory/BrowseByCountry";
-import { Breadcrumbs } from "@/components/directory/Breadcrumbs";
+import { PageHero } from "@/components/layout/PageHero";
 
 export const metadata: Metadata = {
   title: "Airport codes: IATA, ICAO and time zones – Infinite Journey",
@@ -32,35 +32,39 @@ export default function AirportsPage() {
     }));
   const countries = allCountries().filter((c) => c.airports > 0);
   return (
-    <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-      <Breadcrumbs
-        items={[
+    <>
+      <PageHero
+        title="Airport codes directory"
+        crumbs={[
           { name: "Home", path: "/" },
           { name: "Airports", path: "/airports" },
         ]}
+        intro={
+          <>
+            {all.length.toLocaleString("en")} airports with an IATA code, including{" "}
+            {meta.counts.majorAirports.toLocaleString("en")} large and medium airports that have their own page. Search
+            by city, airport name, IATA or ICAO code, or country.
+          </>
+        }
       />
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-navy">Airport codes directory</h1>
-      <p className="mt-2 max-w-3xl text-slate-700">
-        {all.length.toLocaleString("en")} airports with an IATA code, including{" "}
-        {meta.counts.majorAirports.toLocaleString("en")} large and medium airports that have their own page. Search by
-        city, airport name, IATA or ICAO code, or country.
-      </p>
-      <div className="mt-6">
-        <AirportDirectory
-          initialRows={initialRows}
-          total={all.length}
-          countries={countries.map((c) => ({ code: c.code, name: c.name }))}
-        />
-      </div>
-      <BrowseByCountry countries={countries} count={(c) => c.airports} title="Airports by country" />
-      <aside className="mt-10 rounded-xl border bg-white p-4 text-sm text-slate-700">
-        <strong className="text-navy">About this list.</strong> Airports from{" "}
-        <a href="https://ourairports.com/data/" className="text-brand underline underline-offset-4">
-          OurAirports
-        </a>{" "}
-        (public domain); time zones from mwgg/Airports and the IANA time zone database, checked against each
-        airport&apos;s country. Data updated {meta.generatedAt}.
-      </aside>
-    </main>
+      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+        <div>
+          <AirportDirectory
+            initialRows={initialRows}
+            total={all.length}
+            countries={countries.map((c) => ({ code: c.code, name: c.name }))}
+          />
+        </div>
+        <BrowseByCountry countries={countries} count={(c) => c.airports} title="Airports by country" />
+        <aside className="mt-10 rounded-xl border bg-white p-4 text-sm text-slate-700">
+          <strong className="text-navy">About this list.</strong> Airports from{" "}
+          <a href="https://ourairports.com/data/" className="text-brand underline underline-offset-4">
+            OurAirports
+          </a>{" "}
+          (public domain); time zones from mwgg/Airports and the IANA time zone database, checked against each
+          airport&apos;s country. Data updated {meta.generatedAt}.
+        </aside>
+      </main>
+    </>
   );
 }

@@ -20,7 +20,13 @@ async function render(input: string, o: Partial<DisplayOptions> = {}, a: Partial
   const options = { ...DEFAULT_DISPLAY_OPTIONS, ...o },
     agency = { ...DEFAULT_AGENCY, ...a };
   const buf = await renderToBuffer(
-    <ItineraryPdf itinerary={itinerary} options={options} agency={agency} preparedOn="1 Dec 2026" />,
+    <ItineraryPdf
+      itinerary={itinerary}
+      options={options}
+      agency={agency}
+      preparedOn="1 Dec 2026"
+      brandLogoSrc={path.resolve("public/brand/infinite-journey-logo-white.png")}
+    />,
   );
   const doc = await getDocumentProxy(new Uint8Array(buf));
   const { totalPages, text } = await extractText(doc, { mergePages: false });

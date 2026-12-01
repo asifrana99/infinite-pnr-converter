@@ -125,12 +125,37 @@ test("sitemap and robots are served", async ({ request }) => {
   expect(robots).toContain("Sitemap: https://pnr.infinitejourney.com.pk/sitemap.xml");
 });
 
-test("header navigation reaches the directories", async ({ page }) => {
+/** Clicks a main-nav link; on phones the links sit behind the menu button. */
+async function navTo(page: Page, label: string) {
+  const nav = page.getByRole("navigation", { name: "Main" });
+  const menu = nav.getByRole("button", { name: "Open menu" });
+  if (await menu.isVisible()) await menu.click();
+  await nav.getByRole("link", { name: label, exact: true }).click();
+}
+
+test("header: logo, and navigation to directories, About and Contact (menu on phones)", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Airports" }).click();
+  const logo = page.locator("header").getByRole("img", { name: "Infinite Journey" });
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await navTo(page, "Airports");
   await expect(page).toHaveURL(/\/airports$/);
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Airlines" }).click();
+  await navTo(page, "Airlines");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Airline codes directory");
+  await navTo(page, "About");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("About the PNR Converter");
+  await navTo(page, "Contact");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Close menu" })).toHaveCount(
+    0,
+  );
+});
+
+test("footer shows the white logo", async ({ page }) => {
+  await page.goto("/about");
+  const logo = page.locator("footer").getByRole("img", { name: "Infinite Journey" });
+  await logo.scrollIntoViewIfNeeded();
+  await expect.poll(() => logo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 });
 
 test("uppercase codes redirect (308); unknown codes are real 404s", async ({ request }) => {

@@ -46,6 +46,13 @@ Country flags are SVGs from **flag-icons** (https://github.com/lipis/flag-icons)
 Copyright (c) 2013 Panayiotis Lipiridis. Only the flags for listed countries are copied to `public/flags/`
 by `npm run data:build`; the licence is copied alongside as `public/flags/LICENSE-flag-icons.txt`.
 
+## Brand assets
+
+`public/brand/infinite-journey-logo.png` (colour) and `infinite-journey-logo-white.png` are the Infinite Journey logo,
+supplied by the owner and made transparent; `src/app/icon.png` and `apple-icon.png` are cut from its mark. They belong to
+Infinite Journey and are not covered by the open licences above. `public/brand/hero-routes.svg` is an original
+illustration made for this site.
+
 ## Logos
 
 No airline logos are bundled. Logos may be added only from a licensed source (see `data/logos.json`);

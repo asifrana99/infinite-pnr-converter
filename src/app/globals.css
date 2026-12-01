@@ -171,3 +171,11 @@
     break-after: avoid;
   }
 }
+
+/* Navy page header with the original route illustration (public/brand/hero-routes.svg). */
+.hero-bg {
+  background-color: #0b1f3a;
+  background-image: url("/brand/hero-routes.svg");
+  background-size: cover;
+  background-position: right center;
+}

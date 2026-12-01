@@ -101,7 +101,10 @@ test("contact: without an endpoint the page offers phone/WhatsApp; the API valid
 }) => {
   await page.goto("/contact");
   await expect(page.getByText("The online form is not available yet")).toBeVisible();
-  await expect(page.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", "https://wa.me/923111147247");
+  await expect(page.locator("main").getByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
+    "href",
+    "https://wa.me/923111147247",
+  );
   const bad = await request.post("/api/contact", { data: { name: "A", reply: "x", message: "hi" } });
   expect(bad.status()).toBe(400);
   const good = await request.post("/api/contact", {

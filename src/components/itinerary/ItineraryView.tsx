@@ -3,7 +3,7 @@
 import type { Itinerary } from "@/types/itinerary";
 import type { DisplayOptions } from "@/lib/display/options";
 import type { AgencyProfile } from "@/lib/agency/profile";
-import { displayWebsite } from "@/lib/agency/profile";
+import { DEFAULT_AGENCY, displayWebsite } from "@/lib/agency/profile";
 import type { Corrections, SegmentCorrection } from "@/lib/pnr/corrections";
 import { groupJourneys } from "@/lib/format/journeys";
 import { connectionText } from "@/lib/format/segmentParts";
@@ -23,6 +23,8 @@ interface Props {
 
 export function ItineraryView({ itinerary: it, options: o, agency, corrections, onCorrect }: Props) {
   const groups = groupJourneys(it);
+  // Default brand without an uploaded logo: show the Infinite Journey logo (it contains the name).
+  const brandLogo = !agency.logoDataUrl && agency.name.trim() === DEFAULT_AGENCY.name;
   const names = it.passengerDetails.map((p) => passengerDisplayName(p, { mask: o.maskNames }));
   const crossGroupWarnings = it.connections
     .filter((c) => !groups.some((g) => g.segmentIndexes.includes(c.fromIndex) && g.segmentIndexes.includes(c.toIndex)))
@@ -37,8 +39,18 @@ export function ItineraryView({ itinerary: it, options: o, agency, corrections, 
             // eslint-disable-next-line @next/next/no-img-element -- local data URL chosen by the agent
             <img src={agency.logoDataUrl} alt="" className="h-10 w-auto max-w-32 rounded bg-white object-contain p-1" />
           )}
+          {brandLogo && (
+            // eslint-disable-next-line @next/next/no-img-element -- static logo
+            <img
+              src="/brand/infinite-journey-logo-white.png"
+              alt="Infinite Journey"
+              width={264}
+              height={157}
+              className="h-14 w-auto shrink-0"
+            />
+          )}
           <div className="min-w-0">
-            {agency.name.trim() && <p className="truncate text-lg font-semibold">{agency.name}</p>}
+            {agency.name.trim() && !brandLogo && <p className="truncate text-lg font-semibold">{agency.name}</p>}
             <p className="text-sm text-blue-100">
               {[agency.phone.trim(), agency.website.trim() && displayWebsite(agency.website.trim())]
                 .filter(Boolean)

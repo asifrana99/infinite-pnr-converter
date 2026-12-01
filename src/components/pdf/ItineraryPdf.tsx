@@ -44,6 +44,7 @@ const s = StyleSheet.create({
   headerSub: { fontSize: 9, color: "#bfdbfe", marginTop: 2 },
   headerRight: { alignItems: "flex-end", justifyContent: "center" },
   title: { fontSize: 11, fontWeight: 600, letterSpacing: 1 },
+  brandLogo: { height: 46, width: 77, objectFit: "contain" },
   logoImg: { height: 32, maxWidth: 90, objectFit: "contain", backgroundColor: "#ffffff", borderRadius: 4, padding: 2 },
   section: { marginTop: 14 },
   label: { fontSize: 8, color: MUTED, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 3 },
@@ -117,7 +118,7 @@ const s = StyleSheet.create({
   // react-pdf 4 then drops them from the output. Body line height is set on `body` instead.
 });
 
-/** Infinity mark from public/brand/logo.svg, drawn as vectors (stays sharp, no image file needed). */
+/** Fallback infinity mark (vector) when the logo file is unavailable. */
 function InfinityMark() {
   return (
     <Svg width={36} height={22} viewBox="10 12 44 24">
@@ -195,14 +196,18 @@ export interface ItineraryPdfProps {
   agency: AgencyProfile;
   /** "1 Dec 2026"; passed in so output is deterministic. */
   preparedOn?: string;
+  /** URL (browser) or file path (Node) of the white Infinite Journey logo, used for the default brand. */
+  brandLogoSrc?: string;
 }
 
-export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn }: ItineraryPdfProps) {
+export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn, brandLogoSrc }: ItineraryPdfProps) {
   const groups = groupJourneys(it);
   const names = it.passengerDetails.map((p) => passengerDisplayName(p, { mask: o.maskNames }));
   const website = agency.website.trim() ? displayWebsite(agency.website.trim()) : "";
   const contact = [agency.phone.trim(), website].filter(Boolean).join(" · ");
   const isDefaultBrand = agency.name.trim() === DEFAULT_AGENCY.name;
+  // The Infinite Journey logo already contains the name, so the name text is not repeated next to it.
+  const showBrandLogo = !agency.logoDataUrl && isDefaultBrand && !!brandLogoSrc;
   const warnings = it.connections
     .filter((c) => !groups.some((g) => g.segmentIndexes.includes(c.fromIndex) && g.segmentIndexes.includes(c.toIndex)))
     .map((c) => (c.kind !== "stopover" ? connectionText(c, it, o) : null))
@@ -225,11 +230,14 @@ export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn }: 
               {agency.logoDataUrl ? (
                 // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf <Image> is a PDF primitive with no alt attribute
                 <Image src={agency.logoDataUrl} style={s.logoImg} />
+              ) : showBrandLogo ? (
+                // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf <Image> is a PDF primitive with no alt attribute
+                <Image src={brandLogoSrc!} style={s.brandLogo} />
               ) : isDefaultBrand ? (
                 <InfinityMark />
               ) : null}
               <View>
-                {agency.name.trim() && <Text style={s.agencyName}>{agency.name.trim()}</Text>}
+                {agency.name.trim() && !showBrandLogo && <Text style={s.agencyName}>{agency.name.trim()}</Text>}
                 {contact && <Text style={s.headerSub}>{contact}</Text>}
               </View>
             </View>
