@@ -1,0 +1,38 @@
+# Format support (kept honest)
+
+Every row below has passing tests in `tests/`. Samples are **synthetic**: nothing has yet been checked
+against real agency PNRs, so no layout is called "full" support. Real anonymised samples (plan §18) are
+the biggest accuracy gain still available.
+
+| Layout               | Status                | Example                                                  | Tested                                                                                             |
+| -------------------- | --------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Amadeus              | basic                 | `1  EK 621 K 12OCT 1 LHEDXB HK1  0900 1100  12OCT E 77W` | detection, 24h, `+1`/`#1`, arrival date, aircraft, RP-line locator, codeshare `*`, 4-digit flights |
+| Sabre                | basic                 | `1 EK 621K 12OCT M LHEDXB*HK1 900A 1100A`                | detection, 12h, `-1`, wrapped lines, `1.1` names, `*C05` child, `I/` infant, `01P` baggage         |
+| Galileo / Travelport | experimental          | `1. EK 621 K 12OCT LHEDXB HK1 0900 1100`                 | detection, `#1`/`+1`                                                                               |
+| Worldspan            | experimental          | `1 EK 621K 12OCT LHEDXB HK1 900A 1100A`                  | detection                                                                                          |
+| No GDS markers       | parsed, GDS "unknown" | `1 EK 621 K 12OCT LHEDXB HK1 0900 1100`                  | never guessed                                                                                      |
+| Mixed layouts        | reported as "mixed"   | —                                                        | warning, not resolved                                                                              |
+
+## Line types (all layouts)
+
+| Feature                                                           | Status              |
+| ----------------------------------------------------------------- | ------------------- |
+| Lowercase, tabs, CRLF / CR line endings, no-break spaces          | tested              |
+| Leading `-`, `>`, `•` bullets; `1)`, `1-`, `01` numbering         | tested              |
+| Airline codes with a digit (9P, G9, 3U)                           | tested              |
+| `OPERATED BY` line or segment tail                                | tested              |
+| `ARNK` surface segment: skipped, noted, flagged on the connection | tested              |
+| `GK` passive segment: flagged "not a live booking"                | tested              |
+| Unknown status codes: kept, marked "unknown"                      | tested              |
+| Terminal lines (`DEPART: TERMINAL 1`, `ARR-TERMINAL 3`)           | tested, best effort |
+| Baggage (`2PC`, `23K`, `01P`, `-DXBLHR-30K`)                      | tested, best effort |
+| Multiple passengers per line, CHD / INF markers                   | tested              |
+
+## Not supported yet (v2)
+
+Airline confirmation emails, baggage screenshots (OCR), fare lines, ticket numbers.
+
+## Data
+
+Airports and airlines are **seed data** (14 airports, 11 airlines) until Milestone 2. Codes outside the seed
+show a "not in our database" warning and no duration; nothing is invented.
