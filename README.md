@@ -18,15 +18,17 @@ npm run dev                  # http://localhost:3000
 
 ## Scripts
 
-| Script                            | What it does                                                            |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`                     | Development server                                                      |
-| `npm test`                        | Vitest unit tests (`tests/`)                                            |
-| `npm run lint`                    | ESLint (Next + TypeScript + Prettier compat; `any` banned in `src/lib`) |
-| `npm run typecheck`               | `tsc --noEmit`                                                          |
-| `npm run format` / `format:check` | Prettier                                                                |
-| `npm run build`                   | Production build                                                        |
-| `npm run ci`                      | lint → typecheck → test → build (same as `.github/workflows/ci.yml`)    |
+| Script                            | What it does                                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                     | Development server at http://localhost:3000                                                                              |
+| `npm test`                        | Vitest unit tests (`tests/`)                                                                                             |
+| `npm run test:e2e`                | Playwright browser tests, desktop + phone (`e2e/`). Run `npm run build` first and `npx playwright install chromium` once |
+| `npm run lint`                    | ESLint (Next + TypeScript + Prettier compat; `any` banned in `src/lib`)                                                  |
+| `npm run typecheck`               | Route types + `tsc --noEmit`                                                                                             |
+| `npm run format` / `format:check` | Prettier                                                                                                                 |
+| `npm run build`                   | Production build                                                                                                         |
+| `npm run data`                    | Re-download open datasets and regenerate `src/data/*.json` (see below)                                                   |
+| `npm run ci`                      | lint → typecheck → unit tests → build → browser tests                                                                    |
 
 ## Layout
 
@@ -37,8 +39,10 @@ src/data/          generated JSON (committed): airports, airports-directory, air
 data/              curated inputs: airline-overrides.json, airport-overrides.json, logos.json; reports/
 scripts/           data pipeline: fetch-sources.mts, build-data.mts, lib/
 src/types/         pnr.ts itinerary.ts
-src/app/           Next.js App Router (placeholder home until Milestone 3)
-tests/             Vitest
+src/lib/format/    text layouts, journeys, dates, passenger names (shared by screen, copy and .txt)
+src/app/           Next.js App Router: converter home page
+src/components/    pnr/ (editor, issues, options, agency), itinerary/ (cards, table, editor), layout/, home/
+tests/             Vitest          e2e/   Playwright
 ```
 
 Parsing and calculation are pure functions in `src/lib` with no React. The UI only renders `Itinerary` objects.
@@ -56,4 +60,4 @@ Fix data in `data/*-overrides.json`, never by hand-editing `src/data/`. Licences
 
 ## Status
 
-Milestone 1 (foundation) and Milestone 2 (data) complete. Original engine notes: `README.engine.md`.
+Milestones 1 (foundation), 2 (data) and 3 (converter UI) complete. Next: 4 (WhatsApp, print, PDF). Original engine notes: `README.engine.md`.

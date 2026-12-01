@@ -7,7 +7,8 @@ import { buildFromMatch, extractOperatedBy, RE } from "./shared";
 import { detectGds, type LayoutKind } from "./detector";
 import { parsePassengerLine } from "./passengers";
 
-export const MAX_INPUT_CHARS = 20_000;
+import { MAX_INPUT_CHARS } from "./limits";
+export { MAX_INPUT_CHARS };
 export const GDS_PARSERS: Record<GdsId, GdsParser> = { amadeus, sabre, galileo, worldspan };
 
 // Layout with no GDS-specific marker (e.g. "1 EK 621 K 12OCT LHEDXB HK1 0900 1100"). Parsed, but GDS stays "unknown".

@@ -94,6 +94,8 @@ export function buildItinerary(parsed: ParseResult, opts: { now?: Date } = {}): 
       departureTerminal: s.departureTerminal,
       arrivalTerminal: s.arrivalTerminal,
       baggage: s.baggage,
+      corrected: s.corrected ?? [],
+      sourceKey: s.raw,
       notes,
     };
     if (s.afterSurface) afterSurface.add(seg.index);

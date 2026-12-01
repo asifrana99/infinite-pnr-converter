@@ -1,8 +1,14 @@
 {
   "$comment": "Field fixes applied on top of OurAirports. Only where the source is wrong or unhelpful for travel agents. Every entry says why; every timeZone override is listed in data/reports/data-build-report.md.",
   "airports": {
-    "ISB": { "city": "Islamabad", "reason": "OurAirports municipality is Attock; the airport serves Islamabad." },
-    "MED": { "city": "Madinah", "reason": "Spelling used by Pakistani agents and Saudi authorities (source: Medina)." },
+    "ISB": {
+      "city": "Islamabad",
+      "reason": "OurAirports municipality is Attock; the airport serves Islamabad."
+    },
+    "MED": {
+      "city": "Madinah",
+      "reason": "Spelling used by Pakistani agents and Saudi authorities (source: Medina)."
+    },
     "PRN": {
       "timeZone": "Europe/Belgrade",
       "reason": "Kosovo (XK) is not in the IANA country tables; IANA uses Europe/Belgrade for Pristina."
@@ -15,20 +21,73 @@
       "timeZone": "America/New_York",
       "reason": "Houlton, Maine; sources returned the Canadian zone America/Moncton."
     },
-    "LIZ": { "timeZone": "America/New_York", "reason": "Loring, Maine; coordinate lookup returned America/Moncton." },
-    "RUF": { "timeZone": "Asia/Jayapura", "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea." },
-    "BXM": { "timeZone": "Asia/Jayapura", "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea." },
-    "MDP": { "timeZone": "Asia/Jayapura", "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea." },
-    "CWJ": { "timeZone": "Asia/Shanghai", "reason": "Yunnan, China; coordinate lookup returned Myanmar." },
+    "LIZ": {
+      "timeZone": "America/New_York",
+      "reason": "Loring, Maine; coordinate lookup returned America/Moncton."
+    },
+    "RUF": {
+      "timeZone": "Asia/Jayapura",
+      "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea."
+    },
+    "BXM": {
+      "timeZone": "Asia/Jayapura",
+      "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea."
+    },
+    "MDP": {
+      "timeZone": "Asia/Jayapura",
+      "reason": "Papua, Indonesia; coordinate lookup returned Papua New Guinea."
+    },
+    "CWJ": {
+      "timeZone": "Asia/Shanghai",
+      "reason": "Yunnan, China; coordinate lookup returned Myanmar."
+    },
     "BBA": {
       "timeZone": "America/Punta_Arenas",
       "reason": "Aysen region, Chile: permanent UTC-3 since 2025 (IANA America/Coyhaique). Punta_Arenas has identical offsets and wider browser support."
     },
-    "GXQ": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
-    "WPA": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
-    "WAP": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
-    "FFU": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
-    "CCH": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." },
-    "LGR": { "timeZone": "America/Punta_Arenas", "reason": "Aysen region, Chile: see BBA." }
+    "GXQ": {
+      "timeZone": "America/Punta_Arenas",
+      "reason": "Aysen region, Chile: see BBA."
+    },
+    "WPA": {
+      "timeZone": "America/Punta_Arenas",
+      "reason": "Aysen region, Chile: see BBA."
+    },
+    "WAP": {
+      "timeZone": "America/Punta_Arenas",
+      "reason": "Aysen region, Chile: see BBA."
+    },
+    "FFU": {
+      "timeZone": "America/Punta_Arenas",
+      "reason": "Aysen region, Chile: see BBA."
+    },
+    "CCH": {
+      "timeZone": "America/Punta_Arenas",
+      "reason": "Aysen region, Chile: see BBA."
+    },
+    "LGR": {
+      "timeZone": "America/Punta_Arenas",
+      "reason": "Aysen region, Chile: see BBA."
+    },
+    "EDI": {
+      "city": "Edinburgh",
+      "reason": "OurAirports municipality is Ingliston; the airport serves this city."
+    },
+    "SAW": {
+      "city": "Istanbul",
+      "reason": "OurAirports municipality is Pendik (a district of Istanbul); the airport serves this city."
+    },
+    "DPS": {
+      "city": "Denpasar",
+      "reason": "OurAirports municipality is Kuta, Badung (Bali); the airport serves this city."
+    },
+    "LYS": {
+      "city": "Lyon",
+      "reason": "OurAirports municipality is Colombier-Saugnieu; the airport serves this city."
+    },
+    "MRS": {
+      "city": "Marseille",
+      "reason": "OurAirports municipality is Marignane; the airport serves this city."
+    }
   }
 }

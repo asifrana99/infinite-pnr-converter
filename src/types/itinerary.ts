@@ -1,4 +1,4 @@
-import type { GdsDetectionResult, ParseIssue, ParseNote, Passenger } from "./pnr";
+import type { CorrectableField, GdsDetectionResult, ParseIssue, ParseNote, Passenger } from "./pnr";
 import type { Cabin } from "../lib/pnr/classes";
 import type { StatusFamily } from "../lib/pnr/statuses";
 import type { Airport } from "./airport";
@@ -41,6 +41,10 @@ export interface ItinerarySegment {
   departureTerminal?: string;
   arrivalTerminal?: string;
   baggage?: string;
+  /** Fields corrected by hand by the agent; shown as "edited". */
+  corrected: CorrectableField[];
+  /** Key that identifies this segment's source line, for corrections. */
+  sourceKey: string;
   notes: string[];
 }
 

@@ -43,8 +43,12 @@ export interface RawSegment {
   afterSurface?: boolean;
   /** Line numbers of continuation lines joined to this segment (wrapped copy-paste). */
   continuationLines?: number[];
+  /** Fields the agent corrected by hand in the UI (see lib/pnr/corrections.ts). */
+  corrected?: CorrectableField[];
   raw: string;
 }
+
+export type CorrectableField = "origin" | "destination" | "depTime" | "arrTime" | "arrDayOffset";
 
 export type IssueCode =
   | "EMPTY_INPUT"

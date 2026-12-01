@@ -28,6 +28,15 @@ the biggest accuracy gain still available.
 | Baggage (`2PC`, `23K`, `01P`, `-DXBLHR-30K`)                      | tested, best effort |
 | Multiple passengers per line, CHD / INF markers                   | tested              |
 
+## Converter output (Milestone 3)
+
+| Feature                                                                            | Status                           |
+| ---------------------------------------------------------------------------------- | -------------------------------- |
+| Layouts: two lines, two lines reordered, three lines, three lines reordered, table | unit + browser tested            |
+| Copy itinerary, download .txt                                                      | browser tested (desktop + phone) |
+| Agent corrections (airports, times, arrival day) with live recalculation           | unit + browser tested            |
+| WhatsApp, print, PDF                                                               | not yet (Milestone 4)            |
+
 ## Not supported yet (v2)
 
 Airline confirmation emails, baggage screenshots (OCR), fare lines, ticket numbers.

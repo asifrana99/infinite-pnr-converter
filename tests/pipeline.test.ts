@@ -1,7 +1,7 @@
 // Data pipeline logic (scripts/lib) on small fixtures.
 import { describe, expect, test } from "vitest";
 import { parseCsv } from "../scripts/lib/csv";
-import { buildAirports, chooseZone, type ZoneTools } from "../scripts/lib/airports";
+import { buildAirports, chooseZone, cleanCity, type ZoneTools } from "../scripts/lib/airports";
 import { buildAirlines, type AirlineOverrides } from "../scripts/lib/airlines";
 import { CountryIndex, flagEmoji, slugify } from "../scripts/lib/countries";
 import { isValidZone } from "@/lib/aviation/timezones";
@@ -40,6 +40,15 @@ describe("countries", () => {
     expect(idx.resolve("Republic of Korea")).toBe("KR");
     expect(idx.resolve("south korea")).toBe("KR");
     expect(idx.resolve("Atlantis")).toBeUndefined();
+  });
+});
+
+describe("cleanCity", () => {
+  test("keeps the town, drops county and parenthetical detail", () => {
+    expect(cleanCity("Manchester, Greater Manchester")).toBe("Manchester");
+    expect(cleanCity("Paris (Orly, Val-de-Marne)")).toBe("Paris");
+    expect(cleanCity("Lahore")).toBe("Lahore");
+    expect(cleanCity("")).toBe("");
   });
 });
 

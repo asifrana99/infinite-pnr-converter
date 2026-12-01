@@ -43,3 +43,7 @@ next-env.d.ts
 
 # data pipeline downloads
 /.cache/
+
+# playwright
+/test-results/
+/playwright-report/

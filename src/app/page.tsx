@@ -1,34 +1,47 @@
-import { Badge } from "@/components/ui/badge";
-import { GDS_PARSERS } from "@/lib/pnr/parser";
+import { Lock, ShieldCheck, Zap } from "lucide-react";
+import { PnrConverter } from "@/components/pnr/PnrConverter";
+import { HowItWorks } from "@/components/home/HowItWorks";
+import { ReferenceTables } from "@/components/home/ReferenceTables";
+import { Faq } from "@/components/home/Faq";
 
-// Milestone 1 placeholder. The converter UI arrives in Milestone 3 (build plan §9).
+const CHIPS = [
+  { icon: Lock, text: "Runs in your browser" },
+  { icon: ShieldCheck, text: "No sign-up" },
+  { icon: Zap, text: "Free" },
+];
+
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-16">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo.svg" alt="Infinite Journey" width={240} height={48} />
-      <h1 className="text-3xl font-semibold tracking-tight text-primary">PNR Converter</h1>
-      <p className="text-muted-foreground">
-        The converter is being built. This page is a placeholder for Milestone 1 (foundation); the parsing engine is in
-        place and tested.
-      </p>
-      <section aria-labelledby="support">
-        <h2 id="support" className="mb-2 text-sm font-medium">
-          Layouts the engine reads today
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {Object.values(GDS_PARSERS).map((p) => (
-            <li key={p.id}>
-              <Badge variant="outline">
-                {p.label} · {p.support}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <p className="text-sm text-muted-foreground">
-        No live GDS connection. Verify flight details with the airline or issuing agency before travel.
-      </p>
-    </main>
+    <>
+      <div className="bg-navy">
+        <div className="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            PNR converter for travel agents
+          </h1>
+          <p className="mt-2 max-w-2xl text-blue-100">
+            Paste a booking from Amadeus, Sabre, Galileo or Worldspan and get a clean itinerary with local times, flight
+            durations and connections, ready to send to your client.
+          </p>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {CHIPS.map(({ icon: Icon, text }) => (
+              <li
+                key={text}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm text-white"
+              >
+                <Icon className="size-3.5" aria-hidden /> {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <main id="main" className="flex-1 space-y-16">
+        <div className="mx-auto -mt-14 max-w-7xl px-4 sm:px-6">
+          <PnrConverter />
+        </div>
+        <HowItWorks />
+        <ReferenceTables />
+        <Faq />
+      </main>
+    </>
   );
 }

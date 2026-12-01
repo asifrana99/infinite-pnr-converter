@@ -27,6 +27,14 @@ const TYPE_RANK: Record<AirportType, number> = { large: 0, medium: 1, small: 2, 
 /** mwgg records further than this from the OurAirports position are not trusted for the time zone. */
 const MAX_MATCH_KM = 30;
 
+/** "Manchester, Greater Manchester" -> "Manchester"; "Paris (Orly, Val-de-Marne)" -> "Paris". */
+export function cleanCity(municipality: string | undefined): string {
+  return (municipality ?? "")
+    .replace(/\s*\([^)]*\)\s*/g, " ")
+    .split(",")[0]
+    .trim();
+}
+
 export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   const r = (d: number) => (d * Math.PI) / 180;
   const a =
@@ -134,7 +142,7 @@ export function buildAirports(
       iata,
       icao,
       name: r.name.trim(),
-      city: r.municipality?.trim() || r.name.trim(),
+      city: cleanCity(r.municipality) || r.name.trim(),
       country: input.countryNames.get(r.iso_country) ?? r.iso_country,
       countryCode: r.iso_country,
       lat: Math.round(lat * 1e4) / 1e4,
