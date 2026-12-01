@@ -20,7 +20,7 @@ export function ReferenceTables() {
   const th = "border-b px-3 py-2 text-left text-xs font-semibold tracking-wide text-slate-600 uppercase";
   const td = "border-b px-3 py-2 align-top text-sm text-slate-800";
   return (
-    <section aria-labelledby="codes-title" className="mx-auto max-w-7xl px-4 sm:px-6">
+    <section aria-labelledby="codes-title" className="mx-auto max-w-7xl px-4 sm:px-6 print:hidden">
       <h2 id="codes-title" className="text-2xl font-semibold text-navy">
         Reading a flight line
       </h2>

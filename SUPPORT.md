@@ -30,12 +30,14 @@ the biggest accuracy gain still available.
 
 ## Converter output (Milestone 3)
 
-| Feature                                                                            | Status                           |
-| ---------------------------------------------------------------------------------- | -------------------------------- |
-| Layouts: two lines, two lines reordered, three lines, three lines reordered, table | unit + browser tested            |
-| Copy itinerary, download .txt                                                      | browser tested (desktop + phone) |
-| Agent corrections (airports, times, arrival day) with live recalculation           | unit + browser tested            |
-| WhatsApp, print, PDF                                                               | not yet (Milestone 4)            |
+| Feature                                                                                                     | Status                                                                     |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Layouts: two lines, two lines reordered, three lines, three lines reordered, table                          | unit + browser tested                                                      |
+| Copy itinerary, download .txt                                                                               | browser tested (desktop + phone)                                           |
+| Agent corrections (airports, times, arrival day) with live recalculation                                    | unit + browser tested                                                      |
+| WhatsApp share link + copy message (plan §11 format; optional client number)                                | unit + browser tested                                                      |
+| Branded PDF (A4, real selectable text, embedded Inter font, page X of Y on every page; flights never split) | unit tested with an 8-segment, 5-passenger booking + browser download test |
+| Print (itinerary only, branding kept)                                                                       | browser tested                                                             |
 
 ## Not supported yet (v2)
 

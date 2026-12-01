@@ -34,6 +34,12 @@ do so, subject to the following conditions: The above copyright notice and this 
 included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT
 WARRANTY OF ANY KIND.
 
+## Fonts
+
+The PDF embeds **Inter** (Regular and SemiBold, static TTF from https://github.com/rsms/inter, v4.1),
+Copyright (c) 2016 The Inter Project Authors, licensed under the SIL Open Font License 1.1. The full licence
+is shipped next to the font files in `public/fonts/Inter-OFL.txt`.
+
 ## Logos
 
 No airline logos are bundled. Logos may be added only from a licensed source (see `data/logos.json`);

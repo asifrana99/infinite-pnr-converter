@@ -75,7 +75,7 @@ export function SegmentEditor({ segment: s, hasCorrection, onSave, onUndo, onClo
         e.preventDefault();
         save();
       }}
-      className="mt-3 rounded-lg border border-brand/20 bg-brand-50/60 p-3"
+      className="mt-3 rounded-lg border border-brand/20 bg-brand-50/60 p-3 print:hidden"
       aria-label={`Correct flight ${s.airlineCode} ${s.flightNumber}`}
     >
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

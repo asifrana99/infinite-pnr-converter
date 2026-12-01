@@ -21,6 +21,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^7.0.10",
+    "@react-pdf/renderer": "^4.9.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.85.0",
@@ -46,6 +47,7 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
+    "unpdf": "^2.2.3",
     "vitest": "^5.1.2"
   },
   "engines": {

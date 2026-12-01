@@ -69,7 +69,7 @@ export function SegmentCard({ segment: s, options, layout, hasCorrection, onCorr
             type="button"
             onClick={() => setEditing((e) => !e)}
             aria-expanded={editing}
-            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-brand outline-none hover:bg-brand-50 focus-visible:ring-3 focus-visible:ring-brand/25"
+            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-brand print:hidden outline-none hover:bg-brand-50 focus-visible:ring-3 focus-visible:ring-brand/25"
           >
             <Pencil className="size-3.5" aria-hidden /> Edit
           </button>

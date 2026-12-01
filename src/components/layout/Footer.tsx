@@ -1,6 +1,6 @@
 export function Footer() {
   return (
-    <footer className="mt-16 bg-navy text-blue-100">
+    <footer className="mt-16 bg-navy text-blue-100 print:hidden">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm sm:px-6 md:grid-cols-3">
         <div>
           <p className="text-base font-semibold text-white">Infinite Journey</p>

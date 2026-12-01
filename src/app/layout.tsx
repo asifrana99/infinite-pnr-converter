@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
-          className="sr-only z-50 rounded-md bg-white px-3 py-2 text-sm font-medium text-navy focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:ring-3 focus:ring-brand/40"
+          className="sr-only z-50 print:hidden rounded-md bg-white px-3 py-2 text-sm font-medium text-navy focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:ring-3 focus:ring-brand/40"
         >
           Skip to the converter
         </a>

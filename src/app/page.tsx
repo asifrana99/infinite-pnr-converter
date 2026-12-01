@@ -13,7 +13,7 @@ const CHIPS = [
 export default function Home() {
   return (
     <>
-      <div className="bg-navy">
+      <div className="bg-navy print:hidden">
         <div className="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
           <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             PNR converter for travel agents
@@ -34,8 +34,8 @@ export default function Home() {
           </ul>
         </div>
       </div>
-      <main id="main" className="flex-1 space-y-16">
-        <div className="mx-auto -mt-14 max-w-7xl px-4 sm:px-6">
+      <main id="main" className="flex-1 space-y-16 print:space-y-0">
+        <div className="mx-auto -mt-14 max-w-7xl px-4 sm:px-6 print:mt-0 print:max-w-none print:px-0">
           <PnrConverter />
         </div>
         <HowItWorks />

@@ -23,7 +23,12 @@ export async function copyText(text: string): Promise<boolean> {
 
 /** Save text as a UTF-8 file (with BOM so Windows Notepad shows the arrows and accents correctly). */
 export function downloadText(fileName: string, text: string) {
-  const url = URL.createObjectURL(new Blob(["﻿", text], { type: "text/plain;charset=utf-8" }));
+  downloadBlob(fileName, new Blob(["﻿", text], { type: "text/plain;charset=utf-8" }));
+}
+
+/** Save a Blob (e.g. the PDF) with a file name. */
+export function downloadBlob(fileName: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = fileName;

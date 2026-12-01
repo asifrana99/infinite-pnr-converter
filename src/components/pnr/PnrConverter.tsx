@@ -114,8 +114,8 @@ export function PnrConverter() {
           : "";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
-      <div className="space-y-5 lg:sticky lg:top-4">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start print:block">
+      <div className="space-y-5 lg:sticky lg:top-4 print:hidden">
         <PnrEditor
           ref={textareaRef}
           value={input}
@@ -139,11 +139,13 @@ export function PnrConverter() {
       </div>
 
       <section ref={outputRef} aria-labelledby="output-title" className="scroll-mt-4 space-y-4">
-        <h2 id="output-title" className="text-base font-semibold text-navy">
+        <h2 id="output-title" className="text-base font-semibold text-navy print:hidden">
           2. Your itinerary
         </h2>
-        <AgencyBar key={hydrated ? "client" : "server"} initial={agency} />
-        <DisplayOptionsPanel options={options} onChange={setOptions} />
+        <div className="space-y-4 print:hidden">
+          <AgencyBar key={hydrated ? "client" : "server"} initial={agency} />
+          <DisplayOptionsPanel options={options} onChange={setOptions} />
+        </div>
         {it && it.segments.length > 0 ? (
           <ItineraryOutput
             itinerary={it}
@@ -154,7 +156,7 @@ export function PnrConverter() {
             onCorrect={onCorrect}
           />
         ) : (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed bg-white px-6 py-12 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed bg-white px-6 py-12 text-center print:hidden">
             <Plane className="size-8 text-brand" aria-hidden />
             <p className="font-medium text-navy">
               {it ? "No flights to show yet" : "Your converted itinerary will appear here"}

@@ -147,3 +147,27 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Print: only the itinerary, with its branding and colours (see print:hidden on page chrome). */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-shadow: none !important;
+  }
+  article,
+  table tr {
+    break-inside: avoid;
+  }
+  h3 {
+    break-after: avoid;
+  }
+}

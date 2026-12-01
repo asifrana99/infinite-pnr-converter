@@ -1,0 +1,20 @@
+/**
+ * 8-segment, multi-passenger Amadeus booking (invented) used by the PDF/WhatsApp tests and e2e.
+ * Long names, an infant, a child, a +1 arrival, 4-digit flights and several stopovers.
+ */
+export const EIGHT_SEGMENTS = [
+  "RP/LHEPK2100/LHEPK2100            AA/SU  01DEC26/1012Z   8SEGPX",
+  "  1.ABDULRAHMANALHASHIMI/MUHAMMADABDULLAHIBRAHIM MR",
+  "  2.ABDULRAHMANALHASHIMI/FATIMAZAHRA MRS(INFABDULRAHMANALHASHIMI/MARYAM/15JUN26)",
+  "  3.KHAN/AYESHA MISS(CHD/04APR18)  4.RAZA/AHMED MR",
+  "  5  PK 303 Y 10MAR 3 KHILHE HK4  0700 0845",
+  "  6  EK 623 Y 10MAR 3 LHEDXB HK4  1150 1415",
+  "  7  EK 001 Y 10MAR 3 DXBLHR HK4  1625 2030",
+  "  8  BA 117 Y 15MAR 1 LHRJFK HK4  0830 1130",
+  "  9  QR 702 Y 20MAR 6 JFKDOH HK4  2150 1805+1",
+  " 10  QR 1186 Y 22MAR 1 DOHJED HK4  0910 1125",
+  " 11  SV 1543 Y 29MAR 1 JEDMED HK4  1300 1405",
+  " 12  PK 744 Y 02APR 5 MEDISB HK4  1530 2245",
+].join("\n");
+
+export const EIGHT_FLIGHTS = ["PK 303", "EK 623", "EK 001", "BA 117", "QR 702", "QR 1186", "SV 1543", "PK 744"];

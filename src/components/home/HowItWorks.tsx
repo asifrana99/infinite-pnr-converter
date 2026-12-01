@@ -15,7 +15,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-title" className="mx-auto max-w-7xl px-4 sm:px-6">
+    <section aria-labelledby="how-title" className="mx-auto max-w-7xl px-4 sm:px-6 print:hidden">
       <h2 id="how-title" className="text-2xl font-semibold text-navy">
         How it works
       </h2>
