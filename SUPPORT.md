@@ -50,6 +50,16 @@ the biggest accuracy gain still available.
 | sitemap.xml (all detail pages) and robots.txt                                                              | unit + browser tested                                          |
 | Lighthouse SEO                                                                                             | 100 on home, both directories and sample detail pages (mobile) |
 
+## Site (Milestone 6)
+
+| Feature                                                                                     | Status                                                   |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| About, Help (with screenshots), Contact, Privacy policy, Terms                              | browser tested                                           |
+| Contact form: Zod validation, honeypot, rate limit, forwarding to CONTACT_FORM_ENDPOINT     | unit tested; form hidden until an endpoint is configured |
+| Security headers (CSP, nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy, HSTS) | browser tested                                           |
+| No console errors or CSP violations (converter, PDF, directories, pages)                    | browser tested                                           |
+| Structured data: WebApplication, FAQPage, Airline, Airport, BreadcrumbList; OG image        | browser tested                                           |
+
 ## Not supported yet (v2)
 
 Airline confirmation emails, baggage screenshots (OCR), fare lines, ticket numbers.

@@ -38,7 +38,21 @@ export function Footer() {
           </p>
         </div>
         <div>
-          <p className="font-semibold text-white">Data</p>
+          <p className="font-semibold text-white">Site</p>
+          <p className="mt-1 flex flex-wrap gap-x-4">
+            {[
+              ["/help", "Help"],
+              ["/about", "About"],
+              ["/contact", "Contact"],
+              ["/privacy-policy", "Privacy"],
+              ["/terms", "Terms"],
+            ].map(([href, label]) => (
+              <Link key={href} href={href} className="inline-block py-2 text-white underline-offset-4 hover:underline">
+                {label}
+              </Link>
+            ))}
+          </p>
+          <p className="mt-4 font-semibold text-white">Data</p>
           <p className="mt-2">
             Airports:{" "}
             <a href="https://ourairports.com/data/" className="text-white underline underline-offset-4">

@@ -11,6 +11,8 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "Infinite Journey PNR Converter", locale: "en_PK" },
+  twitter: { card: "summary_large_image" },
   title: "PNR Converter for Travel Agents – Infinite Journey",
   description:
     "Free PNR converter: turn Amadeus, Sabre, Galileo and Worldspan itinerary lines into a clear flight itinerary with local times and durations. Runs in your browser; nothing is uploaded.",

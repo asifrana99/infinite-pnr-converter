@@ -16,7 +16,8 @@
     "data:fetch": "tsx scripts/fetch-sources.mts",
     "data:build": "tsx scripts/build-data.mts",
     "data": "npm run data:fetch && npm run data:build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "docs:screenshots": "playwright test --config=playwright.docs.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -52,6 +53,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9"
   }
 }

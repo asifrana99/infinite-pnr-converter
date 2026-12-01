@@ -70,7 +70,7 @@ describe("detail pages and sitemap", () => {
   test("every airline code, major airport and country has exactly one sitemap URL", () => {
     const urls = sitemap().map((e) => e.url);
     expect(new Set(urls).size).toBe(urls.length);
-    expect(urls.length).toBe(3 + airlineCodes().length + majorAirports().length + allCountries().length);
+    expect(urls.length).toBe(8 + airlineCodes().length + majorAirports().length + allCountries().length);
     expect(urls).toContain("https://pnr.infinitejourney.com.pk/airline/ek");
     expect(urls).toContain("https://pnr.infinitejourney.com.pk/airport/lhe");
     expect(urls).toContain("https://pnr.infinitejourney.com.pk/country/pakistan");

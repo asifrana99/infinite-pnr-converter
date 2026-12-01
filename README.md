@@ -1,53 +1,64 @@
 # Infinite Journey – PNR Converter
 
 A free, private PNR converter for travel agents by [Infinite Journey](https://infinitejourney.com.pk/).
-Agents paste GDS itinerary lines; the browser turns them into a clear itinerary. **No live GDS connection, and
-PNR text never leaves the device.**
+Agents paste GDS booking text (Amadeus, Sabre, Galileo, Worldspan); the browser turns it into a clear itinerary
+with local times, durations and connections, ready to copy, send on WhatsApp, print or save as a branded PDF.
+Includes airline and airport code directories.
 
-Format support: [SUPPORT.md](SUPPORT.md).
+**No live GDS connection, and PNR text never leaves the device.** Format support: [SUPPORT.md](SUPPORT.md).
+Data sources and licences: [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## Setup
 
-Requires Node 20+ and npm.
+Requires Node.js 20.9+ and npm.
 
 ```bash
 npm install
-cp .env.example .env.local   # optional for now
+cp .env.example .env.local   # optional locally; see "Environment variables"
 npm run dev                  # http://localhost:3000
 ```
 
+## Environment variables
+
+All are optional for local development. In production set them **before the build**: pages are prerendered.
+
+| Variable                                          | Used for                                                                                                                                                                       | Default                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                            | Canonical URLs, sitemap.xml, robots.txt, Open Graph, JSON-LD                                                                                                                   | `https://pnr.infinitejourney.com.pk`                    |
+| `NEXT_PUBLIC_AGENCY_NAME` / `_PHONE` / `_WEBSITE` | Default agency branding in the converter                                                                                                                                       | Infinite Journey, 03111 147 247, infinitejourney.com.pk |
+| `CONTACT_FORM_ENDPOINT`                           | Where contact messages are POSTed as JSON `{name, reply, message, source}` (form service or webhook). Empty = the form is hidden and the Contact page shows phone and WhatsApp | empty                                                   |
+| `CONTACT_FORM_TOKEN`                              | Optional `Authorization: Bearer` token sent to the endpoint (server-side only)                                                                                                 | empty                                                   |
+| `CONTACT_RATE_LIMIT_PER_HOUR`                     | Contact messages per IP per hour, per server instance                                                                                                                          | 5                                                       |
+
 ## Scripts
 
-| Script                            | What it does                                                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `npm run dev`                     | Development server at http://localhost:3000                                                                              |
-| `npm test`                        | Vitest unit tests (`tests/`)                                                                                             |
-| `npm run test:e2e`                | Playwright browser tests, desktop + phone (`e2e/`). Run `npm run build` first and `npx playwright install chromium` once |
-| `npm run lint`                    | ESLint (Next + TypeScript + Prettier compat; `any` banned in `src/lib`)                                                  |
-| `npm run typecheck`               | Route types + `tsc --noEmit`                                                                                             |
-| `npm run format` / `format:check` | Prettier                                                                                                                 |
-| `npm run build`                   | Production build                                                                                                         |
-| `npm run data`                    | Re-download open datasets and regenerate `src/data/*.json` (see below)                                                   |
-| `npm run ci`                      | lint → typecheck → unit tests → build → browser tests                                                                    |
+| Script                                        | What it does                                                                                                                 |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                 | Development server at http://localhost:3000                                                                                  |
+| `npm run build` / `npm start`                 | Production build (about 5,800 prerendered pages, ~2–3 minutes) / serve it                                                    |
+| `npm test`                                    | Vitest unit tests (`tests/`)                                                                                                 |
+| `npm run test:e2e`                            | Playwright browser tests on desktop and phone (`e2e/`). Run `npm run build` first and `npx playwright install chromium` once |
+| `npm run lint` / `typecheck` / `format:check` | ESLint, TypeScript, Prettier                                                                                                 |
+| `npm run ci`                                  | lint → typecheck → unit tests → build → browser tests                                                                        |
+| `npm run data`                                | Re-download open datasets and regenerate `src/data/` and `public/flags/` (see below)                                         |
+| `npm run docs:screenshots`                    | Regenerate the screenshots on /help (after `npm run build`)                                                                  |
 
-## Layout
+## Project layout
 
 ```
-src/lib/pnr/       parser.ts detector.ts passengers.ts shared.ts itinerary.ts classes.ts statuses.ts issues.ts gds/*
-src/lib/aviation/  airports.ts airlines.ts countries.ts airports-directory.ts timezones.ts (DST-aware, no dependency)
-src/data/          generated JSON (committed): airports, airports-directory, airlines, countries, meta
-data/              curated inputs: airline-overrides.json, airport-overrides.json, logos.json; reports/
-scripts/           data pipeline: fetch-sources.mts, build-data.mts, lib/
-src/types/         pnr.ts itinerary.ts
-src/lib/format/    text layouts, journeys, dates, passenger names (shared by screen, copy and .txt)
-src/app/           Next.js App Router: converter (/), /airlines, /airline/[iata], /airports, /airport/[iata],
-                   /country/[slug], sitemap.ts, robots.ts, not-found.tsx
-src/proxy.ts       308 lowercase redirects and real 404s for detail routes (keys: src/data/route-keys.json)
-src/components/    pnr/ (editor, issues, options, agency), itinerary/ (cards, table, editor), layout/, home/
-tests/             Vitest          e2e/   Playwright
+src/app/            Pages: / (converter), /airlines, /airline/[iata], /airports, /airport/[iata], /country/[slug],
+                    /about, /help, /contact, /privacy-policy, /terms; api/contact; sitemap, robots, OG image
+src/proxy.ts        308 lowercase redirects and real 404s for detail routes
+src/components/     pnr/ itinerary/ pdf/ airlines/ airports/ directory/ content/ home/ layout/
+src/lib/pnr/        parser, GDS layouts, itinerary builder, corrections, samples (pure functions, no React)
+src/lib/format/     text layouts, WhatsApp message, journeys, dates, passenger names
+src/lib/aviation/   airports, airlines, countries, time zones (DST-aware, no dependency)
+src/lib/pdf/        react-pdf fonts and browser-side PDF builder (loaded only when a PDF is requested)
+src/data/           generated JSON (committed); do not edit by hand
+data/               curated inputs: airline-overrides.json, airport-overrides.json, logos.json; reports/
+scripts/            data pipeline (fetch-sources.mts, build-data.mts, lib/)
+tests/ e2e/         Vitest and Playwright
 ```
-
-Parsing and calculation are pure functions in `src/lib` with no React. The UI only renders `Itinerary` objects.
 
 ## Data refresh
 
@@ -55,14 +66,39 @@ Parsing and calculation are pure functions in `src/lib` with no React. The UI on
 npm run data          # = data:fetch (downloads to .cache/, git-ignored) + data:build
 ```
 
-The build fails if there are fewer than 9,000 airports or 750 airlines, a duplicate airport code, or an
-invalid time zone. Review `data/reports/data-build-report.md` after every refresh (duplicates, time-zone
-decisions, ceased/replaced airlines, shared codes) and commit the regenerated `src/data/` files.
-Fix data in `data/*-overrides.json`, never by hand-editing `src/data/`. Licences: [ATTRIBUTION.md](ATTRIBUTION.md).
+The build fails if there are fewer than 9,000 airports or 750 airlines, a duplicate airport code, or an invalid time
+zone. Review `data/reports/data-build-report.md` after every refresh (duplicates, time-zone decisions, ceased and
+replaced airlines, shared codes), run the tests, and commit the regenerated files. Fix data in
+`data/*-overrides.json`, never by editing `src/data/` directly.
 
-## Status
+## Privacy and security
 
-Milestones 1–5 complete (foundation, data, converter UI, sharing, directories). Next: 6 (content, hardening, deploy).
+- PNR parsing, itinerary building, PDF creation and text/WhatsApp formatting all run in the browser. A Playwright test
+  checks that converting and creating a PDF send no request carrying PNR text.
+- No analytics, cookies or third-party scripts. Agency branding and display options use `localStorage` only.
+- Security headers (CSP, nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy, HSTS) are set in
+  `next.config.ts`. Pages are static, so the CSP uses `'unsafe-inline'` instead of per-request nonces (the Next.js
+  "without nonces" pattern); no third-party origins are allowed.
+- The contact form validates input with Zod, has a honeypot, and is rate limited in memory per server instance (use a
+  shared store such as Upstash Redis if abuse appears). Messages are forwarded, never stored.
 
-Set `NEXT_PUBLIC_SITE_URL` to the final domain before deploying: canonical URLs, the sitemap and JSON-LD use it
-(fallback: https://pnr.infinitejourney.com.pk). Original engine notes: `README.engine.md`.
+## Deploying
+
+The project is a standard Next.js 16 app. `vercel.json` pins the build commands and the Mumbai region (`bom1`, closest
+to Pakistan). On Vercel: import the GitHub repository, set the environment variables above for Production, deploy,
+then add the custom domain. Any Node host also works: `npm ci && npm run build && npm start` (port 3000).
+
+## Limitations
+
+- Amadeus and Sabre: basic support; Galileo and Worldspan: experimental. All tests use invented samples; real
+  anonymised PNRs from the agency are the biggest accuracy gain still available.
+- Airline confirmation emails, baggage screenshots, invoices and saved itineraries are not built (v2).
+- OpenFlights airline data is partly out of date; known ceased airlines are removed but some listed ones may no
+  longer operate. Cabin names are the usual meaning of a booking class, not airline-specific.
+- No airline logos (only licensed logos may be added; see `data/logos.json`).
+
+## Licence notes
+
+Airline data in `src/data/airlines.json` is derived from OpenFlights and is available under the ODbL 1.0; the site
+must keep the OpenFlights attribution (footer and airline directory). See [ATTRIBUTION.md](ATTRIBUTION.md) for all
+sources, fonts and flags.
