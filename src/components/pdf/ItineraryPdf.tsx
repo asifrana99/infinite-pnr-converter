@@ -7,6 +7,7 @@ import type { StatusFamily } from "@/lib/pnr/statuses";
 import { groupJourneys } from "@/lib/format/journeys";
 import { connectionText, segmentParts, STATUS_FAMILY_LABEL } from "@/lib/format/segmentParts";
 import { passengerDisplayName } from "@/lib/format/passengers";
+import { showCounts, ticketLabels, travellerCounts } from "@/lib/format/tickets";
 import { DISCLAIMER } from "@/lib/format/itineraryText";
 import { PDF_FONT } from "@/lib/pdf/fonts";
 
@@ -203,6 +204,7 @@ export interface ItineraryPdfProps {
 export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn, brandLogoSrc }: ItineraryPdfProps) {
   const groups = groupJourneys(it);
   const names = it.passengerDetails.map((p) => passengerDisplayName(p, { mask: o.maskNames }));
+  const tickets = ticketLabels(it, o);
   const website = agency.website.trim() ? displayWebsite(agency.website.trim()) : "";
   const contact = [agency.phone.trim(), website].filter(Boolean).join(" · ");
   const isDefaultBrand = agency.name.trim() === DEFAULT_AGENCY.name;
@@ -250,7 +252,10 @@ export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn, br
 
           {names.length > 0 && (
             <View style={s.section}>
-              <Text style={s.label}>{names.length > 1 ? `Passengers (${names.length})` : "Passenger"}</Text>
+              <Text style={s.label}>
+                {names.length > 1 ? `Passengers (${names.length})` : "Passenger"}
+                {showCounts(it.passengerDetails) ? ` · ${travellerCounts(it.passengerDetails)}` : ""}
+              </Text>
               <View style={s.pax}>
                 {names.map((n, i) => (
                   <Text key={i} style={s.paxItem}>
@@ -258,6 +263,14 @@ export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn, br
                   </Text>
                 ))}
               </View>
+            </View>
+          )}
+          {tickets.length > 0 && (
+            <View style={s.section}>
+              <Text style={s.label}>{tickets.length > 1 ? "E-tickets" : "E-ticket"}</Text>
+              {tickets.map((t, i) => (
+                <Text key={i}>{t}</Text>
+              ))}
             </View>
           )}
 

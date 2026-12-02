@@ -66,9 +66,11 @@ describe("original engine cases", () => {
     const bad = parsePnr("hello world");
     expect(bad.errors[0].code).toBe("NO_SEGMENTS");
     expect(bad.input).toBe("hello world");
-    expect(parsePnr("1 EK 621K 12OCT M LHEDXB*HK1 900A 1100A", { gds: "amadeus" }).errors[0].code).toBe(
-      "UNSUPPORTED_SEGMENT_LINE",
-    );
+    // Updated Dec 2026: a manual GDS choice no longer blocks conversion (never block on format);
+    // a Sabre line forced as Amadeus converts and carries a MANUAL_GDS_MISMATCH warning instead.
+    const forced = parsePnr("1 EK 621K 12OCT M LHEDXB*HK1 900A 1100A", { gds: "amadeus" });
+    expect(forced.segments.length).toBe(1);
+    expect(forced.warnings.map((w) => w.code)).toContain("MANUAL_GDS_MISMATCH");
     expect(parsePnr("1 EK 621 K 12XYZ 1 LHEDXB HK1 0900 1100").errors[0].code).toBe("INVALID_DATE");
     expect(run("1 EK 621 K 31FEB 1 LHEDXB HK1 0900 1100").errors[0].code).toBe("INVALID_DATE");
   });

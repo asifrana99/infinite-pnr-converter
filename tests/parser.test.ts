@@ -232,7 +232,7 @@ describe("passengers and locator", () => {
         "  4  EK 003 K 12OCT 1 DXBLHR HK2  1520 1935  12OCT E 388",
         "  5 AP LHE 0423-1234567 - INFINITE JOURNEY - A",
         "  6 TK OK01OCT/LHEPK2100",
-        "  7 SSR DOCS EK HK1 P/PK/AB1234567/PK/01JAN80/M/01JAN30/ALI/MUHAMMAD/P1",
+        "  7 SSR DOCS EK HK1 P/PK/XX0000009/PK/01JAN80/M/01JAN30/ALI/MUHAMMAD/P1",
       ].join("\n"),
     );
     expect(p.errors).toEqual([]);
@@ -255,9 +255,12 @@ describe("GDS detection", () => {
     const p = parsePnr("1 EK 621K 12OCT M LHEDXB*HK1 900A 1100A", { gds: "sabre" });
     expect(p.gds).toMatchObject({ detected: "sabre", confidence: "manual" });
   });
-  test("manual selection with no matching line gives MANUAL_GDS_MISMATCH", () => {
+  test("manual selection that contradicts the layout warns but still converts", () => {
     const p = parsePnr("1. EK 621 K 12OCT LHEDXB HK1 0900 1100", { gds: "worldspan" });
-    expect(p.errors.map((e) => e.code)).toContain("MANUAL_GDS_MISMATCH");
+    expect(p.segments.length).toBe(1);
+    expect(p.gds).toMatchObject({ detected: "worldspan", confidence: "manual" });
+    expect(p.warnings.map((w) => w.code)).toContain("MANUAL_GDS_MISMATCH");
+    expect(p.errors).toEqual([]);
   });
   test("input over 20,000 characters is refused but kept", () => {
     const big = "X".repeat(20_001);

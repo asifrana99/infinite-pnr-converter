@@ -103,7 +103,7 @@ export function PnrConverter() {
           ? [
               `${it.segments.length} flight${it.segments.length === 1 ? "" : "s"}`,
               it.gds.detected === "unknown"
-                ? "GDS not identified"
+                ? "format not identified (converted anyway)"
                 : it.gds.detected === "mixed"
                   ? "mixed layouts"
                   : `${GDS_LABELS[it.gds.detected]} (${it.gds.confidence})`,
@@ -143,6 +143,7 @@ export function PnrConverter() {
           gds={gds}
           onGdsChange={setGds}
           detected={it?.gds}
+          hasFlights={!!it?.segments.length}
           status={status}
         />
         {it && <IssuesPanel errors={it.errors} warnings={it.warnings} notes={it.notes} onJump={jumpToLine} />}

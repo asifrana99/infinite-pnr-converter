@@ -154,3 +154,23 @@ test("privacy: converting sends nothing to any server", async ({ page }) => {
   }
   await snap(page, "home");
 });
+
+test("real Amadeus PNR layout (hyphen routes, header, FA/SSR lines) converts in the UI", async ({ page }) => {
+  const fs = await import("node:fs");
+  const pnr = fs.readFileSync("tests/fixtures/amadeus-real-1.txt", "utf8");
+  await page.getByLabel("PNR text").fill(pnr);
+  await expect(page.getByText("Amadeus · likely")).toBeVisible();
+  for (const f of ["Qatar Airways QR 629", "Qatar Airways QR 001", "Qatar Airways QR 004", "Qatar Airways QR 628"])
+    await expect(output(page).getByText(f).first()).toBeVisible();
+  await expect(output(page).getByText("2 adults, 1 infant")).toBeVisible();
+  await expect(output(page).getByText("157-0000000001")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Check these/ })).toHaveCount(0);
+  const body = await output(page).innerText();
+  expect(body).not.toMatch(/XX0000001|DOCS|285,000/);
+  await page.locator("summary", { hasText: "Display options" }).click();
+  await page.getByLabel("Show fare").check();
+  await expect(output(page).getByText(/Fare PKR 285,000/)).toBeVisible();
+  await page.getByLabel("Show fare").uncheck();
+  await page.locator("summary", { hasText: "Display options" }).click();
+  await snap(page, "real-amadeus");
+});

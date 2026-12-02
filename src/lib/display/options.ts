@@ -26,6 +26,10 @@ export const displayOptionsSchema = z.object({
   status: z.boolean().catch(true),
   timeZone: z.boolean().catch(false),
   maskNames: z.boolean().catch(false),
+  /** Ticket numbers from FA/FB lines. */
+  tickets: z.boolean().catch(true),
+  /** Fare from ticket lines: off unless the agent turns it on. */
+  fare: z.boolean().catch(false),
 });
 export type DisplayOptions = z.infer<typeof displayOptionsSchema>;
 export const DEFAULT_DISPLAY_OPTIONS: DisplayOptions = displayOptionsSchema.parse({});

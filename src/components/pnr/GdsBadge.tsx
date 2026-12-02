@@ -2,7 +2,7 @@ import type { GdsDetectionResult } from "@/types/pnr";
 import { GDS_LABELS, GDS_SUPPORT } from "./gds";
 
 /** Shows what the parser concluded about the GDS. Never says "certain". */
-export function GdsBadge({ gds }: { gds?: GdsDetectionResult }) {
+export function GdsBadge({ gds, hasFlights }: { gds?: GdsDetectionResult; hasFlights?: boolean }) {
   if (!gds) return null;
   const d = gds.detected;
   const known = d !== "unknown" && d !== "mixed";
@@ -13,7 +13,9 @@ export function GdsBadge({ gds }: { gds?: GdsDetectionResult }) {
         ? `${GDS_LABELS[d]} · likely`
         : d === "mixed"
           ? "Mixed layouts"
-          : "GDS not identified";
+          : hasFlights
+            ? "Format: not identified (converted anyway)"
+            : "GDS not identified";
   const tone = known ? "border-brand/30 bg-brand-50 text-brand" : "border-orange-300 bg-orange-50 text-orange-900";
   return (
     <span

@@ -51,14 +51,14 @@ export const ISSUE_HELP: Record<IssueCode, IssueHelp> = {
     hint: "Check the 2-character airline code. The flight is shown with the code only.",
   },
   MANUAL_GDS_MISMATCH: {
-    severity: "error",
+    severity: "warning",
     title: "Selected GDS does not match",
-    hint: "Switch the GDS selector back to Auto-detect or pick the system this PNR came from.",
+    hint: "The flights were converted anyway. Switch the GDS selector back to Auto-detect if the label is wrong.",
   },
   GENERIC_FORMAT: {
     severity: "warning",
-    title: "GDS not identified",
-    hint: "Flights were read, but the layout has no GDS markers. Choose the GDS manually if you know it.",
+    title: "Format not identified (converted anyway)",
+    hint: "The flights were read from their structure. Choose the GDS manually only if you want it shown on the badge.",
   },
   MIXED_FORMATS: {
     severity: "warning",

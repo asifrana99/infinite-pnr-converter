@@ -5,6 +5,7 @@ import { displayWebsite } from "../agency/profile";
 import { connectionText, segmentLines, segmentParts, type SegmentParts } from "./segmentParts";
 import { groupJourneys } from "./journeys";
 import { passengerDisplayName } from "./passengers";
+import { showCounts, ticketLabels, travellerCounts } from "./tickets";
 
 export const DISCLAIMER =
   "Times are local to each airport. Verify flight details with the airline or issuing agency before travel.";
@@ -53,7 +54,10 @@ export function formatItineraryText(it: Itinerary, o: DisplayOptions, agency: Ag
   if (it.passengerDetails.length) {
     const names = it.passengerDetails.map((p) => passengerDisplayName(p, { mask: o.maskNames }));
     out.push(`${names.length > 1 ? "Passengers" : "Passenger"}: ${names.join(", ")}`);
+    if (showCounts(it.passengerDetails)) out.push(`Travellers: ${travellerCounts(it.passengerDetails)}`);
   }
+  const tickets = ticketLabels(it, o);
+  if (tickets.length) out.push(`${tickets.length > 1 ? "E-tickets" : "E-ticket"}: ${tickets.join("; ")}`);
   out.push("");
 
   const groups = groupJourneys(it);

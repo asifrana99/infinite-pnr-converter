@@ -20,6 +20,8 @@ const TOGGLES: { key: BoolKey; label: string; hint?: string }[] = [
   { key: "aircraft", label: "Aircraft type", hint: "When the PNR shows it" },
   { key: "baggage", label: "Baggage", hint: "When the PNR shows it" },
   { key: "maskNames", label: "Mask passenger names" },
+  { key: "tickets", label: "Ticket numbers", hint: "When the PNR has ticket lines" },
+  { key: "fare", label: "Show fare", hint: "From ticket lines; off by default" },
 ];
 
 export function DisplayOptionsPanel({

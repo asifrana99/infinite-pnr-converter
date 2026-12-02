@@ -1,34 +1,56 @@
-import type { GdsId, GdsParser, LineResult, ParseIssue, ParseResult, RawSegment } from "../../types/pnr";
+import type { GdsId, GdsParser, LineResult, ParseIssue, ParseResult, RawSegment, Ticket } from "../../types/pnr";
 import { amadeus } from "./gds/amadeus";
 import { sabre } from "./gds/sabre";
 import { galileo } from "./gds/galileo";
 import { worldspan } from "./gds/worldspan";
-import { buildFromMatch, extractOperatedBy, RE } from "./shared";
-import { detectGds, type LayoutKind } from "./detector";
+import { ARR_TERMINAL_RE, buildFromMatch, DEP_TERMINAL_RE, extractOperatedBy, TOLERANT_SEGMENT_RE } from "./shared";
+import { detectGds, emptyScores, type GdsScores } from "./detector";
 import { parsePassengerLine } from "./passengers";
 
 import { MAX_INPUT_CHARS } from "./limits";
 export { MAX_INPUT_CHARS };
 export const GDS_PARSERS: Record<GdsId, GdsParser> = { amadeus, sabre, galileo, worldspan };
 
-// Layout with no GDS-specific marker (e.g. "1 EK 621 K 12OCT LHEDXB HK1 0900 1100"). Parsed, but GDS stays "unknown".
-const GENERIC_RE = new RegExp(
-  String.raw`^\s*(?<seq>\d+)\.?\s+${RE.airline}(?<flight>\d{1,4})\s*(?<cls>[A-Z])\s+(?<date>\d{2}[A-Z]{3})\s+(?:\d\s+)?(?<origin>[A-Z]{3})(?<dest>[A-Z]{3})\s+${RE.status}\s+(?<dep>\d{3,4}[AP]?)\s+(?<arr>\d{3,4}[AP]?)${RE.offset}`,
-);
+const AL = String.raw`(?:[A-Z]{2}|[A-Z]\d|\d[A-Z])`;
 /** Start of a flight line: number, airline, flight number. Used to spot wrapped and unsupported lines. */
-const SEGMENT_START = /^\s*\d+\.?\s+\*?(?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s*\*?\d{1,4}/;
-const SEGMENT_LOOKING = /^\s*\d+\.?\s+\*?(?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s*\*?\d{1,4}[A-Z]?\s.*\d{2}[A-Z]{3}/;
-const ARNK_RE = /^\s*\d+\.?\s+ARNK\b/;
+const SEGMENT_START = new RegExp(String.raw`^\s*\d{1,3}\.?\s+\*?${AL}\s*\*?\d{1,4}`);
+/** Looks like a flight line (number, airline + flight, then a date somewhere). */
+const SEGMENT_LOOKING = new RegExp(String.raw`^\s*\d{1,3}\.?\s+\*?${AL}\s*\*?\d{1,4}[A-Z]?\s.*\b\d{1,2}[A-Z]{3}\b`);
+const ARNK_RE = /^\s*\d{1,3}\.?\s+ARNK\b/;
+const OPEN_RE = new RegExp(
+  String.raw`^\s*\d{1,3}\.?\s+\*?(${AL})\s*(\d{1,4})?\s*[A-Z]?\s+OPEN\b(?:\s+([A-Z]{3})\s*[-/]?\s*([A-Z]{3}))?`,
+);
+const NON_AIR_RE = /^\s*\d{1,3}\.?\s+(HHL|HTL|CAR|CCR|TUR|TOUR|MIS|OTH|INS|RAIL|ATX|SUR|CRU)\b/;
 const OPERATED_LINE_RE = /^\s*\/?\s*OPERATED\s+BY\b/;
-const DEP_TERMINAL_RE = /\bDEP(?:ART(?:URE|S)?)?\b[^A-Z0-9]*(?:FROM\s+)?TERMINAL\s*[:-]?\s*([A-Z0-9]{1,3})\b/;
-const ARR_TERMINAL_RE = /\bARR(?:IV(?:AL|ES|E))?\b[^A-Z0-9]*(?:AT\s+)?TERMINAL\s*[:-]?\s*([A-Z0-9]{1,3})\b/;
 const BAG_KEYWORD_RE = /\bBAG(?:GAGE|S)?\b/;
 const BAG_ONLY_RE = /^\s*\d{1,2}\s?(?:PCS?|KGS?|K)\s*$/;
 const BAG_VALUE_RE = /\b(\d{1,2})\s?(PIECES?|PCS?|P|KGS?|K)\b/;
 const CITY_PAIR_RE = /\b([A-Z]{3})([A-Z]{3})\b/g;
 const LOCATOR_RE =
   /^\s*(?:(?:PNR|RLOC|LOCATOR|BOOKING REF(?:ERENCE)?)\s*[:\s]\s*)([A-Z0-9]{6})\b|^\s*([A-Z0-9]{6})\s*$/;
-const AMADEUS_RP_RE = /^\s*RP\/\S+.*\s([A-Z0-9]{6})\s*$/;
+
+/**
+ * Travel-document and personal contact data (passport, visa, address, ID, emergency contact, contact
+ * phone/email). These lines are skipped without storing any of their content, so they can never reach
+ * the itinerary, PDF, WhatsApp text or download.
+ */
+const SENSITIVE_RE =
+  /\b(?:DOCS|DOCA|DOCO|FOID|PSPT|PCTC|CTCM|CTCE|CTCH)\b|SSRDOC|SSRFOID|\bP\/[A-Z]{3}\/[A-Z0-9]{5,}\//;
+/** Amadeus header: RP/OFFICE/OFFICE ... record locator at the end. */
+const AMADEUS_RP_RE = /^\s*RP\/\S+/;
+const AMADEUS_RP_LOCATOR_RE = /\s([A-Z0-9]{6})\s*$/;
+/** Galileo booking header: "ABC123/AB LHEOU AG ...". */
+const GALILEO_HEADER_RE = /^\s*([A-Z0-9]{6})\/[A-Z0-9]{2}\s+[A-Z0-9]{3,}/;
+/** Ticket lines (Amadeus FA/FB): "FA PAX 157-0000000001/ETQR/PKR285000/...". */
+const TICKET_RE = /^\s*(?:\d{1,3}\s+)?F[AB]\s+(?:(PAX|INF)\s+)?(\d{3})-?(\d{10})\b/;
+/** Element lines that are never flights: Amadeus element codes (with or without a line number). */
+const AMADEUS_ELEMENT_RE =
+  /^\s*\d{1,3}\s+(?:AP[A-Z]?|AB|AM|TK|SSR|OSI|RM[A-Z]?|RC|RI[ARZ]?|RX|F[ABDEGHKMOPSTVZ]|OP[A-Z]?|SK|RF|ES|TT)\b/;
+const GENERIC_ELEMENT_RE =
+  /^\s*(?:\d{1,3}\s*\.\s*)?(?:SSR|OSI|RM[A-Z]?|TKT|TKTG|FONE|ADRS|DELI|RMKS|NP|SI|PHONE|PH|FF|SRV|RF)\b/;
+const SABRE_SECTION_RE =
+  /^\s*(TKT\/TIME LIMIT|PHONES|RECEIVED FROM|GENERAL FACTS|PASSENGER DETAIL FIELD|TICKET RECORD|PRICE QUOTE RECORD|REMARKS|SECURITY INFO)\b/;
+const GALILEO_LINE_RE = /^\s*(?:FONE-|TKTG-|ADRS-|DELI-|RMKS-|\*\* THIS BF|\*\*\* )/;
 
 /**
  * Normalise one pasted line: tabs and no-break spaces to spaces, upper case,
@@ -49,6 +71,25 @@ function bagValue(line: string): string | undefined {
   return `${Number(m[1])}${m[2].startsWith("P") ? "PC" : "K"}`;
 }
 
+function parseTicket(line: string, n: number): Ticket | null {
+  const m = TICKET_RE.exec(line);
+  if (!m) return null;
+  const t: Ticket = { number: `${m[2]}-${m[3]}`, kind: m[1] === "INF" ? "INF" : "PAX", line: n };
+  const fields = line.slice(m[0].length).split("/");
+  for (const f of fields.slice(1, 4)) {
+    const fare = /^([A-Z]{3})(\d+(?:\.\d{1,2})?)$/.exec(f.trim());
+    if (fare) {
+      t.fare = { currency: fare[1], amount: Number(fare[2]) };
+      break;
+    }
+  }
+  const pax = /\/P(\d{1,2})\b/.exec(line);
+  if (pax) t.passengerRef = Number(pax[1]);
+  const segs = /\/S(\d[\d,-]*)\s*$/.exec(line);
+  if (segs) t.segments = segs[1];
+  return t;
+}
+
 interface BagLine {
   line: number;
   value: string;
@@ -64,6 +105,7 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
     segments: [],
     passengers: [],
     passengerDetails: [],
+    tickets: [],
     errors: [],
     warnings: [],
     notes: [],
@@ -78,24 +120,22 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
   }
 
   const lines = input.split(/\r\n|\r|\n/).map(normalizeLine);
-  const kinds: LayoutKind[] = [];
+  const scores: GdsScores = emptyScores();
   const forced = opts.gds ? GDS_PARSERS[opts.gds] : undefined;
   const bags: BagLine[] = [];
   let last: RawSegment | undefined;
   let lastWasSegment = false;
   let pendingSurface = false;
+  let documentsNoted = false;
 
-  const tryParse = (line: string, n: number): { r: LineResult; which: LayoutKind } | null => {
-    if (forced) {
-      const r = forced.parseLine(line, n);
-      return r ? { r, which: forced.id } : null;
-    }
+  /** Every GDS layout is tried (for evidence), then the tolerant structural layout. */
+  const tryParse = (line: string, n: number): { r: LineResult; which: GdsId | "tolerant" } | null => {
     for (const p of Object.values(GDS_PARSERS)) {
       const r = p.parseLine(line, n);
       if (r) return { r, which: p.id };
     }
-    const r = buildFromMatch(GENERIC_RE, line, n);
-    return r ? { r, which: "generic" } : null;
+    const r = buildFromMatch(TOLERANT_SEGMENT_RE, line, n);
+    return r ? { r, which: "tolerant" } : null;
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -103,7 +143,8 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
       line = lines[i];
     if (!line.trim()) continue;
 
-    let hit = tryParse(line, n);
+    // 1. Flight lines.
+    let hit = SENSITIVE_RE.test(line) ? null : tryParse(line, n);
     // Wrapped copy-paste: a flight line broken over two lines. Join with the next line only if that makes a valid segment.
     if (!hit?.r.segment && SEGMENT_START.test(line) && !ARNK_RE.test(line) && i + 1 < lines.length) {
       const next = lines[i + 1];
@@ -116,7 +157,6 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
         }
       }
     }
-
     if (hit?.r.segment) {
       const seg = hit.r.segment;
       if (pendingSurface && result.segments.length) seg.afterSurface = true;
@@ -128,7 +168,7 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
           message: `Line ${n}: status GK is a passive segment (recorded for reference, not a live airline booking).`,
         });
       result.segments.push(seg);
-      kinds.push(hit.which);
+      if (hit.which !== "tolerant") scores[hit.which] += 2;
       last = seg;
       lastWasSegment = true;
       continue;
@@ -139,6 +179,20 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
       continue;
     }
 
+    // 2. Travel documents and personal contact data: never kept.
+    if (SENSITIVE_RE.test(line)) {
+      if (!documentsNoted)
+        result.notes.push({
+          kind: "documents-hidden",
+          line: n,
+          message: "Passport, ID and personal contact lines were found. They are never shown, shared or saved.",
+        });
+      documentsNoted = true;
+      lastWasSegment = false;
+      continue;
+    }
+
+    // 3. Segments that are not flights.
     if (ARNK_RE.test(line)) {
       pendingSurface = true;
       lastWasSegment = false;
@@ -149,10 +203,34 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
       });
       continue;
     }
+    const open = OPEN_RE.exec(line);
+    if (open) {
+      pendingSurface = true;
+      lastWasSegment = false;
+      const route = open[3] && open[4] ? ` ${open[3]}–${open[4]}` : "";
+      result.notes.push({
+        kind: "open-segment",
+        line: n,
+        message: `Line ${n}: open segment${route} (${open[1]}, no date booked) skipped; it is not shown as a flight.`,
+      });
+      continue;
+    }
+    const nonAir = NON_AIR_RE.exec(line);
+    if (nonAir) {
+      lastWasSegment = false;
+      result.notes.push({
+        kind: "non-air-segment",
+        line: n,
+        message: `Line ${n}: ${nonAir[1]} (hotel, car, rail or other non-flight segment) skipped.`,
+      });
+      continue;
+    }
+
+    // 4. Lines that belong to the flight above.
     if (OPERATED_LINE_RE.test(line)) {
       const op = extractOperatedBy(line);
       if (last && op && !last.operatedBy) last.operatedBy = op;
-      continue; // belongs to the segment above, keep lastWasSegment
+      continue; // keep lastWasSegment
     }
     const dt = DEP_TERMINAL_RE.exec(line),
       at = ARR_TERMINAL_RE.exec(line);
@@ -174,38 +252,69 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
         continue;
       }
     }
-
     lastWasSegment = false;
+
+    // 5. Passengers.
     const pax = parsePassengerLine(line, n);
     if (pax) {
       result.passengerDetails.push(...pax);
       result.passengers.push(...pax.map((p) => p.name));
       continue;
     }
-    const rp = AMADEUS_RP_RE.exec(line);
-    if (rp && !result.recordLocator) {
-      result.recordLocator = rp[1];
+
+    // 6. Headers, tickets and other PNR elements: recognised, used as format evidence, never flagged.
+    if (AMADEUS_RP_RE.test(line)) {
+      scores.amadeus += 3;
+      const loc = AMADEUS_RP_LOCATOR_RE.exec(line);
+      if (loc && !result.recordLocator && /\d/.test(loc[1]) && /[A-Z]/.test(loc[1])) result.recordLocator = loc[1];
       continue;
     }
+    const ticket = parseTicket(line, n);
+    if (ticket) {
+      scores.amadeus += 1;
+      if (!result.tickets.some((t) => t.number === ticket.number)) result.tickets.push(ticket);
+      continue;
+    }
+    if (AMADEUS_ELEMENT_RE.test(line)) {
+      scores.amadeus += 1;
+      continue;
+    }
+    if (SABRE_SECTION_RE.test(line)) {
+      scores.sabre += 2;
+      continue;
+    }
+    if (GALILEO_LINE_RE.test(line)) {
+      scores.galileo += 2;
+      continue;
+    }
+    const gh = GALILEO_HEADER_RE.exec(line);
+    if (gh) {
+      scores.galileo += 1;
+      result.recordLocator ??= gh[1];
+      continue;
+    }
+    if (GENERIC_ELEMENT_RE.test(line)) continue;
+
+    // 7. Booking reference on its own line.
     const loc = LOCATOR_RE.exec(line);
     if (loc && !result.recordLocator && (loc[1] || (/\d/.test(loc[2]) && /[A-Z]/.test(loc[2])))) {
       result.recordLocator = loc[1] ?? loc[2];
       continue;
     }
+
+    // 8. Looks like a flight but could not be read: report it, keep converting the rest.
     if (SEGMENT_LOOKING.test(line)) {
       result.errors.push({
         code: "UNSUPPORTED_SEGMENT_LINE",
         line: n,
-        message: forced
-          ? `Line ${n} does not match the ${forced.label} segment layout. Try Auto-detect or another GDS.`
-          : `Line ${n} looks like a flight segment but its layout is not supported yet.`,
+        message: `Line ${n} looks like a flight but could not be read (check the date, airports, status and both times).`,
       });
     }
   }
 
   assignBaggage(bags, result);
 
-  const det = detectGds(kinds, GDS_PARSERS, { forced, segmentCount: result.segments.length });
+  const det = detectGds(scores, GDS_PARSERS, { forced, segmentCount: result.segments.length });
   result.gds = det.gds;
   result.errors.push(...det.errors);
   result.warnings.push(...det.warnings);

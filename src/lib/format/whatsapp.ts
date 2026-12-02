@@ -7,6 +7,7 @@ import { passengerDisplayName } from "./passengers";
 import { formatShortDate, formatTime } from "./dates";
 import { connectionText } from "./segmentParts";
 import { formatDuration } from "../aviation/timezones";
+import { showCounts, ticketLabels, travellerCounts } from "./tickets";
 
 /**
  * WhatsApp message in the format of build plan §11 (*bold* is WhatsApp markup).
@@ -20,9 +21,12 @@ export function whatsappMessage(it: Itinerary, o: DisplayOptions, agency: Agency
   if (it.passengerDetails.length) {
     const names = it.passengerDetails.map((p) => passengerDisplayName(p, { mask: o.maskNames, title: false }));
     out.push(`${names.length > 1 ? "Passengers" : "Passenger"}: ${names.join(", ")}`);
+    if (showCounts(it.passengerDetails)) out.push(`Travellers: ${travellerCounts(it.passengerDetails)}`);
   }
+  const tickets = ticketLabels(it, o);
+  if (tickets.length) out.push(`${tickets.length > 1 ? "E-tickets" : "E-ticket"}: ${tickets.join("; ")}`);
   if (it.recordLocator) out.push(`Booking reference: ${it.recordLocator}`);
-  if (it.passengerDetails.length || it.recordLocator) out.push("");
+  if (it.passengerDetails.length || it.recordLocator || tickets.length) out.push("");
 
   const time = (hhmm: string) => formatTime(hhmm, o.clock12h);
   for (const g of groupJourneys(it)) {

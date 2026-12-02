@@ -1,32 +1,50 @@
 # Format support (kept honest)
 
-Every row below has passing tests in `tests/`. Samples are **synthetic**: nothing has yet been checked
-against real agency PNRs, so no layout is called "full" support. Real anonymised samples (plan §18) are
-the biggest accuracy gain still available.
+Every row below has passing tests in `tests/`. **One** layout has been checked against a real agency booking
+(an anonymised Amadeus PNR, `tests/fixtures/amadeus-real-1.txt`); every other sample is synthetic. Real anonymised
+samples from each GDS remain the biggest accuracy gain still available.
 
-| Layout               | Status                | Example                                                  | Tested                                                                                             |
-| -------------------- | --------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Amadeus              | basic                 | `1  EK 621 K 12OCT 1 LHEDXB HK1  0900 1100  12OCT E 77W` | detection, 24h, `+1`/`#1`, arrival date, aircraft, RP-line locator, codeshare `*`, 4-digit flights |
-| Sabre                | basic                 | `1 EK 621K 12OCT M LHEDXB*HK1 900A 1100A`                | detection, 12h, `-1`, wrapped lines, `1.1` names, `*C05` child, `I/` infant, `01P` baggage         |
-| Galileo / Travelport | experimental          | `1. EK 621 K 12OCT LHEDXB HK1 0900 1100`                 | detection, `#1`/`+1`                                                                               |
-| Worldspan            | experimental          | `1 EK 621K 12OCT LHEDXB HK1 900A 1100A`                  | detection                                                                                          |
-| No GDS markers       | parsed, GDS "unknown" | `1 EK 621 K 12OCT LHEDXB HK1 0900 1100`                  | never guessed                                                                                      |
-| Mixed layouts        | reported as "mixed"   | —                                                        | warning, not resolved                                                                              |
+## How flight lines are read
 
-## Line types (all layouts)
+1. Each GDS layout is tried first (also used as evidence for the GDS badge).
+2. If none matches, a **tolerant structural reader** converts any line that clearly is a flight: number, airline +
+   flight, optional class, date, optional weekday, two airport codes (joined, `-`, `/` or space), status + seats,
+   two times (24h or 12h with A/P/N/M), optional `+1`/`-1`/`#1`.
+3. A line that looks like a flight but cannot be read is listed in the Issues panel with its line number; the rest
+   still converts.
+4. The GDS is named only with evidence (layout matches, Amadeus `RP/` header and element lines, Sabre section
+   headers, Galileo `FONE-`/`TKTG-` lines). Otherwise the badge says **Format: not identified (converted anyway)**.
 
-| Feature                                                           | Status              |
-| ----------------------------------------------------------------- | ------------------- |
-| Lowercase, tabs, CRLF / CR line endings, no-break spaces          | tested              |
-| Leading `-`, `>`, `•` bullets; `1)`, `1-`, `01` numbering         | tested              |
-| Airline codes with a digit (9P, G9, 3U)                           | tested              |
-| `OPERATED BY` line or segment tail                                | tested              |
-| `ARNK` surface segment: skipped, noted, flagged on the connection | tested              |
-| `GK` passive segment: flagged "not a live booking"                | tested              |
-| Unknown status codes: kept, marked "unknown"                      | tested              |
-| Terminal lines (`DEPART: TERMINAL 1`, `ARR-TERMINAL 3`)           | tested, best effort |
-| Baggage (`2PC`, `23K`, `01P`, `-DXBLHR-30K`)                      | tested, best effort |
-| Multiple passengers per line, CHD / INF markers                   | tested              |
+| Layout               | Status                                    | Tested with                                                                                                                                                                             |
+| -------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Amadeus              | **basic; one real PNR + 8 full variants** | real anonymised PNR; hyphen and joined routes; with/without arrival dates; return with child; multi-city with tickets; overnight with `+1`; ARNK/OPEN/hotel; messy paste; segments only |
+| Sabre                | basic (synthetic)                         | full PNR (sections, `1.1` names, `*C08` child, DOCS/CTCM hidden); 12h, `-1`, wrapped lines, `I/` infant, `01P` baggage                                                                  |
+| Galileo / Travelport | experimental (synthetic)                  | full PNR (header locator, `FONE-`, `TKTG-`, `SI.` DOCS hidden), dot numbering, `#1`/`+1`                                                                                                |
+| Worldspan            | experimental (synthetic)                  | full PNR (names, phone and ticketing lines), class attached, no weekday                                                                                                                 |
+| No GDS markers       | converted, format "not identified"        | never guessed                                                                                                                                                                           |
+| Mixed layouts        | converted, reported as "mixed"            | warning, not resolved                                                                                                                                                                   |
+
+## Line types
+
+| Feature                                                                                                                    | Status                                         |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Route as `LHEDOH`, `LHE-DOH`, `LHE/DOH`, `LHE DOH`                                                                         | tested                                         |
+| Arrival date printed after the times (`0325 0535  15DEC`), `+1`/`-1`/`#1`                                                  | tested                                         |
+| Weekday as digit or letter; 24h and 12h (A/P, N = noon, M = midnight); 1- or 2-digit day                                   | tested                                         |
+| Amadeus header (`RP/…` with locator) and AP, APE, TK, SSR, OSI, RM, FA, FB, FE, FP, FV, FM, OP… lines: recognised, ignored | tested                                         |
+| Sabre sections (TKT/TIME LIMIT, PHONES, GENERAL FACTS, RECEIVED FROM…) and Galileo FONE-/TKTG-/header lines                | tested                                         |
+| Ticket numbers from Amadeus FA/FB lines (with `/P` passenger link and `INF` tickets)                                       | tested; shown by default                       |
+| Fare from FA lines                                                                                                         | tested; **hidden unless "Show fare" is on**    |
+| Passport/ID/contact lines (SSR DOCS/DOCA/DOCO/FOID/PSPT/PCTC, CTCM/CTCE): skipped, never stored or output                  | tested (leak test on every fixture and output) |
+| Lowercase, tabs, CRLF / CR line endings, blank lines, multiple spaces, wrapped flight lines                                | tested                                         |
+| Leading `-`, `>`, `•` bullets; `1)`, `1-`, `01` numbering                                                                  | tested                                         |
+| Airline codes with a digit (9P, G9, 3U); 4-digit flight numbers; codeshare `*`                                             | tested                                         |
+| `OPERATED BY` line or segment tail; aircraft type; explicit `MEAL x`; `DEP/ARR TERMINAL`; airline locator (`QR/ABC123`)    | tested, best effort                            |
+| `ARNK`, `OPEN` and non-air (HHL, HTL, CAR, MIS, OTH, INS, RAIL…) segments: skipped with a note                             | tested                                         |
+| `GK` passive segment: flagged "not a live booking"; unknown status codes kept and marked "unknown"                         | tested                                         |
+| Baggage (`2PC`, `23K`, `01P`, `-DXBLHR-30K`)                                                                               | tested, best effort                            |
+| Several passengers per line; CHD / INF markers; counts of adults, children, infants                                        | tested                                         |
+| Random junk input                                                                                                          | fuzz-tested: never throws                      |
 
 ## Converter output (Milestone 3)
 
@@ -62,7 +80,7 @@ the biggest accuracy gain still available.
 
 ## Not supported yet (v2)
 
-Airline confirmation emails, baggage screenshots (OCR), fare lines, ticket numbers.
+Airline confirmation emails, baggage screenshots (OCR), Sabre/Galileo/Worldspan ticket records (ticket numbers are read from Amadeus FA/FB lines only), fare breakdowns and taxes.
 
 ## Data
 

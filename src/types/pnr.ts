@@ -39,6 +39,10 @@ export interface RawSegment {
   arrivalTerminal?: string;
   /** Baggage allowance (e.g. "1PC", "23K") from a baggage line; best effort. */
   baggage?: string;
+  /** Meal code when the line labels it explicitly (e.g. "MEAL M"). */
+  meal?: string;
+  /** Airline's own booking reference printed on the line (e.g. "QR/ABC123"). */
+  airlineLocator?: string;
   /** An ARNK (surface / arrival-unknown) segment came right before this flight. */
   afterSurface?: boolean;
   /** Line numbers of continuation lines joined to this segment (wrapped copy-paste). */
@@ -73,7 +77,13 @@ export interface ParseIssue {
 }
 
 /** Informational notes (not problems): skipped ARNK lines, passive segments, etc. */
-export type ParseNoteKind = "surface-segment" | "passive-segment" | "baggage-unassigned";
+export type ParseNoteKind =
+  | "surface-segment"
+  | "passive-segment"
+  | "baggage-unassigned"
+  | "open-segment"
+  | "non-air-segment"
+  | "documents-hidden";
 export interface ParseNote {
   kind: ParseNoteKind;
   message: string;
@@ -89,8 +99,23 @@ export interface Passenger {
   title?: string;
   type: PassengerType;
   line: number;
+  /** Name element number as printed ("2." in "2.DOE/SARA"); used to tie tickets to passengers. */
+  ref?: number;
   /** For an infant: the name of the adult they travel with. */
   withAdult?: string;
+}
+
+/** Ticket number from a ticket line (Amadeus FA/FB). The fare is kept but only shown when the agent asks. */
+export interface Ticket {
+  number: string;
+  /** "PAX" or "INF" as printed on the line. */
+  kind: "PAX" | "INF";
+  /** Passenger element number ("/P2"), when printed. */
+  passengerRef?: number;
+  /** Segment association as printed ("3-6"). */
+  segments?: string;
+  fare?: { currency: string; amount: number };
+  line: number;
 }
 
 export interface GdsDetectionResult {
@@ -107,6 +132,7 @@ export interface ParseResult {
   /** Display names (kept for compatibility); see passengerDetails for types. */
   passengers: string[];
   passengerDetails: Passenger[];
+  tickets: Ticket[];
   recordLocator?: string;
   /** Baggage line seen before any segment: applies to the booking as a whole (best effort). */
   baggage?: string;

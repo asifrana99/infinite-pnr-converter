@@ -19,11 +19,13 @@ interface Props {
   gds: GdsId | "auto";
   onGdsChange: (g: GdsId | "auto") => void;
   detected?: GdsDetectionResult;
+  /** At least one flight was converted (changes the "not identified" badge wording). */
+  hasFlights?: boolean;
   status: string;
 }
 
 export const PnrEditor = forwardRef<HTMLTextAreaElement, Props>(function PnrEditor(
-  { value, onChange, onConvert, onClear, onSample, gds, onGdsChange, detected, status },
+  { value, onChange, onConvert, onClear, onSample, gds, onGdsChange, detected, hasFlights, status },
   ref,
 ) {
   const [copied, setCopied] = useState(false);
@@ -34,7 +36,7 @@ export const PnrEditor = forwardRef<HTMLTextAreaElement, Props>(function PnrEdit
         <h2 id="pnr-input-title" className="text-base font-semibold text-navy">
           1. Paste the PNR
         </h2>
-        <GdsBadge gds={detected} />
+        <GdsBadge gds={detected} hasFlights={hasFlights} />
       </div>
 
       <label htmlFor="pnr-input" className="sr-only">

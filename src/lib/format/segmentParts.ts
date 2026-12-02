@@ -5,6 +5,20 @@ import type { DisplayOptions, LayoutId } from "../display/options";
 import { dayDiff, formatDate, formatLongDuration, formatTime, tzLabel } from "./dates";
 import { formatDuration } from "../aviation/timezones";
 
+/** Common IATA meal codes; unknown codes are shown as printed. */
+const MEAL_NAMES: Record<string, string> = {
+  M: "meal",
+  B: "breakfast",
+  L: "lunch",
+  D: "dinner",
+  S: "snack",
+  R: "refreshment",
+  K: "continental breakfast",
+  H: "hot meal",
+  F: "food for purchase",
+  G: "food and drink for purchase",
+};
+
 export const STATUS_FAMILY_LABEL: Record<StatusFamily, string> = {
   confirmed: "Confirmed",
   reconfirmed: "Confirmed",
@@ -62,6 +76,7 @@ export function segmentParts(s: ItinerarySegment, o: DisplayOptions): SegmentPar
   else if (o.operatedBy && s.codeshare) extras.push("Codeshare flight");
   if (o.aircraft && s.aircraftCode) extras.push(`Aircraft ${s.aircraftCode}`);
   if (o.baggage && s.baggage) extras.push(`Baggage ${s.baggage}`);
+  if (s.meal) extras.push(`Meal ${MEAL_NAMES[s.meal] ?? s.meal}`);
   if (s.departureTerminal || s.arrivalTerminal)
     extras.push(
       [

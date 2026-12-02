@@ -8,6 +8,7 @@ import type { Corrections, SegmentCorrection } from "@/lib/pnr/corrections";
 import { groupJourneys } from "@/lib/format/journeys";
 import { connectionText } from "@/lib/format/segmentParts";
 import { passengerDisplayName } from "@/lib/format/passengers";
+import { showCounts, ticketLabels, travellerCounts } from "@/lib/format/tickets";
 import { DISCLAIMER } from "@/lib/format/itineraryText";
 import { SegmentCard } from "./SegmentCard";
 import { ConnectionRow } from "./ConnectionRow";
@@ -26,6 +27,7 @@ export function ItineraryView({ itinerary: it, options: o, agency, corrections, 
   // Default brand without an uploaded logo: show the Infinite Journey logo (it contains the name).
   const brandLogo = !agency.logoDataUrl && agency.name.trim() === DEFAULT_AGENCY.name;
   const names = it.passengerDetails.map((p) => passengerDisplayName(p, { mask: o.maskNames }));
+  const tickets = ticketLabels(it, o);
   const crossGroupWarnings = it.connections
     .filter((c) => !groups.some((g) => g.segmentIndexes.includes(c.fromIndex) && g.segmentIndexes.includes(c.toIndex)))
     .map((c) => (c.kind !== "stopover" ? connectionText(c, it, o) : null))
@@ -72,6 +74,15 @@ export function ItineraryView({ itinerary: it, options: o, agency, corrections, 
         <p className="text-sm text-slate-700">
           <span className="font-medium text-navy">{names.length > 1 ? "Passengers" : "Passenger"}:</span>{" "}
           {names.join(", ")}
+          {showCounts(it.passengerDetails) && (
+            <span className="text-slate-500"> · {travellerCounts(it.passengerDetails)}</span>
+          )}
+        </p>
+      )}
+      {tickets.length > 0 && (
+        <p className="text-sm text-slate-700">
+          <span className="font-medium text-navy">{tickets.length > 1 ? "E-tickets" : "E-ticket"}:</span>{" "}
+          <span className="font-mono">{tickets.join("; ")}</span>
         </p>
       )}
 

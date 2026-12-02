@@ -8,7 +8,7 @@ import type { Passenger, PassengerType } from "../../types/pnr";
  */
 const PAX_START = /^\s*(?:I\/)?\d{1,2}\.\d{0,2}\s?[A-Z][A-Z'\- ]*\//;
 const PAX_ITEM =
-  /(?:^|\s)(I\/)?\d{1,2}\.(?:\d{1,2})?\s?([A-Z][A-Z'\- ]*\/[A-Z][A-Z'\- ]*?)\s*(\([^)]*\))?\s*(\*[A-Z0-9]+)?(?=\s+(?:I\/)?\d{1,2}\.|\s*$)/g;
+  /(?:^|\s)(I\/)?(\d{1,2})\.(?:\d{1,2})?\s?([A-Z][A-Z'\- ]*\/[A-Z][A-Z'\- ]*?)\s*(\([^)]*\))?\s*(\*[A-Z0-9]+)?(?=\s+(?:I\/)?\d{1,2}\.|\s*$)/g;
 const TITLES = new Set(["MR", "MRS", "MS", "MISS", "MSTR", "DR", "PROF", "CHD", "INF"]);
 const DOB = /^\d{2}[A-Z]{3}\d{2,4}$/;
 
@@ -30,7 +30,7 @@ function infantFrom(annotation: string, adult: Passenger, line: number): Passeng
     .map((p) => p.trim())
     .filter(Boolean);
   if (parts.length && DOB.test(parts[parts.length - 1])) parts.pop();
-  const base = { type: "infant" as const, line, withAdult: adult.name };
+  const base = { type: "infant" as const, line, withAdult: adult.name, ref: adult.ref };
   if (parts.length >= 2) return { ...base, name: `${parts[0]}/${parts[1]}`, ...splitName(`${parts[0]}/${parts[1]}`) };
   if (parts.length === 1 && adult.surname)
     return { ...base, name: `${adult.surname}/${parts[0]}`, ...splitName(`${adult.surname}/${parts[0]}`) };
@@ -42,13 +42,13 @@ export function parsePassengerLine(line: string, lineNumber: number): Passenger[
   if (!isPassengerLine(line)) return null;
   const out: Passenger[] = [];
   for (const m of line.matchAll(PAX_ITEM)) {
-    const [, infantPrefix, rawName, annotation, marker] = m;
+    const [, infantPrefix, ref, rawName, annotation, marker] = m;
     const name = rawName.replace(/\s+/g, " ").trim();
     let type: PassengerType = "adult";
     if (infantPrefix || (marker && /^\*(?:INF|I\d)/.test(marker))) type = "infant";
     else if ((annotation && /^\(CHD|^\(CNN/.test(annotation)) || (marker && /^\*(?:C\d|CHD|CNN)/.test(marker)))
       type = "child";
-    const pax: Passenger = { name, type, line: lineNumber, ...splitName(name) };
+    const pax: Passenger = { name, type, line: lineNumber, ref: Number(ref), ...splitName(name) };
     out.push(pax);
     if (annotation) {
       const inf = infantFrom(annotation, pax, lineNumber);
