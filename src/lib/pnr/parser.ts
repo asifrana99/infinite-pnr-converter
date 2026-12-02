@@ -13,9 +13,11 @@ export const GDS_PARSERS: Record<GdsId, GdsParser> = { amadeus, sabre, galileo, 
 
 const AL = String.raw`(?:[A-Z]{2}|[A-Z]\d|\d[A-Z])`;
 /** Start of a flight line: number, airline, flight number. Used to spot wrapped and unsupported lines. */
-const SEGMENT_START = new RegExp(String.raw`^\s*\d{1,3}\.?\s+\*?${AL}\s*\*?\d{1,4}`);
+const SEGMENT_START = new RegExp(String.raw`^\s*(?:\d{1,3}\.?\s+)?\*?${AL}\s*\*?\d{1,4}`);
 /** Looks like a flight line (number, airline + flight, then a date somewhere). */
-const SEGMENT_LOOKING = new RegExp(String.raw`^\s*\d{1,3}\.?\s+\*?${AL}\s*\*?\d{1,4}[A-Z]?\s.*\b\d{1,2}[A-Z]{3}\b`);
+const SEGMENT_LOOKING = new RegExp(
+  String.raw`^\s*(?:\d{1,3}\.?\s+)?\*?${AL}\s*\*?\d{1,4}[A-Z]?\s.*\b\d{1,2}[A-Z]{3}\b`,
+);
 const ARNK_RE = /^\s*\d{1,3}\.?\s+ARNK\b/;
 const OPEN_RE = new RegExp(
   String.raw`^\s*\d{1,3}\.?\s+\*?(${AL})\s*(\d{1,4})?\s*[A-Z]?\s+OPEN\b(?:\s+([A-Z]{3})\s*[-/]?\s*([A-Z]{3}))?`,
@@ -98,6 +100,18 @@ function parseTicket(line: string, n: number): Ticket | null {
   return t;
 }
 
+/**
+ * Fingerprints on a flight line, whichever layout read it (also lines copied without their number):
+ * Sabre "LHEDOH*HK1", "/DCBA*ABC123" and a trailing "/E"; Galileo "1." numbering; Amadeus "LHE-DOH".
+ */
+function addLineEvidence(raw: string, scores: GdsScores) {
+  if (/[A-Z]{3}\*[A-Z]{2}\d/.test(raw)) scores.sabre += 2;
+  if (/\/DC[A-Z0-9]{2}\*/.test(raw)) scores.sabre += 2;
+  if (/\s\/E\s*$/.test(raw)) scores.sabre += 1;
+  if (/^\s*\d{1,3}\.\s/.test(raw)) scores.galileo += 1;
+  if (/\s[A-Z]{3}-[A-Z]{3}\s/.test(raw)) scores.amadeus += 1;
+}
+
 interface BagLine {
   line: number;
   value: string;
@@ -176,7 +190,10 @@ export function parsePnr(input: string, opts: { gds?: GdsId } = {}): ParseResult
           message: `Line ${n}: status GK is a passive segment (recorded for reference, not a live airline booking).`,
         });
       result.segments.push(seg);
+      // A GDS layout match is the evidence; fingerprints only score lines read by the tolerant layout
+      // (e.g. Sabre lines copied without their number), so one line is never counted twice.
       if (hit.which !== "tolerant") scores[hit.which] += 2;
+      else addLineEvidence(seg.raw, scores);
       last = seg;
       lastWasSegment = true;
       continue;

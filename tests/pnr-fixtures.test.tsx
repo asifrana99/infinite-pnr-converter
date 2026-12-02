@@ -334,3 +334,57 @@ describe("text altered by copy-paste (WhatsApp, email, Word, terminal emulators)
     ]);
   });
 });
+
+describe("Sabre lines copied without their segment number (24h clock, weekday digit)", () => {
+  const LINE = "BA6187L 19DEC 6 LHEDOH*HK1  0255  0500  /DCBA*TSTBA1 /E";
+  test("a single unnumbered Sabre line converts and is recognised as Sabre", () => {
+    const it = convert(LINE, { now: NOW }).itinerary;
+    expect(it.errors).toEqual([]);
+    expect(it.gds).toMatchObject({ detected: "sabre", confidence: "likely" });
+    expect(it.segments[0]).toMatchObject({
+      airlineCode: "BA",
+      airlineName: "British Airways",
+      flightNumber: "6187",
+      bookingClass: "L",
+      origin: "LHE",
+      destination: "DOH",
+      departureDate: "2026-12-19",
+      departureTime: "02:55",
+      arrivalTime: "05:00",
+      status: "HK",
+      durationMinutes: 245,
+    });
+  });
+  test("the same line with its number is still Sabre", () => {
+    expect(convert(` 1 ${LINE}`, { now: NOW }).itinerary.gds.detected).toBe("sabre");
+  });
+  test("full Sabre fixture: two unnumbered flights and a connection", () => {
+    const it = run("pnr/sabre-24h-unnumbered.txt");
+    expect(flights("pnr/sabre-24h-unnumbered.txt")).toEqual([
+      "BA 6187 LHE-DOH 2026-12-19 02:55-05:00 2026-12-19",
+      "BA 122 DOH-LHR 2026-12-19 07:45-12:25 2026-12-19",
+    ]);
+    expect(it.gds.detected).toBe("sabre");
+    expect(it.connections[0]).toMatchObject({ kind: "connection", minutes: 165 });
+    expect(it.recordLocator).toBe("TSTS02");
+  });
+  test("an unnumbered line without GDS fingerprints converts but is not claimed for any GDS", () => {
+    const it = convert("QR 629 Y 15DEC 2 LHEDOH HK1 0325 0535", { now: NOW }).itinerary;
+    expect(it.segments.length).toBe(1);
+    expect(it.gds.detected).toBe("unknown");
+  });
+  test("unnumbered element lines are never mistaken for flights", () => {
+    const it = convert(
+      [
+        "RM EK 621 PLEASE CALL PASSENGER 15DEC",
+        "SSR DOCS QR HK1 P/PAK/XX0000007/PAK/01JAN80/M/01JAN31/TEST/ONE",
+        "FA PAX 157-0000000002/ETQR/PKR1000/15NOV26/LHEPK2100/00000000/S3",
+        "TK OK15NOV/LHEPK2100",
+        "OSI QR CTCM 920000000000",
+      ].join("\n"),
+      { now: NOW },
+    ).itinerary;
+    expect(it.segments).toEqual([]);
+    expect(it.errors.map((e) => e.code)).not.toContain("UNSUPPORTED_SEGMENT_LINE");
+  });
+});

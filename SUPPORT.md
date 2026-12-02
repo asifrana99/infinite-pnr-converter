@@ -6,8 +6,9 @@ samples from each GDS remain the biggest accuracy gain still available.
 
 ## How flight lines are read
 
-1. Each GDS layout is tried first (also used as evidence for the GDS badge).
-2. If none matches, a **tolerant structural reader** converts any line that clearly is a flight: number, airline +
+1. Each GDS layout is tried first (also used as evidence for the GDS badge). Lines read by the tolerant reader are scored
+   by their fingerprints instead (Sabre `*HK`, `/DCxx*`, `/E`; Galileo `1.` numbering; Amadeus `LHE-DOH`).
+2. If none matches, a **tolerant structural reader** converts any line that clearly is a flight: optional line number, airline +
    flight, optional class, date, optional weekday, two airport codes (joined, `-`, `/` or space), status + seats,
    two times (24h or 12h with A/P/N/M), optional `+1`/`-1`/`#1`.
 3. A line that looks like a flight but cannot be read is listed in the Issues panel with its line number; the rest
@@ -15,14 +16,14 @@ samples from each GDS remain the biggest accuracy gain still available.
 4. The GDS is named only with evidence (layout matches, Amadeus `RP/` header and element lines, Sabre section
    headers, Galileo `FONE-`/`TKTG-` lines). Otherwise the badge says **Format: not identified (converted anyway)**.
 
-| Layout               | Status                                    | Tested with                                                                                                                                                                             |
-| -------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Amadeus              | **basic; one real PNR + 8 full variants** | real anonymised PNR; hyphen and joined routes; with/without arrival dates; return with child; multi-city with tickets; overnight with `+1`; ARNK/OPEN/hotel; messy paste; segments only |
-| Sabre                | basic (synthetic)                         | full PNR (sections, `1.1` names, `*C08` child, DOCS/CTCM hidden); 12h, `-1`, wrapped lines, `I/` infant, `01P` baggage                                                                  |
-| Galileo / Travelport | experimental (synthetic)                  | full PNR (header locator, `FONE-`, `TKTG-`, `SI.` DOCS hidden), dot numbering, `#1`/`+1`                                                                                                |
-| Worldspan            | experimental (synthetic)                  | full PNR (names, phone and ticketing lines), class attached, no weekday                                                                                                                 |
-| No GDS markers       | converted, format "not identified"        | never guessed                                                                                                                                                                           |
-| Mixed layouts        | converted, reported as "mixed"            | warning, not resolved                                                                                                                                                                   |
+| Layout               | Status                                    | Tested with                                                                                                                                                                                                                                 |
+| -------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Amadeus              | **basic; one real PNR + 8 full variants** | real anonymised PNR; hyphen and joined routes; with/without arrival dates; return with child; multi-city with tickets; overnight with `+1`; ARNK/OPEN/hotel; messy paste; segments only                                                     |
+| Sabre                | basic (synthetic)                         | two full PNRs: sections, `1.1` names, `*C08` child, DOCS/CTCM hidden; **24h times, weekday digit, lines copied without their segment number** (recognised from `*HK`, `/DCxx*`, `/E`); 12h, `-1`, wrapped lines, `I/` infant, `01P` baggage |
+| Galileo / Travelport | experimental (synthetic)                  | full PNR (header locator, `FONE-`, `TKTG-`, `SI.` DOCS hidden), dot numbering, `#1`/`+1`                                                                                                                                                    |
+| Worldspan            | experimental (synthetic)                  | full PNR (names, phone and ticketing lines), class attached, no weekday                                                                                                                                                                     |
+| No GDS markers       | converted, format "not identified"        | never guessed                                                                                                                                                                                                                               |
+| Mixed layouts        | converted, reported as "mixed"            | warning, not resolved                                                                                                                                                                                                                       |
 
 ## Line types
 

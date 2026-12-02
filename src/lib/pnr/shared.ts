@@ -32,11 +32,11 @@ export const RE = {
 
 /**
  * Tolerant segment layout used when no GDS-specific layout matches: recognises a flight line by its
- * structure (number, airline + flight, optional class, date, optional weekday, two airport codes,
+ * structure (optional line number, airline + flight, optional class, date, optional weekday, two airport codes,
  * status + seats, two times) whatever the spacing, separators or 12h/24h clock.
  */
 export const TOLERANT_SEGMENT_RE = new RegExp(
-  String.raw`^\s*(?<seq>\d{1,3})(?:\.\s*|\s+)${RE.airline}(?<flight>\d{1,4})\s*(?<cls>[A-Z])?\s+(?:[A-Z]{2}(?=\d))?(?<date>\d{1,2}[A-Z]{3})\s+(?:(?<dow>[1-7]|[A-Z]{1,2})\s+)?${RE.route}\s*\*?\s*${RE.status}\s+(?<dep>\d{3,4}[APNM]?)\s+(?<arr>\d{3,4}[APNM]?)${RE.offset}`,
+  String.raw`^\s*(?:(?<seq>\d{1,3})(?:\.\s*|\s+))?${RE.airline}(?<flight>\d{1,4})\s*(?<cls>[A-Z])?\s+(?:[A-Z]{2}(?=\d))?(?<date>\d{1,2}[A-Z]{3})\s+(?:(?<dow>[1-7]|[A-Z]{1,2})\s+)?${RE.route}\s*\*?\s*${RE.status}\s+(?<dep>\d{3,4}[APNM]?)\s+(?<arr>\d{3,4}[APNM]?)${RE.offset}`,
 );
 
 export function parseDayMonth(s: string): DayMonth | null {
@@ -74,7 +74,8 @@ export function extractOperatedBy(text: string): string | undefined {
 export const DEP_TERMINAL_RE = /\bDEP(?:ART(?:URE|S)?)?\b[^A-Z0-9]*(?:FROM\s+)?TERMINAL\s*[:-]?\s*([A-Z0-9]{1,3})\b/;
 export const ARR_TERMINAL_RE = /\bARR(?:IV(?:AL|ES|E))?\b[^A-Z0-9]*(?:AT\s+)?TERMINAL\s*[:-]?\s*([A-Z0-9]{1,3})\b/;
 const MEAL_RE = /\bMEALS?\s*[:/-]?\s*([A-Z]{1,2})\b/;
-const AIRLINE_LOCATOR_RE = /\b([A-Z0-9]{2})\/([A-Z0-9]{6})\b/;
+/** Airline booking reference on the flight line: Amadeus "QR/ABC123", Sabre "/DCBA*ABC123". */
+const AIRLINE_LOCATOR_RE = /\b([A-Z0-9]{2})\/([A-Z0-9]{6})\b|\/DC([A-Z0-9]{2})\*([A-Z0-9]{5,8})\b/;
 /** IATA aircraft type codes: three characters with at least one digit (320, 77W, 32N, 388, E90, AT7). */
 const AIRCRAFT_RE = /^(?=[0-9A-Z]{3}$)(?=.*\d)(?![A-Z]{2}\d$)[0-9A-Z]{3}$/;
 
@@ -140,7 +141,7 @@ export function buildFromMatch(re: RegExp, line: string, lineNumber: number): Li
   const meal = MEAL_RE.exec(rest);
   if (meal) seg.meal = meal[1];
   const loc = AIRLINE_LOCATOR_RE.exec(rest);
-  if (loc && loc[1] === g.airline) seg.airlineLocator = loc[2];
+  if (loc && (loc[1] ?? loc[3]) === g.airline) seg.airlineLocator = loc[2] ?? loc[4];
   return { segment: seg };
 }
 
