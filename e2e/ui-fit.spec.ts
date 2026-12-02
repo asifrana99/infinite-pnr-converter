@@ -128,3 +128,12 @@ test("footer credit links to masif.tech in a new tab", async ({ page }) => {
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
 });
+
+test("home shows the before/after example", async ({ page }) => {
+  await page.goto("/");
+  const s = page.locator("section[aria-labelledby='difference-title']");
+  await expect(s.getByRole("heading", { name: "From cryptic GDS codes to a readable itinerary" })).toBeVisible();
+  await expect(s).toContainText("1  EK 621 K 12OCT 1 LHEDXB HK1  0900 1100");
+  await expect(s).toContainText("Connection in Dubai: 4h 20m");
+  if (shots) await s.screenshot({ path: `${shots}/${test.info().project.name}-before-after.png` });
+});

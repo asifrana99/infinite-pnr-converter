@@ -1,5 +1,6 @@
 import { Lock, ShieldCheck, Zap } from "lucide-react";
 import { PnrConverter } from "@/components/pnr/PnrConverter";
+import { BeforeAfter } from "@/components/home/BeforeAfter";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { ReferenceTables } from "@/components/home/ReferenceTables";
 import { Faq } from "@/components/home/Faq";
@@ -78,6 +79,7 @@ export default function Home() {
         <div className="mx-auto -mt-16 max-w-site px-4 sm:px-6 print:mt-0 print:max-w-none print:px-0">
           <PnrConverter />
         </div>
+        <BeforeAfter />
         <HowItWorks />
         <ReferenceTables />
         <DirectoryTeasers />
