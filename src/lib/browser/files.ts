@@ -35,5 +35,6 @@ export function downloadBlob(fileName: string, blob: Blob) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // Keep the blob alive long enough for slow devices to finish saving; revoking it early cancels the download.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
