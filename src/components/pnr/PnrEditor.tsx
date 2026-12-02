@@ -57,10 +57,10 @@ export const PnrEditor = forwardRef<HTMLTextAreaElement, Props>(function PnrEdit
         autoCapitalize="characters"
         autoComplete="off"
         rows={12}
-        wrap="off"
+        wrap="soft"
         placeholder={"Paste the itinerary from your GDS screen, e.g.\n1  EK 621 K 12OCT 1 LHEDXB HK1  0900 1100"}
         aria-describedby="pnr-help pnr-count pnr-status"
-        className="block min-h-56 w-full resize-y overflow-x-auto whitespace-pre rounded-lg border border-input bg-surface px-3 py-2.5 font-mono text-[13px] leading-6 text-slate-900 outline-none placeholder:text-slate-400 focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/25"
+        className="block min-h-[19.5rem] w-full resize-y overflow-x-hidden whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg border border-input bg-surface px-3 py-2.5 font-mono text-[13px] leading-6 text-slate-900 outline-none placeholder:text-slate-400 focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/25"
       />
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
         <p id="pnr-help">

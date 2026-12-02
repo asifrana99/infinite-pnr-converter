@@ -54,6 +54,8 @@ const s = StyleSheet.create({
   group: { marginTop: 14, fontSize: 9, fontWeight: 600, color: BLUE, textTransform: "uppercase", letterSpacing: 0.8 },
   seg: { marginTop: 6, borderWidth: 1, borderColor: BORDER, borderRadius: 8, padding: 10 },
   segTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  // Takes the remaining width and wraps, so long airline names never push the status pill off the page.
+  segTitle: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
   // Box + separate text: a fixed-size Text clips its own content in react-pdf.
   badge: {
     width: 26,
@@ -66,7 +68,7 @@ const s = StyleSheet.create({
   badgeText: { color: "#ffffff", fontSize: 8, fontWeight: 600, lineHeight: 1 },
   flight: { fontSize: 10.5, fontWeight: 600, color: NAVY },
   meta: { fontSize: 8.5, color: MUTED },
-  status: { marginLeft: "auto", alignSelf: "center", paddingVertical: 3, paddingHorizontal: 7, borderRadius: 8 },
+  status: { flexShrink: 0, alignSelf: "center", paddingVertical: 3, paddingHorizontal: 7, borderRadius: 8 },
   statusText: { fontSize: 8, fontWeight: 600, lineHeight: 1 },
   route: { flexDirection: "row", marginTop: 8, alignItems: "flex-start" },
   end: { width: "40%" },
@@ -105,7 +107,9 @@ const s = StyleSheet.create({
     paddingTop: 6,
   },
   footerText: { fontSize: 8, color: TEXT, paddingRight: 70 },
-  disclaimer: { fontSize: 7.5, color: MUTED, marginTop: 2 },
+  disclaimer: { fontSize: 7.5, color: MUTED, flexGrow: 1, flexShrink: 1, flexBasis: 0, paddingRight: 8 },
+  footerRow: { flexDirection: "row", marginTop: 2 },
+  credit: { fontSize: 7.5, color: MUTED, flexShrink: 0 },
   pageNumber: {
     position: "absolute",
     bottom: 33,
@@ -147,7 +151,7 @@ function SegmentBlock({ seg, o }: { seg: ItinerarySegment; o: DisplayOptions }) 
             <Text style={s.badgeText}>{seg.airlineCode}</Text>
           </View>
         )}
-        <View>
+        <View style={s.segTitle}>
           <Text style={s.flight}>{p.airlineFlight}</Text>
           <Text style={s.meta}>{meta}</Text>
         </View>
@@ -309,7 +313,10 @@ export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn, br
 
         <View style={s.footer} fixed>
           <Text style={s.footerText}>{[agency.name.trim(), contact].filter(Boolean).join(" · ") || " "}</Text>
-          <Text style={s.disclaimer}>{DISCLAIMER}</Text>
+          <View style={s.footerRow}>
+            <Text style={s.disclaimer}>{DISCLAIMER}</Text>
+            <Text style={s.credit}>Developed by ASIF RANA · masif.tech</Text>
+          </View>
         </View>
         <Text
           style={s.pageNumber}

@@ -71,6 +71,7 @@ export function SegmentEditor({ segment: s, hasCorrection, onSave, onUndo, onClo
 
   return (
     <form
+      data-export-exclude
       onSubmit={(e) => {
         e.preventDefault();
         save();

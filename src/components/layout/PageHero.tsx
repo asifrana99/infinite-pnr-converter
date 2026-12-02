@@ -6,7 +6,7 @@ export function PageHero({
   intro,
   crumbs,
   children,
-  width = "max-w-7xl",
+  width = "max-w-site",
 }: {
   title: string;
   intro?: React.ReactNode;

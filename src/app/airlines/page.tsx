@@ -29,7 +29,7 @@ export default function AirlinesPage() {
           </>
         }
       />
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-site flex-1 px-4 py-8 sm:px-6">
         <div>
           <AirlineDirectory countries={countries.map((c) => ({ code: c.code, name: c.name }))} />
         </div>

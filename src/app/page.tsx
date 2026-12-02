@@ -40,7 +40,7 @@ export default function Home() {
       <JsonLd data={WEB_APP_LD} />
       <JsonLd data={FAQ_LD} />
       <div className="hero-bg print:hidden">
-        <div className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 sm:pt-14 sm:pb-28">
+        <div className="mx-auto max-w-site px-4 pt-10 pb-24 sm:px-6 sm:pt-14 sm:pb-28">
           <p className="text-sm font-semibold tracking-widest text-blue-200 uppercase">Free tool for travel agents</p>
           <h1 className="mt-2 max-w-3xl text-3xl leading-tight font-semibold tracking-tight text-white sm:text-5xl">
             Turn any PNR into a <span className="text-blue-300">clear itinerary</span>
@@ -75,7 +75,7 @@ export default function Home() {
         </div>
       </div>
       <main id="main" className="flex-1 space-y-16 print:space-y-0">
-        <div className="mx-auto -mt-16 max-w-7xl px-4 sm:px-6 print:mt-0 print:max-w-none print:px-0">
+        <div className="mx-auto -mt-16 max-w-site px-4 sm:px-6 print:mt-0 print:max-w-none print:px-0">
           <PnrConverter />
         </div>
         <HowItWorks />

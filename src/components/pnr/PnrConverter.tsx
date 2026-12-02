@@ -115,9 +115,9 @@ export function PnrConverter() {
           : "";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start print:block">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] xl:items-start print:block">
       <div
-        className="space-y-5 lg:sticky lg:top-24 print:hidden"
+        className="space-y-5 xl:sticky xl:top-24 print:hidden"
         onFocus={loadEngine}
         onPointerDown={loadEngine}
         onPointerEnter={loadEngine}
@@ -150,7 +150,7 @@ export function PnrConverter() {
       </div>
 
       <section ref={outputRef} aria-labelledby="output-title" className="scroll-mt-4 space-y-4">
-        <h2 id="output-title" className="text-base font-semibold text-navy lg:text-white print:hidden">
+        <h2 id="output-title" className="text-base font-semibold text-navy xl:text-white print:hidden">
           2. Your itinerary
         </h2>
         <div className="space-y-4 print:hidden">

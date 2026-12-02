@@ -32,7 +32,10 @@ export function SegmentCard({ segment: s, options, layout, hasCorrection, onCorr
         {options.airlineLogo && <AirlineBadge code={s.airlineCode} name={s.airlineName} />}
         <div className="min-w-0 flex-1 space-y-0.5">
           {lines.map((l, i) => (
-            <p key={i} className={i === 0 ? "font-semibold text-navy" : "text-sm text-slate-700"}>
+            <p
+              key={i}
+              className={`[overflow-wrap:anywhere] ${i === 0 ? "font-semibold text-navy" : "text-sm text-slate-700"}`}
+            >
               {l}
             </p>
           ))}
@@ -69,6 +72,7 @@ export function SegmentCard({ segment: s, options, layout, hasCorrection, onCorr
             type="button"
             onClick={() => setEditing((e) => !e)}
             aria-expanded={editing}
+            data-export-exclude
             className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-brand print:hidden outline-none hover:bg-brand-50 focus-visible:ring-3 focus-visible:ring-brand/25"
           >
             <Pencil className="size-3.5" aria-hidden /> Edit

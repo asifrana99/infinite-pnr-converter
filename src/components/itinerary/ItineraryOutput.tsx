@@ -1,7 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, Copy, Download, FileText, LayoutList, Loader2, MessageCircle, Printer } from "lucide-react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  Check,
+  Copy,
+  Download,
+  FileText,
+  ImageDown,
+  ImageIcon,
+  LayoutList,
+  Loader2,
+  MessageCircle,
+  Printer,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Itinerary } from "@/types/itinerary";
 import { LAYOUTS, type DisplayOptions, type LayoutId } from "@/lib/display/options";
@@ -10,6 +21,7 @@ import type { Corrections, SegmentCorrection } from "@/lib/pnr/corrections";
 import { formatItineraryText, itineraryFileName } from "@/lib/format/itineraryText";
 import { normalizeWhatsAppNumber, whatsappMessage, whatsappUrl } from "@/lib/format/whatsapp";
 import { copyText, downloadBlob, downloadText } from "@/lib/browser/files";
+import { canCopyImages, copyPngToClipboard, renderElementPng } from "@/lib/browser/image";
 import { ItineraryView } from "./ItineraryView";
 
 interface Props {
@@ -21,12 +33,19 @@ interface Props {
   onCorrect: (key: string, c: SegmentCorrection | null) => void;
 }
 
-type Flash = { key: "copy" | "wa" | "pdf"; ok: boolean; msg: string } | null;
+type Flash = { key: "copy" | "wa" | "pdf" | "image"; ok: boolean; msg: string } | null;
+
+const noopSubscribe = () => () => {};
 
 export function ItineraryOutput({ itinerary, options, setOptions, agency, corrections, onCorrect }: Props) {
   const [flash, setFlash] = useState<Flash>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [clientNumber, setClientNumber] = useState("");
+  const [imageBusy, setImageBusy] = useState(false);
+  const [offscreen, setOffscreen] = useState(false);
+  const [pngFallback, setPngFallback] = useState(false);
+  const canCopyImage = useSyncExternalStore(noopSubscribe, canCopyImages, () => true);
+  const exportRef = useRef<HTMLDivElement>(null);
   const text = useMemo(() => formatItineraryText(itinerary, options, agency), [itinerary, options, agency]);
   const waText = useMemo(() => whatsappMessage(itinerary, options, agency), [itinerary, options, agency]);
   const waNumber = normalizeWhatsAppNumber(clientNumber);
@@ -34,7 +53,49 @@ export function ItineraryOutput({ itinerary, options, setOptions, agency, correc
 
   const show = (f: NonNullable<Flash>) => {
     setFlash(f);
-    setTimeout(() => setFlash((cur) => (cur === f ? null : cur)), 2500);
+    setTimeout(() => setFlash((cur) => (cur === f ? null : cur)), 3500);
+  };
+  /** The formatted itinerary element; in the Text view a copy is rendered off-screen just for the image. */
+  const exportNode = () =>
+    new Promise<HTMLElement>((resolve, reject) => {
+      let frames = 0;
+      const tick = () => {
+        if (exportRef.current) resolve(exportRef.current);
+        else if (++frames > 120) reject(new Error("Itinerary not rendered"));
+        else requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  const renderPng = async () => {
+    if (options.view === "text") setOffscreen(true);
+    try {
+      return await renderElementPng(await exportNode());
+    } finally {
+      setOffscreen(false);
+    }
+  };
+  const copyImage = async () => {
+    setImageBusy(true);
+    try {
+      await copyPngToClipboard(renderPng());
+      show({ key: "image", ok: true, msg: "Image copied. Paste it into WhatsApp with Ctrl+V." });
+    } catch {
+      setPngFallback(true);
+      show({ key: "image", ok: false, msg: "This browser could not copy the image. Use Download PNG instead." });
+    } finally {
+      setImageBusy(false);
+    }
+  };
+  const downloadPng = async () => {
+    setImageBusy(true);
+    try {
+      downloadBlob(itineraryFileName(itinerary, "png"), await renderPng());
+      show({ key: "image", ok: true, msg: "PNG downloaded." });
+    } catch {
+      show({ key: "image", ok: false, msg: "Could not create the image. Please try again." });
+    } finally {
+      setImageBusy(false);
+    }
   };
   const downloadPdf = async () => {
     setPdfBusy(true);
@@ -88,6 +149,23 @@ export function ItineraryOutput({ itinerary, options, setOptions, agency, correc
           <Button variant="outline" className={btn} onClick={() => window.print()}>
             <Printer aria-hidden /> Print
           </Button>
+          {canCopyImage && (
+            <Button variant="outline" className={btn} onClick={copyImage} disabled={imageBusy}>
+              {imageBusy ? (
+                <Loader2 className="animate-spin" aria-hidden />
+              ) : flash?.key === "image" && flash.ok ? (
+                <Check aria-hidden />
+              ) : (
+                <ImageIcon aria-hidden />
+              )}
+              {flash?.key === "image" && flash.ok ? "Image copied" : "Copy image"}
+            </Button>
+          )}
+          {(!canCopyImage || pngFallback) && (
+            <Button variant="outline" className={btn} onClick={downloadPng} disabled={imageBusy}>
+              <ImageDown aria-hidden /> Download PNG
+            </Button>
+          )}
         </div>
 
         <div className="mt-4 border-t pt-4">
@@ -138,14 +216,19 @@ export function ItineraryOutput({ itinerary, options, setOptions, agency, correc
               : "WhatsApp opens with the message ready to send. A link cannot attach files: to send the PDF, download it and attach it in WhatsApp. The number is not saved."}
           </p>
         </div>
-        <p
-          role="status"
-          aria-live="polite"
-          className={`mt-2 text-xs ${flash && !flash.ok ? "text-red-700" : "text-emerald-700"}`}
-        >
-          {flash?.msg ?? ""}
-        </p>
       </section>
+      {/* Toast: one live region, visible only while there is a message. */}
+      <p
+        role="status"
+        aria-live="polite"
+        className={
+          flash
+            ? `fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-lg px-4 py-3 text-center text-sm font-medium text-white shadow-lg print:hidden ${flash.ok ? "bg-emerald-700" : "bg-red-700"}`
+            : "sr-only"
+        }
+      >
+        {flash?.msg ?? ""}
+      </p>
 
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <div>
@@ -189,7 +272,7 @@ export function ItineraryOutput({ itinerary, options, setOptions, agency, correc
         <pre
           aria-label="Itinerary as plain text"
           tabIndex={0}
-          className="overflow-x-auto rounded-xl border bg-white p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap text-slate-900 shadow-sm outline-none focus-visible:ring-3 focus-visible:ring-brand/25 print:border-0 print:p-0 print:shadow-none"
+          className="rounded-xl border bg-white p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap [overflow-wrap:anywhere] text-slate-900 shadow-sm outline-none focus-visible:ring-3 focus-visible:ring-brand/25 print:border-0 print:p-0 print:shadow-none"
         >
           {text}
         </pre>
@@ -200,7 +283,20 @@ export function ItineraryOutput({ itinerary, options, setOptions, agency, correc
           agency={agency}
           corrections={corrections}
           onCorrect={onCorrect}
+          exportRef={exportRef}
         />
+      )}
+      {offscreen && options.view === "text" && (
+        <div aria-hidden className="pointer-events-none fixed top-0 -left-[10000px] w-[800px] print:hidden">
+          <ItineraryView
+            itinerary={itinerary}
+            options={{ ...options, view: "formatted", layout: options.layout }}
+            agency={agency}
+            corrections={corrections}
+            onCorrect={onCorrect}
+            exportRef={exportRef}
+          />
+        </div>
       )}
     </div>
   );

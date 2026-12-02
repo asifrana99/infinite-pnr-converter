@@ -17,7 +17,7 @@ const a = "inline-block py-1.5 text-white underline-offset-4 hover:underline";
 export function Footer() {
   return (
     <footer className="mt-16 bg-navy text-blue-100 print:hidden">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-sm sm:px-6 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+      <div className="mx-auto grid max-w-site gap-10 px-4 py-12 text-sm sm:px-6 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
           <Link
             href="/"
@@ -89,11 +89,24 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-4 text-xs sm:px-6">
+        <div className="mx-auto flex max-w-site flex-wrap justify-between gap-2 px-4 py-4 text-xs sm:px-6">
           <p>
             No live GDS or airline connection. Verify flight details with the airline or issuing agency before travel.
           </p>
-          <p>© {CONTACT.company}</p>
+          <p className="flex flex-wrap gap-x-3 gap-y-1">
+            <span>© {CONTACT.company}</span>
+            <span>
+              Developed by{" "}
+              <a
+                href="https://masif.tech/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold tracking-wide text-white underline-offset-4 hover:underline focus-visible:underline"
+              >
+                ASIF RANA
+              </a>
+            </span>
+          </p>
         </div>
       </div>
     </footer>

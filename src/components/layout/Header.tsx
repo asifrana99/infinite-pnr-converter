@@ -4,7 +4,7 @@ import { MainNav } from "./MainNav";
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b bg-white/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/85 print:hidden">
-      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6">
+      <div className="relative mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6">
         <Link
           href="/"
           aria-label="Infinite Journey PNR Converter, home"

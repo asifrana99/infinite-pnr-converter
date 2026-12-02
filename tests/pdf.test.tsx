@@ -1,8 +1,9 @@
 // Branded PDF (build plan §11, §15): renders, real selectable text, multi-page, footer on every page.
+import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, test } from "vitest";
 import { renderToBuffer } from "@react-pdf/renderer";
-import { extractText, getDocumentProxy, getMeta } from "unpdf";
+import { extractImages, extractText, getDocumentProxy, getMeta } from "unpdf";
 import { ItineraryPdf } from "@/components/pdf/ItineraryPdf";
 import { registerPdfFonts } from "@/lib/pdf/fonts";
 import { convert } from "@/lib/pnr/engine";
@@ -13,6 +14,8 @@ import { passengerDisplayName } from "@/lib/format/passengers";
 import { EIGHT_SEGMENTS } from "./fixtures/eight-segments";
 
 const NOW = new Date("2026-11-06T00:00:00Z");
+// A data URL, as react-pdf does not load Windows file paths (the browser passes an http URL).
+const LOGO = `data:image/png;base64,${fs.readFileSync(path.resolve("public/brand/infinite-journey-logo-white.png")).toString("base64")}`;
 const squash = (t: string) => t.replace(/\s+/g, " ");
 
 async function render(input: string, o: Partial<DisplayOptions> = {}, a: Partial<AgencyProfile> = {}) {
@@ -25,7 +28,7 @@ async function render(input: string, o: Partial<DisplayOptions> = {}, a: Partial
       options={options}
       agency={agency}
       preparedOn="1 Dec 2026"
-      brandLogoSrc={path.resolve("public/brand/infinite-journey-logo-white.png")}
+      brandLogoSrc={LOGO}
     />,
   );
   const doc = await getDocumentProxy(new Uint8Array(buf));
@@ -62,9 +65,41 @@ describe("itinerary PDF", () => {
   test("a journey label is never left alone at the bottom of a page", async () => {
     const r = await render(EIGHT_SEGMENTS);
     r.pages.forEach((p, i) => {
-      const body = p.replace(/Infinite Journey · 03111[sS]*$/, "").trim();
-      expect(body, `page ${i + 1}`).not.toMatch(/JOURNEY d+$/);
+      const body = p.replace(/Infinite Journey · 03111[\s\S]*$/, "").trim();
+      expect(body, `page ${i + 1}`).not.toMatch(/JOURNEY \d+$/);
     });
+  });
+
+  test("long airline/airport names, 8 flights, all options: nothing cut, credit on every page", async () => {
+    const input = fs.readFileSync(path.resolve("tests/fixtures/pnr/amadeus-long-names-8seg.txt"), "utf8");
+    const r = await render(input, {
+      aircraft: true,
+      tickets: true,
+      fare: true,
+      duration: true,
+      status: true,
+      cabin: "cabin",
+    });
+    expect(r.itinerary.segments).toHaveLength(8);
+    r.pages.forEach((p, i) => {
+      expect(p, `page ${i + 1}`).toContain("Developed by ASIF RANA · masif.tech");
+      expect(p, `page ${i + 1}`).toContain(`Page ${i + 1} of ${r.totalPages}`);
+    });
+    const all = r.pages.join(" ");
+    for (const name of ["Pakistan International Airlines", "KLM Royal Dutch Airlines", "Newcastle"])
+      expect(all).toContain(name);
+    for (const seg of r.itinerary.segments) {
+      const p = segmentParts(seg, r.options);
+      const on = r.pages.filter((t) => t.includes(p.airlineFlight));
+      expect(on, p.flight).toHaveLength(1);
+      for (const part of [p.from, p.to, p.dep, p.arr]) expect(on[0], `${p.flight}: ${part}`).toContain(part);
+    }
+    expect(all).toContain("214-0000000031");
+  });
+
+  test("brand logo is embedded as an image", async () => {
+    const r = await render("1  EK 621 K 12OCT 1 LHEDXB HK1  0900 1100");
+    expect(await extractImages(await getDocumentProxy(new Uint8Array(r.buf)), 1)).toHaveLength(1);
   });
 
   test("no flight is split across pages", async () => {

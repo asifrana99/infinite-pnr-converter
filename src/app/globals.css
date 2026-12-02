@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --container-site: 1400px;
   --color-navy: #0b1f3a;
   --color-navy-700: #16325c;
   --color-brand: #1d4ed8;

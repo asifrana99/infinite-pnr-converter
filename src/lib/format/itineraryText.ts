@@ -108,7 +108,7 @@ export function formatItineraryText(it: Itinerary, o: DisplayOptions, agency: Ag
 }
 
 /** Itinerary_{PNR or first departure date}.txt */
-export function itineraryFileName(it: Itinerary, ext: "txt" | "pdf"): string {
+export function itineraryFileName(it: Itinerary, ext: "txt" | "pdf" | "png"): string {
   const id = it.recordLocator ?? it.segments[0]?.departureDate ?? "itinerary";
   return `Itinerary_${id.replace(/[^A-Za-z0-9-]/g, "")}.${ext}`;
 }

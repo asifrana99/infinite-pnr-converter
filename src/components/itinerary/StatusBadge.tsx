@@ -11,7 +11,17 @@ const TONE: Record<StatusFamily, string> = {
   unknown: "border-slate-300 bg-slate-100 text-slate-700",
 };
 
-export function StatusBadge({ code, family }: { code: string; family: StatusFamily }) {
+/** compact: label above the code, for narrow table columns, so the badge never breaks mid-word. */
+export function StatusBadge({ code, family, compact }: { code: string; family: StatusFamily; compact?: boolean }) {
+  if (compact)
+    return (
+      <span
+        title={statusInfo(code).label}
+        className={`inline-flex flex-col items-start rounded-md border px-1.5 py-0.5 text-[11px] leading-tight font-medium whitespace-nowrap ${TONE[family]}`}
+      >
+        {STATUS_FAMILY_LABEL[family]} <span className="font-mono opacity-80">{code}</span>
+      </span>
+    );
   return (
     <span
       title={statusInfo(code).label}

@@ -59,8 +59,14 @@ test("layouts, text view, copy and .txt download", async ({ page, context, brows
       .first(),
   ).toBeVisible();
   await page.getByLabel("Layout").selectOption("table");
-  await expect(output(page).getByRole("table")).toBeVisible();
-  await expect(output(page).getByRole("columnheader", { name: "Departs" })).toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await expect(output(page).getByRole("table")).toBeVisible();
+    await expect(output(page).getByRole("columnheader", { name: "Departs" })).toBeVisible();
+  } else {
+    // Tablets and phones get stacked cards instead of the table.
+    await expect(output(page).getByRole("table")).toHaveCount(0);
+    await expect(output(page).getByRole("article").first()).toBeVisible();
+  }
   await snap(page, "table");
 
   await page.getByRole("button", { name: "Text", exact: true }).click();
