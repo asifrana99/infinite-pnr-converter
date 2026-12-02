@@ -53,15 +53,23 @@ const SABRE_SECTION_RE =
 const GALILEO_LINE_RE = /^\s*(?:FONE-|TKTG-|ADRS-|DELI-|RMKS-|\*\* THIS BF|\*\*\* )/;
 
 /**
- * Normalise one pasted line: tabs and no-break spaces to spaces, upper case,
- * strip copy-paste bullets ("- 1 EK…", "> 1 EK…") and turn "1)" / "1-" / "1:" numbering into "1 ".
+ * Normalise one pasted line so that what looks identical on screen parses identically:
+ * - compatibility forms (full-width letters and digits) to plain ASCII (NFKC);
+ * - invisible characters removed (zero-width spaces/joiners, BOM, soft hyphen);
+ * - every dash variant (en/em dash, non-breaking hyphen, minus sign, …) to "-": text copied through
+ *   WhatsApp, email or Word often turns "LHE-DOH" into "LHE–DOH";
+ * - tabs and unusual spaces to plain spaces, then upper case;
+ * - copy-paste bullets ("- 1 EK…", "> 1 EK…") stripped and "1)" / "1-" / "1:" numbering turned into "1 ".
  * A dot after the number is kept because it is a Galileo marker.
  */
 export function normalizeLine(s: string): string {
   return s
-    .replace(/[\t ]/g, " ")
+    .normalize("NFKC")
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "")
+    .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
+    .replace(/[\t\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
     .toUpperCase()
-    .replace(/^\s*[-–—•>]+\s*(?=\d)/, "")
+    .replace(/^\s*[-\u2022>]+\s*(?=\d)/, "")
     .replace(/^(\s*\d{1,3})[)\]:-]\s*(?=[*A-Z0-9])/, "$1 ");
 }
 

@@ -306,3 +306,31 @@ describe("robustness", () => {
     }
   });
 });
+
+describe("text altered by copy-paste (WhatsApp, email, Word, terminal emulators)", () => {
+  const ch = (n: number) => String.fromCharCode(n);
+  const base = read("amadeus-real-1.txt");
+  const routeSep = (sep: string) => base.replace(/([A-Z]{3})-([A-Z]{3})/g, `$1${sep}$2`);
+  const variants: Record<string, string> = {
+    "en dash in routes": routeSep(ch(0x2013)),
+    "em dash in routes": routeSep(ch(0x2014)),
+    "non-breaking hyphen in routes": routeSep(ch(0x2011)),
+    "minus sign in routes": routeSep(ch(0x2212)),
+    "full-width hyphen in routes": routeSep(ch(0xff0d)),
+    "non-breaking spaces": base.replace(/ /g, ch(0xa0)),
+    "zero-width spaces": base.replace(/ (?=\S)/g, " " + ch(0x200b)),
+    "byte-order mark at start": ch(0xfeff) + base,
+    "full-width letters and digits": base.replace(/[A-Z0-9]/g, (c) => ch(c.charCodeAt(0) + 0xfee0)),
+  };
+  test.each(Object.entries(variants))("%s: still 4 flights, no errors", (_name, text) => {
+    const it = convert(text, { now: NOW }).itinerary;
+    expect(it.errors).toEqual([]);
+    expect(it.gds.detected).toBe("amadeus");
+    expect(it.segments.map((s) => `${s.airlineCode} ${s.flightNumber} ${s.origin}-${s.destination}`)).toEqual([
+      "QR 629 LHE-DOH",
+      "QR 001 DOH-LHR",
+      "QR 004 LHR-DOH",
+      "QR 628 DOH-LHE",
+    ]);
+  });
+});
