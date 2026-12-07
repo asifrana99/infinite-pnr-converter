@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, test } from "vitest";
 import { renderToBuffer } from "@react-pdf/renderer";
+import sharp from "sharp";
 import { extractImages, extractText, getDocumentProxy, getMeta } from "unpdf";
 import { ItineraryPdf } from "@/components/pdf/ItineraryPdf";
 import { registerPdfFonts } from "@/lib/pdf/fonts";
@@ -18,7 +19,12 @@ const NOW = new Date("2026-11-06T00:00:00Z");
 const LOGO = `data:image/png;base64,${fs.readFileSync(path.resolve("public/brand/infinite-journey-logo-white.png")).toString("base64")}`;
 const squash = (t: string) => t.replace(/\s+/g, " ");
 
-async function render(input: string, o: Partial<DisplayOptions> = {}, a: Partial<AgencyProfile> = {}) {
+async function render(
+  input: string,
+  o: Partial<DisplayOptions> = {},
+  a: Partial<AgencyProfile> = {},
+  airlineLogos?: Record<string, string>,
+) {
   const itinerary = convert(input, { now: NOW }).itinerary;
   const options = { ...DEFAULT_DISPLAY_OPTIONS, ...o },
     agency = { ...DEFAULT_AGENCY, ...a };
@@ -29,6 +35,7 @@ async function render(input: string, o: Partial<DisplayOptions> = {}, a: Partial
       agency={agency}
       preparedOn="1 Dec 2026"
       brandLogoSrc={LOGO}
+      airlineLogos={airlineLogos}
     />,
   );
   const doc = await getDocumentProxy(new Uint8Array(buf));
@@ -95,6 +102,34 @@ describe("itinerary PDF", () => {
       for (const part of [p.from, p.to, p.dep, p.arr]) expect(on[0], `${p.flight}: ${part}`).toContain(part);
     }
     expect(all).toContain("214-0000000031");
+  });
+
+  test("airline logos: image for airlines with one, text badge for the rest, never throws", async () => {
+    const ek = await sharp({ create: { width: 256, height: 256, channels: 4, background: "#c00" } })
+      .png()
+      .toBuffer();
+    const input = [
+      "1  EK 621 K 12OCT 1 LHEDXB HK1  0900 1100",
+      "2  QR 633 K 14OCT 3 DXBDOH HK1  1500 1515",
+      "3  EK 002 K 16OCT 5 DOHDXB HK1  1000 1215",
+    ].join("\n");
+    const withLogo = await render(input, {}, {}, { EK: `data:image/png;base64,${ek.toString("base64")}` });
+    const imgs = await extractImages(await getDocumentProxy(new Uint8Array(withLogo.buf)), 1);
+    expect(imgs).toHaveLength(1 + 2); // brand logo + two Emirates flights
+    expect(withLogo.pages[0]).toMatch(/QR Qatar Airways QR 633/); // badge text for the airline without a logo
+    expect(withLogo.pages[0]).not.toMatch(/EK Emirates EK 621/);
+
+    // No logos at all (or logos option off): badges only, still renders.
+    const none = await render(input);
+    expect(await extractImages(await getDocumentProxy(new Uint8Array(none.buf)), 1)).toHaveLength(1);
+    expect(none.pages[0]).toContain("EK Emirates EK 621");
+    const off = await render(
+      input,
+      { airlineLogo: false },
+      {},
+      { EK: `data:image/png;base64,${ek.toString("base64")}` },
+    );
+    expect(await extractImages(await getDocumentProxy(new Uint8Array(off.buf)), 1)).toHaveLength(1);
   });
 
   test("brand logo is embedded as an image", async () => {

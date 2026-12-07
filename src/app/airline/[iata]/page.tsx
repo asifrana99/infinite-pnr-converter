@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { airlineCodes, airlinesInCountry, findAirlines } from "@/lib/aviation/airlines";
 import { findCountry } from "@/lib/aviation/countries";
 import { absoluteUrl, airlinePath, countryPath } from "@/lib/site";
-import { AirlineBadge } from "@/components/airlines/AirlineBadge";
+import { AirlineLogo } from "@/components/airlines/AirlineLogo";
 import { Breadcrumbs } from "@/components/directory/Breadcrumbs";
 import { CopyCode } from "@/components/directory/CopyCode";
 import { Flag } from "@/components/directory/Flag";
@@ -83,7 +83,7 @@ export default async function AirlinePage({ params }: PageProps<"/airline/[iata]
         }}
       />
       <div className="mt-4 flex items-center gap-4">
-        <AirlineBadge code={a.iata} name={a.name} />
+        <AirlineLogo code={a.iata} name={a.name} size="lg" />
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-navy">{a.name}</h1>
           <p className="text-slate-600">

@@ -47,3 +47,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# airline logo originals (import with npm run logos:import; only public/airlines is committed)
+/logos-source/

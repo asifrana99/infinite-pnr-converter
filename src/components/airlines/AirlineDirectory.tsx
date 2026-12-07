@@ -6,7 +6,8 @@ import { Search } from "lucide-react";
 import { allAirlines } from "@/lib/aviation/airlines";
 import { indexAirlines, search } from "@/lib/directory/search";
 import { airlinePath } from "@/lib/site";
-import { AirlineBadge } from "@/components/airlines/AirlineBadge";
+import { AirlineLogo } from "@/components/airlines/AirlineLogo";
+import { hasAirlineLogo } from "@/lib/aviation/logos";
 import { CopyCode } from "@/components/directory/CopyCode";
 import { Flag } from "@/components/directory/Flag";
 import { useDebounced } from "@/components/directory/useDebounced";
@@ -19,15 +20,19 @@ export function AirlineDirectory({ countries }: { countries: { code: string; nam
   const index = useMemo(() => indexAirlines([...allAirlines()]), []);
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("");
+  const [logoOnly, setLogoOnly] = useState(false);
   const [visible, setVisible] = useState(PAGE);
   const q = useDebounced(query, 120);
   const results = useMemo(
     () =>
       search(index, q, {
-        filter: country ? (a) => a.countryCode === country : undefined,
+        filter:
+          country || logoOnly
+            ? (a) => (!country || a.countryCode === country) && (!logoOnly || hasAirlineLogo(a.iata))
+            : undefined,
         sortKey: (a) => a.name,
       }),
-    [index, q, country],
+    [index, q, country, logoOnly],
   );
   const shown = results.slice(0, visible);
 
@@ -77,16 +82,30 @@ export function AirlineDirectory({ countries }: { countries: { code: string; nam
           </select>
         </div>
       </div>
+      <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          checked={logoOnly}
+          onChange={(e) => {
+            setLogoOnly(e.target.checked);
+            setVisible(PAGE);
+          }}
+          className="size-4 accent-brand"
+        />
+        Has logo
+      </label>
       <p role="status" aria-live="polite" className="mt-3 text-sm text-slate-600">
         {results.length === 0
-          ? "No airline matches. Check the spelling or try the 2-character code."
+          ? logoOnly && !q && !country
+            ? "No airline logos have been added yet."
+            : "No airline matches. Check the spelling or try the 2-character code."
           : `Showing ${shown.length.toLocaleString("en")} of ${results.length.toLocaleString("en")} airlines`}
       </p>
 
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((a) => (
           <li key={`${a.iata}-${a.icao}-${a.name}`} className="flex gap-3 rounded-xl border bg-white p-4 shadow-sm">
-            <AirlineBadge code={a.iata} name={a.name} />
+            <AirlineLogo code={a.iata} name={a.name} loading="lazy" />
             <div className="min-w-0 flex-1">
               <Link href={airlinePath(a.iata)} className="font-medium text-navy underline-offset-4 hover:underline">
                 {a.name}

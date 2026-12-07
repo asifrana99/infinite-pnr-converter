@@ -6,7 +6,7 @@ import type { ItinerarySegment } from "@/types/itinerary";
 import type { DisplayOptions, LayoutId } from "@/lib/display/options";
 import type { SegmentCorrection } from "@/lib/pnr/corrections";
 import { segmentLines, segmentParts } from "@/lib/format/segmentParts";
-import { AirlineBadge } from "@/components/airlines/AirlineBadge";
+import { AirlineLogo } from "@/components/airlines/AirlineLogo";
 import { StatusBadge } from "./StatusBadge";
 import { SegmentEditor } from "./SegmentEditor";
 
@@ -29,7 +29,7 @@ export function SegmentCard({ segment: s, options, layout, hasCorrection, onCorr
     <article className="rounded-xl border bg-white p-4 shadow-sm" aria-label={`Flight ${parts.flight}`}>
       {/* On phones the status/Edit column wraps under the text so the flight details keep the full width. */}
       <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
-        {options.airlineLogo && <AirlineBadge code={s.airlineCode} name={s.airlineName} />}
+        {options.airlineLogo && <AirlineLogo code={s.airlineCode} name={s.airlineName} />}
         <div className="min-w-0 flex-1 space-y-0.5">
           {lines.map((l, i) => (
             <p

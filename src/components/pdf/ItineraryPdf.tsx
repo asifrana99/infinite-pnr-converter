@@ -66,6 +66,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   badgeText: { color: "#ffffff", fontSize: 8, fontWeight: 600, lineHeight: 1 },
+  airlineLogo: { width: 26, height: 26, borderRadius: 5, objectFit: "contain" },
   flight: { fontSize: 10.5, fontWeight: 600, color: NAVY },
   meta: { fontSize: 8.5, color: MUTED },
   status: { flexShrink: 0, alignSelf: "center", paddingVertical: 3, paddingHorizontal: 7, borderRadius: 8 },
@@ -138,7 +139,8 @@ function InfinityMark() {
   );
 }
 
-function SegmentBlock({ seg, o }: { seg: ItinerarySegment; o: DisplayOptions }) {
+/** Logo of the marketing carrier (the airline on the ticket); "operated by" stays text. */
+function SegmentBlock({ seg, o, logoSrc }: { seg: ItinerarySegment; o: DisplayOptions; logoSrc?: string }) {
   const p = segmentParts(seg, o);
   const st = STATUS_COLOR[seg.statusFamily];
   const meta = [p.date, p.cabin].filter(Boolean).join(" · ");
@@ -146,11 +148,15 @@ function SegmentBlock({ seg, o }: { seg: ItinerarySegment; o: DisplayOptions }) 
     // wrap={false}: a flight is never split across pages.
     <View style={s.seg} wrap={false}>
       <View style={s.segTop}>
-        {o.airlineLogo && (
-          <View style={s.badge}>
-            <Text style={s.badgeText}>{seg.airlineCode}</Text>
-          </View>
-        )}
+        {o.airlineLogo &&
+          (logoSrc ? (
+            // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf <Image> is a PDF primitive with no alt attribute
+            <Image src={logoSrc} style={s.airlineLogo} />
+          ) : (
+            <View style={s.badge}>
+              <Text style={s.badgeText}>{seg.airlineCode}</Text>
+            </View>
+          ))}
         <View style={s.segTitle}>
           <Text style={s.flight}>{p.airlineFlight}</Text>
           <Text style={s.meta}>{meta}</Text>
@@ -203,9 +209,18 @@ export interface ItineraryPdfProps {
   preparedOn?: string;
   /** URL (browser) or file path (Node) of the white Infinite Journey logo, used for the default brand. */
   brandLogoSrc?: string;
+  /** Airline code -> image source (data URL or local file). Missing codes get the text badge. */
+  airlineLogos?: Readonly<Record<string, string>>;
 }
 
-export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn, brandLogoSrc }: ItineraryPdfProps) {
+export function ItineraryPdf({
+  itinerary: it,
+  options: o,
+  agency,
+  preparedOn,
+  brandLogoSrc,
+  airlineLogos,
+}: ItineraryPdfProps) {
   const groups = groupJourneys(it);
   const names = it.passengerDetails.map((p) => passengerDisplayName(p, { mask: o.maskNames }));
   const tickets = ticketLabels(it, o);
@@ -288,7 +303,7 @@ export function ItineraryPdf({ itinerary: it, options: o, agency, preparedOn, br
                   <View key={i} wrap={false}>
                     {k === 0 && g.label && <Text style={s.group}>{g.label}</Text>}
                     {t && <Text style={t.tone === "warning" ? s.connWarn : s.conn}>{t.text}</Text>}
-                    <SegmentBlock seg={it.segments[i]} o={o} />
+                    <SegmentBlock seg={it.segments[i]} o={o} logoSrc={airlineLogos?.[it.segments[i].airlineCode]} />
                   </View>
                 );
               })}

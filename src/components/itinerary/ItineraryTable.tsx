@@ -3,7 +3,7 @@ import type { Itinerary } from "@/types/itinerary";
 import type { DisplayOptions } from "@/lib/display/options";
 import type { JourneyGroup } from "@/lib/format/journeys";
 import { connectionText, segmentParts } from "@/lib/format/segmentParts";
-import { AirlineBadge } from "@/components/airlines/AirlineBadge";
+import { AirlineLogo } from "@/components/airlines/AirlineLogo";
 import { StatusBadge } from "./StatusBadge";
 
 /**
@@ -99,7 +99,7 @@ export function ItineraryTable({
                     <tr className="border-b last:border-0">
                       <td className={td}>
                         <div className="flex items-start gap-2">
-                          {o.airlineLogo && <AirlineBadge code={s.airlineCode} name={s.airlineName} size="sm" />}
+                          {o.airlineLogo && <AirlineLogo code={s.airlineCode} name={s.airlineName} size="sm" />}
                           <div className="min-w-0">
                             <span className="font-medium text-navy">{p.airlineFlight}</span>
                             {p.extras.length > 0 && (

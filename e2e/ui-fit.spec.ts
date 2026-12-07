@@ -137,3 +137,25 @@ test("home shows the before/after example", async ({ page }) => {
   await expect(s).toContainText("Connection in Dubai: 4h 20m");
   if (shots) await s.screenshot({ path: `${shots}/${test.info().project.name}-before-after.png` });
 });
+
+test("airline directory: Has logo filter and no broken images", async ({ page }) => {
+  await page.goto("/airlines");
+  const cards = page.locator("main li");
+  await expect(cards.first()).toBeVisible();
+  // No image finished loading as broken (lazy ones still pending are fine); airlines without one show the code badge.
+  const broken = await page.evaluate(
+    () =>
+      [...document.querySelectorAll("main img")].filter(
+        (i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth === 0,
+      ).length,
+  );
+  expect(broken).toBe(0);
+  const withLogo = await page.locator("main img[data-airline-logo]").count();
+  await page.getByLabel("Has logo").check();
+  if (withLogo === 0) await expect(page.getByText("No airline logos have been added yet.")).toBeVisible();
+  else await expect(page.locator("main li [role=img]")).toHaveCount(0);
+  await expect(page.locator("footer")).toContainText(
+    "Airline names and logos are trademarks of their respective owners and are shown for identification only.",
+  );
+  if (shots) await page.screenshot({ path: `${shots}/${test.info().project.name}-airlines-has-logo.png` });
+});

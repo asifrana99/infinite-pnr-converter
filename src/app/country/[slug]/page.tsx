@@ -5,7 +5,7 @@ import { allCountries, findCountryBySlug } from "@/lib/aviation/countries";
 import { airlinesInCountry, findAirlines } from "@/lib/aviation/airlines";
 import { airportsInCountry, isMajor } from "@/lib/aviation/airports-directory";
 import { airlinePath, airportPath, countryPath } from "@/lib/site";
-import { AirlineBadge } from "@/components/airlines/AirlineBadge";
+import { AirlineLogo } from "@/components/airlines/AirlineLogo";
 import { Breadcrumbs } from "@/components/directory/Breadcrumbs";
 import { Flag } from "@/components/directory/Flag";
 import { SizeTag } from "@/components/directory/SizeTag";
@@ -62,7 +62,7 @@ export default async function CountryPage({ params }: PageProps<"/country/[slug]
                   href={airlinePath(a.iata)}
                   className="flex items-center gap-3 rounded-xl border bg-white p-3 shadow-sm outline-none hover:border-brand/40 focus-visible:ring-3 focus-visible:ring-brand/25"
                 >
-                  <AirlineBadge code={a.iata} name={a.name} size="sm" />
+                  <AirlineLogo code={a.iata} name={a.name} size="sm" loading="lazy" />
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-navy">{a.name}</span>
                     <span className="block text-xs text-slate-600">

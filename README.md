@@ -71,6 +71,20 @@ zone. Review `data/reports/data-build-report.md` after every refresh (duplicates
 replaced airlines, shared codes), run the tests, and commit the regenerated files. Fix data in
 `data/*-overrides.json`, never by editing `src/data/` directly.
 
+## Airline logos
+
+Logos are self-hosted; nothing is downloaded or hotlinked. Put files you are allowed to use in `logos-source/`
+(git-ignored), named by IATA code (`EK.svg`, `QR.png`, `9P.webp`), then:
+
+```bash
+npm run logos:import
+```
+
+This writes 256x256 PNGs to `public/airlines/{iata}.png` and updates `data/logos.json`. It skips invalid, oversized
+(over 2 MB), tiny, unknown-code and duplicate files, and prints the coverage report with the top airlines still
+missing. Commit `public/airlines/` and `data/logos.json`, then rebuild. Airlines without a logo show the navy code
+badge everywhere (site, PDF, Copy image).
+
 ## Privacy and security
 
 - PNR parsing, itinerary building, PDF creation and text/WhatsApp formatting all run in the browser. A Playwright test

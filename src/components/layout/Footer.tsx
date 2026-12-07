@@ -90,9 +90,14 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-site flex-wrap justify-between gap-2 px-4 py-4 text-xs sm:px-6">
-          <p>
-            No live GDS or airline connection. Verify flight details with the airline or issuing agency before travel.
-          </p>
+          <div className="space-y-1">
+            <p>
+              No live GDS or airline connection. Verify flight details with the airline or issuing agency before travel.
+            </p>
+            <p>
+              Airline names and logos are trademarks of their respective owners and are shown for identification only.
+            </p>
+          </div>
           <p className="flex flex-wrap gap-x-3 gap-y-1">
             <span>© {CONTACT.company}</span>
             <span>

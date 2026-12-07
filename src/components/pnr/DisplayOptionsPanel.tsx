@@ -10,7 +10,7 @@ type BoolKey = {
 
 const TOGGLES: { key: BoolKey; label: string; hint?: string }[] = [
   { key: "airlineName", label: "Airline name" },
-  { key: "airlineLogo", label: "Airline badge" },
+  { key: "airlineLogo", label: "Airline logo" },
   { key: "duration", label: "Flight duration" },
   { key: "transitTime", label: "Connection times" },
   { key: "status", label: "Booking status" },
