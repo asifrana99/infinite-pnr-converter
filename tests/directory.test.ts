@@ -101,3 +101,10 @@ describe("stale records found through search", () => {
     expect(search(airlines, "airblue", { sortKey: (a) => a.name }).map((a) => a.iata)).toEqual(["PA"]);
   });
 });
+
+test("a shared code's logo belongs only to its main airline (VY: Vueling, not Formosa Airlines)", async () => {
+  const { findAirlines } = await import("@/lib/aviation/airlines");
+  const vy = findAirlines("VY");
+  expect(vy[0].name).toMatch(/Vueling/);
+  expect(vy.slice(1).some((a) => /Formosa/.test(a.name))).toBe(true);
+});

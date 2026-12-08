@@ -138,3 +138,9 @@ describe("airline directory", () => {
     expect(img.getAttribute("loading")).toBe("lazy");
   });
 });
+
+test("showLogo={false} always shows the code badge", async () => {
+  const el = await mount(<AirlineLogo code="EK" name="Other airline" showLogo={false} />);
+  expect(el.querySelector("img")).toBeNull();
+  expect(el.querySelector("[role=img]")!.textContent).toBe("EK");
+});

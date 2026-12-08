@@ -3,11 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { allAirlines } from "@/lib/aviation/airlines";
+import { allAirlines, findAirline } from "@/lib/aviation/airlines";
 import { indexAirlines, search } from "@/lib/directory/search";
 import { airlinePath } from "@/lib/site";
 import { AirlineLogo } from "@/components/airlines/AirlineLogo";
 import { hasAirlineLogo } from "@/lib/aviation/logos";
+import type { Airline } from "@/types/airline";
+
+/** A code's logo belongs to its main airline; others sharing the code (often defunct) keep the code badge. */
+const ownsLogo = (a: Airline) => findAirline(a.iata) === a && hasAirlineLogo(a.iata);
 import { CopyCode } from "@/components/directory/CopyCode";
 import { Flag } from "@/components/directory/Flag";
 import { useDebounced } from "@/components/directory/useDebounced";
@@ -28,7 +32,7 @@ export function AirlineDirectory({ countries }: { countries: { code: string; nam
       search(index, q, {
         filter:
           country || logoOnly
-            ? (a) => (!country || a.countryCode === country) && (!logoOnly || hasAirlineLogo(a.iata))
+            ? (a) => (!country || a.countryCode === country) && (!logoOnly || ownsLogo(a))
             : undefined,
         sortKey: (a) => a.name,
       }),
@@ -105,7 +109,7 @@ export function AirlineDirectory({ countries }: { countries: { code: string; nam
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((a) => (
           <li key={`${a.iata}-${a.icao}-${a.name}`} className="flex gap-3 rounded-xl border bg-white p-4 shadow-sm">
-            <AirlineLogo code={a.iata} name={a.name} loading="lazy" />
+            <AirlineLogo code={a.iata} name={a.name} loading="lazy" showLogo={ownsLogo(a)} />
             <div className="min-w-0 flex-1">
               <Link href={airlinePath(a.iata)} className="font-medium text-navy underline-offset-4 hover:underline">
                 {a.name}

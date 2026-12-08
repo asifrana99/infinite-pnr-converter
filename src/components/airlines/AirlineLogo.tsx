@@ -13,14 +13,16 @@ interface Props {
   size?: BadgeSize;
   /** "lazy" in long lists (directory); itineraries load eagerly so Copy image and print have every logo. */
   loading?: "lazy" | "eager";
+  /** false: always the code badge (e.g. another airline that shares this code). */
+  showLogo?: boolean;
 }
 
 /**
  * Self-hosted airline logo (public/airlines/{iata}.png, listed in data/logos.json). Falls back to the navy
  * code badge when there is no logo or the file fails to load. Fixed width/height, so nothing shifts.
  */
-export function AirlineLogo({ code, name, size = "md", loading = "eager" }: Props) {
-  const logo = airlineLogo(code);
+export function AirlineLogo({ code, name, size = "md", loading = "eager", showLogo = true }: Props) {
+  const logo = showLogo ? airlineLogo(code) : undefined;
   const [failed, setFailed] = useState<string | null>(null);
   // An image that failed before hydration never fires onError in React: check it once mounted.
   const check = useCallback(
