@@ -73,7 +73,9 @@ replaced airlines, shared codes), run the tests, and commit the regenerated file
 
 ## Airline logos
 
-Logos are self-hosted; nothing is downloaded or hotlinked. Put files you are allowed to use in `logos-source/`
+Logos are self-hosted; the site never hotlinks them. `npm run logos:fetch` downloads freely licensed logos of the
+major airlines from Wikimedia Commons (matched by IATA and ICAO code on Wikidata) into `logos-source/` and records
+each source and licence in `data/logo-sources.json`. You can also put your own files in `logos-source/`
 (git-ignored), named by IATA code (`EK.svg`, `QR.png`, `9P.webp`), then:
 
 ```bash

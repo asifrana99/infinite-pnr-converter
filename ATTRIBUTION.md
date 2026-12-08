@@ -53,10 +53,23 @@ supplied by the owner and made transparent; `src/app/icon.png` and `apple-icon.p
 Infinite Journey and are not covered by the open licences above. `public/brand/hero-routes.svg` is an original
 illustration made for this site.
 
-## Logos
+## Airline logos
 
-No airline logos are bundled. Logos may be added only from a licensed source (see `data/logos.json`);
-until then every airline is shown with a generated code badge.
+Airline names and logos are trademarks of their respective owners and are shown for identification only.
+
+The logos in `public/airlines/` come from Wikimedia Commons, matched to each airline through Wikidata
+(`npm run logos:fetch`, then `npm run logos:import`). Each file's source page and licence are listed in
+`data/logo-sources.json`. Only freely licensed files are used: 94 are in the public domain
+(simple text or shapes), and the following are under Creative Commons Attribution-ShareAlike. The resized PNGs are
+shared under the same licences.
+
+- ER Serene Air: [SereneAir.svg](https://commons.wikimedia.org/wiki/File:SereneAir.svg) by Samymarboy, CC BY-SA 4.0
+- NP Nile Air: [Nile air.png](https://commons.wikimedia.org/wiki/File:Nile_air.png) by Nile Air, CC BY-SA 4.0
+- RJ Royal Jordanian: [Royal Jordanian logo.jpg](https://commons.wikimedia.org/wiki/File:Royal_Jordanian_logo.jpg) by Borg elarab, CC BY-SA 3.0
+- RO TAROM: [TAROM Logo tail (blue).svg](<https://commons.wikimedia.org/wiki/File:TAROM_Logo_tail_(blue).svg>) by Great Brightstar, CC BY-SA 3.0
+- WY Oman Air: [Oman Air logo.png](https://commons.wikimedia.org/wiki/File:Oman_Air_logo.png) by Rajcurator, CC BY-SA 4.0
+
+Airlines without a logo are shown with a generated code badge.
 
 ## Known limitations
 

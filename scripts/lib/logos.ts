@@ -12,7 +12,8 @@ import path from "node:path";
 import sharp from "sharp";
 
 export const SIZE = 256;
-export const PADDING = 24;
+/** Small margin: most airline logos are wide wordmarks and need every pixel at badge size. */
+export const PADDING = 12;
 export const MAX_BYTES = 2 * 1024 * 1024;
 const MIN_PIXELS = 48;
 const MAX_PIXELS = 8000;
@@ -26,6 +27,19 @@ export const TOP_AIRLINES = [
   "ET", "KQ", "PA", "PF", "9P", "ER", "XY", "F3", "J9", "AI",
   "6E", "BG", "RJ", "ME", "UL", "TG", "MH", "CZ", "CA", "MU",
   "KE", "QF", "DL", "AC", "LX", "OS", "VS", "IB", "AZ", "OD",
+]; // prettier-ignore
+
+/** Airlines `npm run logos:fetch` looks up: the top 50 plus other major carriers on our agents' routes. */
+export const MAJOR_AIRLINES = [
+  ...TOP_AIRLINES,
+  "NH", "JL", "OZ", "BR", "CI", "VN", "GA", "PR", "5J", "AK",
+  "FD", "TR", "3K", "KC", "HY", "J2", "A3", "TP", "SN", "LO",
+  "RO", "FI", "SK", "AY", "EI", "U2", "FR", "W6", "VY", "PC",
+  "SU", "AT", "TU", "AH", "WB", "SA", "IR", "W5", "IA", "FG",
+  "SG", "IX", "WS", "B6", "AS", "NK", "F9", "AM", "AV", "LA",
+  "CM", "AD", "NZ", "VA", "JQ", "FJ", "MK", "BX", "ZH", "HU",
+  "3U", "QZ", "7C", "LJ", "TW", "BT", "A9", "DE", "EW", "HV",
+  "TO", "PS", "XQ", "E5", "NP",
 ]; // prettier-ignore
 
 export interface LogoEntry {
@@ -77,9 +91,16 @@ export async function toSquarePng(input: Buffer, ext: string): Promise<Buffer> {
   if (ext !== ".svg" && Math.max(w, h) < MIN_PIXELS) throw new Error(`too small (${w}x${h}, need ${MIN_PIXELS}px)`);
   if (Math.max(w, h) > MAX_PIXELS) throw new Error(`too large (${w}x${h})`);
   const inner = SIZE - PADDING * 2;
+  let src = img.rotate();
+  try {
+    // Trim empty or flat-colour margins so the logo itself fills the box.
+    const trimmed = await src.clone().trim({ threshold: 12 }).toBuffer();
+    src = sharp(trimmed);
+  } catch {
+    // A flat image cannot be trimmed: keep it as it is.
+  }
   const clear = { r: 255, g: 255, b: 255, alpha: 0 };
-  return img
-    .rotate()
+  return src
     .ensureAlpha()
     .resize(inner, inner, { fit: "contain", background: clear })
     .extend({ top: PADDING, bottom: PADDING, left: PADDING, right: PADDING, background: clear })

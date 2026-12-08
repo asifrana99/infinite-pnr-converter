@@ -1,0 +1,895 @@
+{
+  "$comment": "Where each logo in public/airlines/ came from (Wikimedia Commons via Wikidata), with its licence. Written by `npm run logos:fetch`. Airline names and logos are trademarks of their owners.",
+  "logos": {
+    "3K": {
+      "airline": "Jetstar Asia Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q935837",
+      "file": "Jetstar Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Jetstar_Logo.svg",
+      "licence": "Public domain",
+      "author": "Jetstar Airways"
+    },
+    "5J": {
+      "airline": "Cebu Pacific",
+      "wikidata": "https://www.wikidata.org/entity/Q995151",
+      "file": "Cebu Pacific logo.png",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Cebu_Pacific_logo.png",
+      "licence": "Public domain",
+      "author": "Cebu Pacific"
+    },
+    "6E": {
+      "airline": "IndiGo",
+      "wikidata": "https://www.wikidata.org/entity/Q1057110",
+      "file": "IndiGo Airlines logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:IndiGo_Airlines_logo.svg",
+      "licence": "Public domain",
+      "author": "IndiGo"
+    },
+    "7C": {
+      "airline": "Jeju Air",
+      "wikidata": "https://www.wikidata.org/entity/Q482642",
+      "file": "Jeju Air Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Jeju_Air_Logo.svg",
+      "licence": "Public domain",
+      "author": "Jeju Air, Vectorization: Jeromi Mikhael"
+    },
+    "9P": {
+      "airline": "Fly Jinnah",
+      "wikidata": "https://www.wikidata.org/entity/Q111915074",
+      "file": "Fly Jinnah logo.jpg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Fly_Jinnah_logo.jpg",
+      "licence": "Public domain",
+      "author": "unknown author"
+    },
+    "A3": {
+      "airline": "Aegean Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q380580",
+      "file": "Aegean Airlines Logo 2020.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Aegean_Airlines_Logo_2020.svg",
+      "licence": "Public domain",
+      "author": "Aegean Airlines"
+    },
+    "AA": {
+      "airline": "American Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q32396",
+      "file": "American Airlines wordmark (2013).svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:American_Airlines_wordmark_(2013).svg",
+      "licence": "Public domain",
+      "author": "American Airlines"
+    },
+    "AC": {
+      "airline": "Air Canada",
+      "wikidata": "https://www.wikidata.org/entity/Q185339",
+      "file": "Air Canada 2017.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_Canada_2017.svg",
+      "licence": "Public domain",
+      "author": "Air Canada"
+    },
+    "AD": {
+      "airline": "Azul",
+      "wikidata": "https://www.wikidata.org/entity/Q794272",
+      "file": "Logo da Azul Linhas Aéreas Brasileiras.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_da_Azul_Linhas_A%C3%A9reas_Brasileiras.svg",
+      "licence": "Public domain",
+      "author": "Azul Linhas Aéreas Brasileiras"
+    },
+    "AF": {
+      "airline": "Air France",
+      "wikidata": "https://www.wikidata.org/entity/Q131005",
+      "file": "Air France Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_France_Logo.svg",
+      "licence": "Public domain",
+      "author": "Air France"
+    },
+    "AH": {
+      "airline": "Air Algérie",
+      "wikidata": "https://www.wikidata.org/entity/Q406764",
+      "file": "Logo Air Algérie.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Air_Alg%C3%A9rie.svg",
+      "licence": "Public domain",
+      "author": "Mouh2jijel"
+    },
+    "AI": {
+      "airline": "Air India",
+      "wikidata": "https://www.wikidata.org/entity/Q69906",
+      "file": "Air India 2023.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_India_2023.svg",
+      "licence": "Public domain",
+      "author": "Air India"
+    },
+    "AK": {
+      "airline": "AirAsia",
+      "wikidata": "https://www.wikidata.org/entity/Q406643",
+      "file": "AirAsia New Logo (2020).svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:AirAsia_New_Logo_(2020).svg",
+      "licence": "Public domain",
+      "author": "AirAsia"
+    },
+    "AM": {
+      "airline": "Aeroméxico",
+      "wikidata": "https://www.wikidata.org/entity/Q381563",
+      "file": "Aeroméxico wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Aerom%C3%A9xico_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Aeroméxico"
+    },
+    "AS": {
+      "airline": "Alaska Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q822614",
+      "file": "Alaska Airlines logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Alaska_Airlines_logo.svg",
+      "licence": "Public domain",
+      "author": "Alaska Airlines"
+    },
+    "AT": {
+      "airline": "Royal Air Maroc",
+      "wikidata": "https://www.wikidata.org/entity/Q866103",
+      "file": "Logo Royal Air Maroc.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Royal_Air_Maroc.svg",
+      "licence": "Public domain",
+      "author": "Royal Air Maroc"
+    },
+    "AV": {
+      "airline": "Avianca",
+      "wikidata": "https://www.wikidata.org/entity/Q308911",
+      "file": "Avianca 2023 wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Avianca_2023_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Avianca S.A."
+    },
+    "AY": {
+      "airline": "Finnair",
+      "wikidata": "https://www.wikidata.org/entity/Q201821",
+      "file": "Finnair Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Finnair_Logo.svg",
+      "licence": "Public domain",
+      "author": "Finnair, Mikael Kivelä"
+    },
+    "AZ": {
+      "airline": "ITA Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q108251249",
+      "file": "ITA Airways Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:ITA_Airways_Logo.svg",
+      "licence": "Public domain",
+      "author": "ITA Airways"
+    },
+    "B6": {
+      "airline": "JetBlue Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q161086",
+      "file": "JetBlue Airways Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:JetBlue_Airways_Logo.svg",
+      "licence": "Public domain",
+      "author": "JetBlue Airways"
+    },
+    "BA": {
+      "airline": "British Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q8766",
+      "file": "Logo wordmark British Airways.png",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_wordmark_British_Airways.png",
+      "licence": "Public domain",
+      "author": "British Airways"
+    },
+    "BG": {
+      "airline": "Biman Bangladesh Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q863432",
+      "file": "Biman Airlines logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Biman_Airlines_logo.svg",
+      "licence": "PD"
+    },
+    "BR": {
+      "airline": "EVA Air",
+      "wikidata": "https://www.wikidata.org/entity/Q715113",
+      "file": "Logo EVA Air.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_EVA_Air.svg",
+      "licence": "Public domain",
+      "author": "EVA Air"
+    },
+    "BT": {
+      "airline": "AirBaltic",
+      "wikidata": "https://www.wikidata.org/entity/Q300924",
+      "file": "AirBaltic logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:AirBaltic_logo.svg",
+      "licence": "Public domain",
+      "author": "AirBaltic"
+    },
+    "BX": {
+      "airline": "Air Busan",
+      "wikidata": "https://www.wikidata.org/entity/Q406932",
+      "file": "Air Busan logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_Busan_logo.svg",
+      "licence": "Public domain",
+      "author": "Air Busan"
+    },
+    "CA": {
+      "airline": "Air China",
+      "wikidata": "https://www.wikidata.org/entity/Q51747",
+      "file": "Air China wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_China_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Air China Limited"
+    },
+    "CM": {
+      "airline": "Copa Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q849404",
+      "file": "Copa airlines logo.png",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Copa_airlines_logo.png",
+      "licence": "Public domain",
+      "author": "EEIM"
+    },
+    "CX": {
+      "airline": "Cathay Pacific",
+      "wikidata": "https://www.wikidata.org/entity/Q32141",
+      "file": "Cathay Pacific Ltd. logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Cathay_Pacific_Ltd._logo.svg",
+      "licence": "Public domain",
+      "author": "Cathay Pacific"
+    },
+    "DE": {
+      "airline": "Condor Flugdienst",
+      "wikidata": "https://www.wikidata.org/entity/Q312517",
+      "file": "Condor logo 2022.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Condor_logo_2022.svg",
+      "licence": "Public domain",
+      "author": "Condor Flugdienst GmbH"
+    },
+    "DL": {
+      "airline": "Delta Air Lines",
+      "wikidata": "https://www.wikidata.org/entity/Q188920",
+      "file": "Delta logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Delta_logo.svg",
+      "licence": "Public domain",
+      "author": "Delta Air Lines"
+    },
+    "E5": {
+      "airline": "Air Arabia Egypt",
+      "wikidata": "https://www.wikidata.org/entity/Q406794",
+      "file": "Air Arabia Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_Arabia_Logo.svg",
+      "licence": "Public domain",
+      "author": "Air Arabia"
+    },
+    "EI": {
+      "airline": "Aer Lingus",
+      "wikidata": "https://www.wikidata.org/entity/Q83716",
+      "file": "Aer Lingus 2022 logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Aer_Lingus_2022_logo.svg",
+      "licence": "Public domain",
+      "author": "Unknown authorUnknown author"
+    },
+    "EK": {
+      "airline": "Emirates",
+      "wikidata": "https://www.wikidata.org/entity/Q180432",
+      "file": "Emirates banner logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Emirates_banner_logo.svg",
+      "licence": "Public domain",
+      "author": "Fly Emirates Group"
+    },
+    "ER": {
+      "airline": "Serene Air",
+      "wikidata": "https://www.wikidata.org/entity/Q28173448",
+      "file": "SereneAir.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:SereneAir.svg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Samymarboy"
+    },
+    "ET": {
+      "airline": "Ethiopian Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q245233",
+      "file": "Ethiopian Airlines Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Ethiopian_Airlines_Logo.svg",
+      "licence": "Public domain",
+      "author": "Ethiopian Airlines"
+    },
+    "EW": {
+      "airline": "Eurowings",
+      "wikidata": "https://www.wikidata.org/entity/Q168836",
+      "file": "Eurowings Logo 2026.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Eurowings_Logo_2026.svg",
+      "licence": "Public domain",
+      "author": "Eurowings GmbH"
+    },
+    "EY": {
+      "airline": "Etihad Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q212304",
+      "file": "Etihad-airways-logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Etihad-airways-logo.svg",
+      "licence": "Public domain",
+      "author": "Moheen Reeyad"
+    },
+    "F3": {
+      "airline": "flyadeal",
+      "wikidata": "https://www.wikidata.org/entity/Q24035331",
+      "file": "Flyadeal Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Flyadeal_Logo.svg",
+      "licence": "Public domain",
+      "author": "Cergun62"
+    },
+    "F9": {
+      "airline": "Frontier Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q1139541",
+      "file": "Frontier Airlines logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Frontier_Airlines_logo.svg",
+      "licence": "Public domain",
+      "author": "Frontier Airlines"
+    },
+    "FD": {
+      "airline": "Thai AirAsia",
+      "wikidata": "https://www.wikidata.org/entity/Q1148568",
+      "file": "AirAsia New Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:AirAsia_New_Logo.svg",
+      "licence": "Public domain",
+      "author": "AirAsia"
+    },
+    "FG": {
+      "airline": "Ariana Afghan Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q654953",
+      "file": "Ariana Afghan Airlines logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Ariana_Afghan_Airlines_logo.svg",
+      "licence": "Public domain",
+      "author": "w:Zahir Shah.[1]"
+    },
+    "FI": {
+      "airline": "Icelandair",
+      "wikidata": "https://www.wikidata.org/entity/Q216645",
+      "file": "Icelandairlogo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Icelandairlogo.svg",
+      "licence": "Public domain",
+      "author": "Icelandair"
+    },
+    "FR": {
+      "airline": "Ryanair",
+      "wikidata": "https://www.wikidata.org/entity/Q170614",
+      "file": "Ryanair wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Ryanair_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Ryanair Holdings plc"
+    },
+    "FZ": {
+      "airline": "flydubai",
+      "wikidata": "https://www.wikidata.org/entity/Q1048495",
+      "file": "Fly Dubai logo 2010 03.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Fly_Dubai_logo_2010_03.svg",
+      "licence": "Public domain",
+      "author": "Fly Dubai"
+    },
+    "G9": {
+      "airline": "Air Arabia",
+      "wikidata": "https://www.wikidata.org/entity/Q406798",
+      "file": "Air Arabia Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_Arabia_Logo.svg",
+      "licence": "Public domain",
+      "author": "Air Arabia"
+    },
+    "GF": {
+      "airline": "Gulf Air",
+      "wikidata": "https://www.wikidata.org/entity/Q473231",
+      "file": "Gulf Air 2018 wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Gulf_Air_2018_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Gulf Air Company G.S.C."
+    },
+    "HV": {
+      "airline": "Transavia",
+      "wikidata": "https://www.wikidata.org/entity/Q246952",
+      "file": "Transavia 2025 logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Transavia_2025_logo.svg",
+      "licence": "Public domain",
+      "author": "Transavia Airlines C.V. / Transavia France S.A.S."
+    },
+    "IA": {
+      "airline": "Iraqi Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q853937",
+      "file": "Iraqi Airways Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Iraqi_Airways_Logo.svg",
+      "licence": "Public domain",
+      "author": "The original uploader was Jovianeye at English Wikipedia."
+    },
+    "IB": {
+      "airline": "Iberia",
+      "wikidata": "https://www.wikidata.org/entity/Q187972",
+      "file": "Logotipo de Iberia.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Logotipo_de_Iberia.svg",
+      "licence": "Public domain",
+      "author": "Unknown authorUnknown author"
+    },
+    "IR": {
+      "airline": "Iran Air",
+      "wikidata": "https://www.wikidata.org/entity/Q461631",
+      "file": "Iran Air logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Iran_Air_logo.svg",
+      "licence": "Public domain",
+      "author": "Iran Air"
+    },
+    "IX": {
+      "airline": "Air India Express",
+      "wikidata": "https://www.wikidata.org/entity/Q407343",
+      "file": "Air India Express logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_India_Express_logo.svg",
+      "licence": "Public domain",
+      "author": "Air India"
+    },
+    "J2": {
+      "airline": "Azerbaijan Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q333679",
+      "file": "Azerbaijan Airlines logo.svg",
+      "kind": "logo",
+      "source": "https://en.wikipedia.org/wiki/File:Azerbaijan_Airlines_logo.svg",
+      "licence": "PD",
+      "author": "Azerbaijan Airlines"
+    },
+    "J9": {
+      "airline": "Jazeera Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q1064048",
+      "file": "Jazeera Airways logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Jazeera_Airways_logo.svg",
+      "licence": "Public domain",
+      "author": "Jazeera Airways"
+    },
+    "JL": {
+      "airline": "Japan Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q213140",
+      "file": "Japan Airlines Wordmark (2011).svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Japan_Airlines_Wordmark_(2011).svg",
+      "licence": "Public domain",
+      "author": "Copyright©Japan Airlines. All rights reserved."
+    },
+    "JQ": {
+      "airline": "Jetstar Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q767627",
+      "file": "Jetstar logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Jetstar_logo.svg",
+      "licence": "Public domain",
+      "author": "Jetstar Group"
+    },
+    "KC": {
+      "airline": "Air Astana",
+      "wikidata": "https://www.wikidata.org/entity/Q406828",
+      "file": "AirAstanaNewLogo.png",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:AirAstanaNewLogo.png",
+      "licence": "Public domain",
+      "author": "Air Astana"
+    },
+    "KE": {
+      "airline": "Korean Air",
+      "wikidata": "https://www.wikidata.org/entity/Q213147",
+      "file": "Korean Air 2025.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Korean_Air_2025.svg",
+      "licence": "Public domain",
+      "author": "Korean Air (designed by Lippincott)"
+    },
+    "KL": {
+      "airline": "KLM",
+      "wikidata": "https://www.wikidata.org/entity/Q181912",
+      "file": "KLM logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:KLM_logo.svg",
+      "licence": "Public domain",
+      "author": "Designed by F.H.K. Henrion, in 1961. Modified by Chris Ludlow at Henrion, Ludlow &amp; Schmidt, in 1991."
+    },
+    "KQ": {
+      "airline": "Kenya Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q638900",
+      "file": "Kenya Airways logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Kenya_Airways_logo.svg",
+      "licence": "Public domain",
+      "author": "Kenya Airways Ltd."
+    },
+    "KU": {
+      "airline": "Kuwait Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q860389",
+      "file": "Kuwait Airways wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuwait_Airways_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Kuwait Airways Company K.S.C."
+    },
+    "LA": {
+      "airline": "LATAM Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q649178",
+      "file": "Latam-logo -v (Indigo).svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Latam-logo_-v_(Indigo).svg",
+      "licence": "Public domain",
+      "author": "Sao Paolo, Santiago and Madrid offices of Interbrand [1] vector file: Mliu92"
+    },
+    "LH": {
+      "airline": "Lufthansa",
+      "wikidata": "https://www.wikidata.org/entity/Q9325",
+      "file": "Lufthansa Logo 2018 crane.svg",
+      "kind": "icon",
+      "source": "https://commons.wikimedia.org/wiki/File:Lufthansa_Logo_2018_crane.svg",
+      "licence": "Public domain",
+      "author": "Lufthansa Group"
+    },
+    "LO": {
+      "airline": "LOT Polish Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q204268",
+      "file": "LOT Polish Airlines wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:LOT_Polish_Airlines_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Polskie Linie Lotnicze LOT S.A."
+    },
+    "LX": {
+      "airline": "Swiss International Air Lines",
+      "wikidata": "https://www.wikidata.org/entity/Q156776",
+      "file": "Swiss International Air Lines Logo 2011.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Swiss_International_Air_Lines_Logo_2011.svg",
+      "licence": "Public domain",
+      "author": "Swiss International Air Lines"
+    },
+    "ME": {
+      "airline": "Middle East Airlines - Air Liban",
+      "wikidata": "https://www.wikidata.org/entity/Q859510",
+      "file": "Logo Middle East Airlines (Lebanon).jpg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Middle_East_Airlines_(Lebanon).jpg",
+      "licence": "Public domain",
+      "author": "Middle East Airlines (Lebanon)"
+    },
+    "MS": {
+      "airline": "EgyptAir",
+      "wikidata": "https://www.wikidata.org/entity/Q374740",
+      "file": "Egyptair-Logo-2010.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Egyptair-Logo-2010.svg",
+      "licence": "Public domain",
+      "author": "Egyptair"
+    },
+    "NH": {
+      "airline": "All Nippon Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q204284",
+      "file": "All Nippon Airways Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:All_Nippon_Airways_Logo.svg",
+      "licence": "Public domain",
+      "author": "All Nippon Airways Co., Ltd."
+    },
+    "NP": {
+      "airline": "Nile Air",
+      "wikidata": "https://www.wikidata.org/entity/Q536368",
+      "file": "Nile air.png",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Nile_air.png",
+      "licence": "CC BY-SA 4.0",
+      "author": "Nile Air"
+    },
+    "NZ": {
+      "airline": "Air New Zealand",
+      "wikidata": "https://www.wikidata.org/entity/Q204296",
+      "file": "Air New Zealand logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Air_New_Zealand_logo.svg",
+      "licence": "Public domain",
+      "author": "Air New Zealand"
+    },
+    "OS": {
+      "airline": "Austrian Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q781770",
+      "file": "Austrian Airlines Logo 2018.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Austrian_Airlines_Logo_2018.svg",
+      "licence": "Public domain",
+      "author": "Austrian Airlines AG"
+    },
+    "OZ": {
+      "airline": "Asiana Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q211165",
+      "file": "Asiana Airlines.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Asiana_Airlines.svg",
+      "licence": "Public domain",
+      "author": "Asiana Airlines"
+    },
+    "PA": {
+      "airline": "airblue",
+      "wikidata": "https://www.wikidata.org/entity/Q310107",
+      "file": "Airblue Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Airblue_Logo.svg",
+      "licence": "Public domain",
+      "author": "Airblue"
+    },
+    "PC": {
+      "airline": "Pegasus Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q1100424",
+      "file": "Pegasus Airlines logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Pegasus_Airlines_logo.svg",
+      "licence": "Public domain",
+      "author": "Pegasus Airlines"
+    },
+    "PF": {
+      "airline": "AirSial",
+      "wikidata": "https://www.wikidata.org/entity/Q41498064",
+      "file": "AirSial.png",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:AirSial.png",
+      "licence": "Public domain",
+      "author": "Air Sial"
+    },
+    "PK": {
+      "airline": "Pakistan International Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q204887",
+      "file": "PakistanPIA2014Logo.jpg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:PakistanPIA2014Logo.jpg",
+      "licence": "Public domain",
+      "author": "Myself"
+    },
+    "QF": {
+      "airline": "Qantas Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q32491",
+      "file": "Qantas wordmark 2016.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Qantas_wordmark_2016.svg",
+      "licence": "Public domain",
+      "author": "Qantas Airways Limited"
+    },
+    "QR": {
+      "airline": "Qatar Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q208033",
+      "file": "Qatar Airways logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Qatar_Airways_logo.svg",
+      "licence": "Public domain",
+      "author": "Qatar Airways"
+    },
+    "QZ": {
+      "airline": "Indonesia AirAsia",
+      "wikidata": "https://www.wikidata.org/entity/Q745971",
+      "file": "AirAsia New Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:AirAsia_New_Logo.svg",
+      "licence": "Public domain",
+      "author": "AirAsia"
+    },
+    "RJ": {
+      "airline": "Royal Jordanian",
+      "wikidata": "https://www.wikidata.org/entity/Q824225",
+      "file": "Royal Jordanian logo.jpg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Royal_Jordanian_logo.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Borg elarab"
+    },
+    "RO": {
+      "airline": "TAROM",
+      "wikidata": "https://www.wikidata.org/entity/Q240656",
+      "file": "TAROM Logo tail (blue).svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:TAROM_Logo_tail_(blue).svg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Great Brightstar"
+    },
+    "SK": {
+      "airline": "Scandinavian Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q187854",
+      "file": "Scandinavian Airlines logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Scandinavian_Airlines_logo.svg",
+      "licence": "Public domain",
+      "author": "Scandinavian Airlines"
+    },
+    "SQ": {
+      "airline": "Singapore Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q32245",
+      "file": "Singapore Airlines wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Singapore_Airlines_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Singapore Airlines Limited"
+    },
+    "SU": {
+      "airline": "Aeroflot",
+      "wikidata": "https://www.wikidata.org/entity/Q58707",
+      "file": "Aeroflot Russian Airlines logo (en).svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Aeroflot_Russian_Airlines_logo_(en).svg",
+      "licence": "Public domain",
+      "author": "Aeroflot Russian Airlines"
+    },
+    "TK": {
+      "airline": "Turkish Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q4548",
+      "file": "Turkish Airlines logo 2019 compact.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Turkish_Airlines_logo_2019_compact.svg",
+      "licence": "Public domain",
+      "author": "Turkish Airlines"
+    },
+    "TO": {
+      "airline": "Transavia France",
+      "wikidata": "https://www.wikidata.org/entity/Q1188990",
+      "file": "Transavia logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Transavia_logo.svg",
+      "licence": "Public domain",
+      "author": "Transavia"
+    },
+    "TP": {
+      "airline": "TAP Air Portugal",
+      "wikidata": "https://www.wikidata.org/entity/Q208232",
+      "file": "TAP-Portugal-Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:TAP-Portugal-Logo.svg",
+      "licence": "Public domain",
+      "author": "Unknown authorUnknown author"
+    },
+    "TR": {
+      "airline": "Scoot",
+      "wikidata": "https://www.wikidata.org/entity/Q1319404",
+      "file": "Scoot logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Scoot_logo.svg",
+      "licence": "Public domain",
+      "author": "flyscoot.com"
+    },
+    "TW": {
+      "airline": "Trinity Airways",
+      "wikidata": "https://www.wikidata.org/entity/Q494775",
+      "file": "Trinity Airways.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Trinity_Airways.svg",
+      "licence": "Public domain",
+      "author": "Trinity Airways Co., Ltd."
+    },
+    "U2": {
+      "airline": "easyJet",
+      "wikidata": "https://www.wikidata.org/entity/Q191551",
+      "file": "EasyJet logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:EasyJet_logo.svg",
+      "licence": "Public domain",
+      "author": "easyJet."
+    },
+    "UA": {
+      "airline": "United Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q174769",
+      "file": "United Airlines wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:United_Airlines_wordmark.svg",
+      "licence": "Public domain",
+      "author": "United Airlines, Inc."
+    },
+    "VN": {
+      "airline": "Vietnam Airlines",
+      "wikidata": "https://www.wikidata.org/entity/Q174386",
+      "file": "Vietnam Airlines 2015 wordmark.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Vietnam_Airlines_2015_wordmark.svg",
+      "licence": "Public domain",
+      "author": "Vietnam Airlines JSC"
+    },
+    "VS": {
+      "airline": "Virgin Atlantic",
+      "wikidata": "https://www.wikidata.org/entity/Q32277",
+      "file": "Virgin Atlantic logo 2018.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Virgin_Atlantic_logo_2018.svg",
+      "licence": "Public domain",
+      "author": "Virgin Atlantic"
+    },
+    "VY": {
+      "airline": "Vueling",
+      "wikidata": "https://www.wikidata.org/entity/Q646741",
+      "file": "Logo Vueling.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Vueling.svg",
+      "licence": "Public domain",
+      "author": "Vueling Airlines SA"
+    },
+    "W6": {
+      "airline": "Wizz Air",
+      "wikidata": "https://www.wikidata.org/entity/Q335147",
+      "file": "Wizz Air logo 2015.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Wizz_Air_logo_2015.svg",
+      "licence": "Public domain",
+      "author": "Wizz Air"
+    },
+    "WB": {
+      "airline": "RwandAir",
+      "wikidata": "https://www.wikidata.org/entity/Q392542",
+      "file": "RwandAir Logotype.png",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:RwandAir_Logotype.png",
+      "licence": "Public domain",
+      "author": "Rwandair"
+    },
+    "WS": {
+      "airline": "WestJet",
+      "wikidata": "https://www.wikidata.org/entity/Q1059770",
+      "file": "WestJetLogo2018.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:WestJetLogo2018.svg",
+      "licence": "Public domain",
+      "author": "WestJet"
+    },
+    "WY": {
+      "airline": "Oman Air",
+      "wikidata": "https://www.wikidata.org/entity/Q860379",
+      "file": "Oman Air logo.png",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Oman_Air_logo.png",
+      "licence": "CC BY-SA 4.0",
+      "author": "Rajcurator"
+    },
+    "XQ": {
+      "airline": "SunExpress",
+      "wikidata": "https://www.wikidata.org/entity/Q1137136",
+      "file": "SunExpress Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:SunExpress_Logo.svg",
+      "licence": "Public domain",
+      "author": "SunExpress"
+    },
+    "XY": {
+      "airline": "flynas",
+      "wikidata": "https://www.wikidata.org/entity/Q1189080",
+      "file": "Flynas Logo.svg",
+      "kind": "logo",
+      "source": "https://commons.wikimedia.org/wiki/File:Flynas_Logo.svg",
+      "licence": "Public domain",
+      "author": "flynas"
+    }
+  }
+}

@@ -18,7 +18,8 @@
     "data": "npm run data:fetch && npm run data:build",
     "test:e2e": "playwright test",
     "docs:screenshots": "playwright test --config=playwright.docs.config.ts",
-    "logos:import": "tsx scripts/import-logos.mts"
+    "logos:import": "tsx scripts/import-logos.mts",
+    "logos:fetch": "tsx scripts/fetch-logos.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
