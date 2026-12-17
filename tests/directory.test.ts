@@ -7,6 +7,7 @@ import { countryName, allCountries } from "@/lib/aviation/countries";
 import { majorAirports, airportsInCountry, directoryAirports } from "@/lib/aviation/airports-directory";
 import { expandAirportIndex, fold, indexAirlines, indexAirports, search } from "@/lib/directory/search";
 import sitemap from "@/app/sitemap";
+import { allHotels } from "@/lib/hotels/data";
 import robots from "@/app/robots";
 
 const rows = expandAirportIndex(indexData, countryName);
@@ -67,18 +68,20 @@ describe("airline search", () => {
 });
 
 describe("detail pages and sitemap", () => {
-  test("every airline code, major airport and country has exactly one sitemap URL", () => {
-    const urls = sitemap().map((e) => e.url);
+  test("every airline code, major airport and country has exactly one sitemap URL", async () => {
+    const urls = (await sitemap()).map((e) => e.url);
+    const { hotels } = await allHotels(); // includes the demo hotels in tests
+    const hotelPages = 1 + new Set(hotels.map((h) => h.city)).size + hotels.length;
     expect(new Set(urls).size).toBe(urls.length);
-    expect(urls.length).toBe(8 + airlineCodes().length + majorAirports().length + allCountries().length);
+    expect(urls.length).toBe(8 + hotelPages + airlineCodes().length + majorAirports().length + allCountries().length);
     expect(urls).toContain("https://pnr.infinitejourney.com.pk/airline/ek");
     expect(urls).toContain("https://pnr.infinitejourney.com.pk/airport/lhe");
     expect(urls).toContain("https://pnr.infinitejourney.com.pk/country/pakistan");
     expect(urls.length).toBeLessThan(50_000);
   });
-  test("small airfields get no page but stay in the directory", () => {
+  test("small airfields get no page but stay in the directory", async () => {
     const small = directoryAirports().filter((a) => a.type === "small");
-    const urls = new Set(sitemap().map((e) => e.url));
+    const urls = new Set((await sitemap()).map((e) => e.url));
     expect(small.length).toBeGreaterThan(0);
     expect(urls.has(`https://pnr.infinitejourney.com.pk/airport/${small[0].iata.toLowerCase()}`)).toBe(false);
   });

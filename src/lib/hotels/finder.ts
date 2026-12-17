@@ -38,6 +38,8 @@ export interface FilterOptions {
   areas: string[];
   streets: string[];
   gates: string[];
+  /** Some hotel is shown as verified; otherwise the filter would only hide everything. */
+  verified: boolean;
 }
 const unique = (list: (string | undefined)[]) =>
   [...new Set(list.filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, "en"));
@@ -48,6 +50,7 @@ export function filterOptions(hotels: PublicHotel[]): FilterOptions {
     areas,
     streets: unique(hotels.map((h) => h.street)).filter((s) => !areas.includes(s)),
     gates: unique(hotels.map((h) => h.nearestGate)),
+    verified: hotels.some((h) => h.verifiedBy),
   };
 }
 
@@ -66,7 +69,7 @@ export function parseFilters(params: URLSearchParams, options: FilterOptions): H
     area: oneOf("area", [...options.areas, ...options.streets]),
     gate: oneOf("gate", options.gates),
     photo: params.get("photo") === "1",
-    verified: params.get("verified") === "1",
+    verified: options.verified && params.get("verified") === "1",
     q: (params.get("q") ?? "").trim().slice(0, 100),
     sort: sort === "name" || sort === "stars" ? sort : "nearest",
     view: params.get("view") === "table" ? "table" : "cards",

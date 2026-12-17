@@ -67,11 +67,16 @@ Required to publish: `name`, `city`, `category`, `area`, `access` and the first 
 | `details_source`         | Where the street, gate, shuttle or walking time came from. Needed when any of those is filled           |
 | `features`               | Separate with a bar: `Haram view\|Family rooms`                                                         |
 | `website`                | The hotel's own site, starting with `https://`                                                          |
-| `verified_by`, `_at`     | `Infinite Journey` and the date someone confirmed the row. Leave both empty if nobody has               |
+| `verified_by`, `_at`     | `Infinite Journey` and the date someone confirmed the row. Leave both empty if nobody has. See below    |
 | `status`                 | `active`, `renovating` or `closed`. Closed hotels are never shown                                       |
 | `notes`                  | Reminders for staff. Not shown on the website, but public on GitHub                                     |
 
 A source that uses feet or miles must be converted (1 mile = 1.61 km, 1,000 ft = 305 m). Say so in `notes`.
+
+## The verified line
+
+A hotel page shows "Verified by [name] on [date]" only when the row has `verified_at` **and** a name is set in
+`src/lib/hotels/config.ts` (`HOTEL_VERIFIER_NAME`). The name is empty for now, so nothing is shown as verified.
 
 ## Choosing the category
 
@@ -90,13 +95,16 @@ its star ratings are not official. The file is replaced every time the command r
 ## Photos
 
 Use only photos you have permission to publish: from the hotel, the supplier, your own staff, or Wikimedia Commons.
+Never take one from Booking.com, another booking site or Google: the import refuses those addresses. A hotel without a
+cleared photo shows a neutral placeholder.
 
 1. Publish the hotel first. Photos of drafts are refused, because every imported photo is public.
 2. Put the photo in `hotels-source/images/`, named with the slug: `makarem-ajyad-makkah.jpg`. JPG, PNG or WebP, at least
    960 x 600 pixels. It is cropped to that shape around the centre.
 3. Add a row to `hotels-source/images.csv` with the columns `slug,alt,credit,licence,sourceUrl`. For example:
-   `makarem-ajyad-makkah,Front of the hotel from Ajyad Street,Makarem Hotels,Used with permission,`
-   Creative Commons photos also need `sourceUrl`, the page the photo came from.
+   `makarem-ajyad-makkah,Front of the hotel from Ajyad Street,Makarem Hotels,Used with permission,https://the-hotels-own-website/`
+   All five are needed. `sourceUrl` is the page the photo came from; for a photo sent by email, use the hotel's or
+   supplier's website. They are recorded in `data/hotels/photo-credits.json` and shown on the hotel's page.
 4. Run `npm run hotels:import-images`, then `npm run hotels:build`.
 
 The originals in `hotels-source/` stay on your computer. Keep a backup, along with the permission emails.

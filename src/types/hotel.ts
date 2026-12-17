@@ -37,7 +37,8 @@ export interface HotelImage {
   alt: string;
   credit: string;
   licence: string;
-  sourceUrl?: string;
+  /** The page the photo came from. */
+  sourceUrl: string;
 }
 
 /** One hotel as staff enter it in data/hotels/hotels.csv. */
@@ -84,6 +85,8 @@ export interface HotelCalculated {
 }
 
 /** One entry of src/data/hotels.json (published hotels only; staff notes are never included). */
-export interface PublicHotel extends Hotel, HotelCalculated {
+export interface PublicHotel extends Omit<Hotel, "verifiedBy">, HotelCalculated {
+  /** On the website this is the name from src/lib/hotels/config.ts. */
+  verifiedBy?: string;
   image?: HotelImage;
 }

@@ -1,6 +1,6 @@
 /**
  * hotels-source/images/{slug}.jpg|png|webp + hotels-source/images.csv -> public/hotels/{slug}/cover.webp and
- * thumb.webp, with credits in data/hotels/images.json. Everything in public/ is on the website, so photos are only
+ * thumb.webp, with credits in data/hotels/photo-credits.json. Everything in public/ is on the website, so photos are only
  * imported for published hotels. Location data inside photos is dropped.
  */
 import fs from "node:fs";
@@ -45,10 +45,8 @@ export async function importHotelImages(o: {
     else if (r.imported.includes(slug)) skip("another photo with this slug was already used");
     else if (!o.publishedSlugs.has(slug)) skip("no published hotel has this slug (photos go public, so publish first)");
     else if (!credit) skip("no row in images.csv");
-    else if (!credit.alt?.trim() || !credit.credit?.trim() || !credit.licence?.trim())
-      skip("images.csv needs alt, credit and licence");
-    else if (/^cc[ -]?by/i.test(credit.licence.trim()) && !credit.sourceUrl?.trim())
-      skip("a Creative Commons photo needs its sourceUrl");
+    else if (![credit.alt, credit.credit, credit.licence, credit.sourceUrl].every((v) => v?.trim()))
+      skip("images.csv needs alt, credit, licence and sourceUrl");
     else if (fs.statSync(full).size > MAX_BYTES) skip("file is over 25 MB");
     else {
       const entry = hotelImageSchema.safeParse({
@@ -57,7 +55,7 @@ export async function importHotelImages(o: {
         alt: credit.alt,
         credit: credit.credit,
         licence: credit.licence,
-        ...(credit.sourceUrl?.trim() ? { sourceUrl: credit.sourceUrl.trim() } : {}),
+        sourceUrl: credit.sourceUrl.trim(),
       });
       if (!entry.success) {
         skip(`images.csv: ${entry.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);

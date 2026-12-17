@@ -1,6 +1,10 @@
+import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
+import { verifiedText } from "@/lib/hotels/labels";
+import { hotelPath } from "@/lib/site";
 import type { PublicHotel } from "@/types/hotel";
 import { HotelAccessLine, HotelBadges, HotelDistance } from "./HotelCard";
+import { ShortlistToggle } from "./ShortlistToggle";
 
 const COLUMNS = [
   ["Hotel", "w-[25%]"],
@@ -13,12 +17,17 @@ const td = "px-3 py-3 align-top break-words";
 
 const Name = ({ hotel }: { hotel: PublicHotel }) => (
   <span className="font-semibold text-navy">
-    {hotel.name}
+    <Link
+      href={hotelPath(hotel.slug)}
+      className="rounded underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/40"
+    >
+      {hotel.name}
+    </Link>
     {hotel.verifiedBy && (
       <>
         {" "}
         <BadgeCheck className="inline size-4 text-brand" aria-hidden />
-        <span className="sr-only">Checked by {hotel.verifiedBy}</span>
+        <span className="sr-only">{verifiedText(hotel)}</span>
       </>
     )}
   </span>
@@ -51,6 +60,9 @@ export function HotelTable({ hotels, caption }: { hotels: PublicHotel[]; caption
               <tr key={h.slug} className="border-b last:border-0">
                 <th scope="row" className={`${td} text-left`}>
                   <Name hotel={h} />
+                  <div className="font-normal">
+                    <ShortlistToggle hotel={h} />
+                  </div>
                 </th>
                 <td className={td}>
                   <HotelBadges hotel={h} />
@@ -79,6 +91,7 @@ export function HotelTable({ hotels, caption }: { hotels: PublicHotel[]; caption
             <HotelDistance hotel={h} />
             <HotelAccessLine hotel={h} />
             <Street hotel={h} />
+            <ShortlistToggle hotel={h} />
           </li>
         ))}
       </ul>

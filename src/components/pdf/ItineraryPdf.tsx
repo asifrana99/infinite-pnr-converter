@@ -27,7 +27,8 @@ const STATUS_COLOR: Record<StatusFamily, { bg: string; fg: string }> = {
   unknown: { bg: "#f1f5f9", fg: "#334155" },
 };
 
-const s = StyleSheet.create({
+/** Page, header and footer styles are shared with HotelsPdf. */
+export const s = StyleSheet.create({
   page: { paddingTop: 32, paddingBottom: 64, paddingHorizontal: 36, fontFamily: PDF_FONT, fontSize: 9.5, color: TEXT },
   // lineHeight lives on the body wrapper, not the Page: on the Page it makes react-pdf drop fixed render() texts.
   body: { lineHeight: 1.35 },
@@ -125,7 +126,7 @@ const s = StyleSheet.create({
 });
 
 /** Fallback infinity mark (vector) when the logo file is unavailable. */
-function InfinityMark() {
+export function InfinityMark() {
   return (
     <Svg width={36} height={22} viewBox="10 12 44 24">
       <Path

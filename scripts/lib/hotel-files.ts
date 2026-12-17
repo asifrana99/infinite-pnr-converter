@@ -6,7 +6,8 @@ import { hotelImageSchema } from "../../src/lib/hotels/schema";
 import { buildHotels } from "./hotels";
 
 export const CSV_FILE = "data/hotels/hotels.csv";
-export const IMAGES_FILE = "data/hotels/images.json";
+/** Credit, licence and source page of every hotel photo on the website. */
+export const IMAGES_FILE = "data/hotels/photo-credits.json";
 export const OUT_FILE = "src/data/hotels.json";
 export const OUT_DIR = "src/data/hotels";
 export const PUBLIC_DIR = "public/hotels";
@@ -27,7 +28,15 @@ export function readImages(file = IMAGES_FILE): Record<string, HotelImage> {
 }
 
 export const loadHotels = (today = new Date().toISOString().slice(0, 10)) =>
-  buildHotels(decodeCsv(fs.readFileSync(CSV_FILE)), { today, images: readImages() });
+  buildHotels(decodeCsv(fs.readFileSync(CSV_FILE)), {
+    today,
+    // A credited photo whose files are missing counts as no photo, so a page never shows a broken image.
+    images: Object.fromEntries(
+      Object.entries(readImages()).filter(([, i]) =>
+        [i.file, i.thumb].every((f) => fs.existsSync(path.join("public", f))),
+      ),
+    ),
+  });
 
 export const publicImageFolders = (dir = PUBLIC_DIR) =>
   fs.existsSync(dir)

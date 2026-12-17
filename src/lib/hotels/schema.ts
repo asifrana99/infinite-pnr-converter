@@ -36,7 +36,7 @@ export const hotelSchema = z
       .string()
       .max(80)
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use small letters, digits and single hyphens only")
-      .refine((s) => !(HOTEL_CITIES as readonly string[]).includes(s), "is reserved for the city page"),
+      .refine((s) => ![...HOTEL_CITIES, "unavailable"].includes(s), "is reserved"),
     name: text(120),
     nameAr: text(120).optional(),
     city: z.enum(HOTEL_CITIES),
@@ -98,11 +98,18 @@ export const hotelSchema = z
       issue([h.verifiedBy ? "verifiedAt" : "verifiedBy"], "verified_by and verified_at must be given together");
   }) satisfies z.ZodType<Hotel>;
 
+/** Booking sites, their image servers and Google: never a permitted source of photos. */
+const BLOCKED_PHOTO_HOSTS =
+  /(^|\.)(booking|bstatic|hotels|expedia|expediagroup|travel-assets|trip|ctrip|tripcdn|agoda|agodacdn|priceline|wego|tripadvisor|tacdn|airbnb|muscache|almosafer|kayak|trivago|hotelscombined|halalbooking|google|googleusercontent|gstatic|ggpht)\.(com|net|sa|pk|ae|co\.uk|com\.[a-z]{2}|[a-z]{2})$/i;
+
 export const hotelImageSchema = z.object({
   file: z.string().regex(/^\/hotels\/[a-z0-9-]+\/cover\.webp$/),
   thumb: z.string().regex(/^\/hotels\/[a-z0-9-]+\/thumb\.webp$/),
   alt: text(200),
   credit: text(200),
   licence: text(120),
-  sourceUrl: link.optional(),
+  sourceUrl: link.refine(
+    (u) => !BLOCKED_PHOTO_HOSTS.test(new URL(u).hostname),
+    "is a booking site or Google; use the hotel's, supplier's or Wikimedia Commons page",
+  ),
 });

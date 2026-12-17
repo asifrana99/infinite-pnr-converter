@@ -9,10 +9,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
   // A path with no route renders app/not-found.tsx with a real 404 status.
-  if (d.action === "not-found") return NextResponse.rewrite(new URL("/_unknown-code", request.url));
+  // Hotels have their own message: /hotel/unavailable is prerendered as a 404.
+  if (d.action === "not-found") {
+    const to = request.nextUrl.pathname.startsWith("/hotel/") ? "/hotel/unavailable" : "/_unknown-code";
+    return NextResponse.rewrite(new URL(to, request.url));
+  }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/airline/:code*", "/airport/:code*", "/country/:slug*"],
+  matcher: ["/airline/:code*", "/airport/:code*", "/country/:slug*", "/hotel/:slug*"],
 };

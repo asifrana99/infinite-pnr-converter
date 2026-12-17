@@ -16,7 +16,7 @@ import {
   withoutWalkingTime,
   type HotelFilters,
 } from "@/lib/hotels/finder";
-import { accessText, calculatedText, distanceText, shuttleText, sourceText } from "@/lib/hotels/labels";
+import { accessText, calculatedText, distanceCredit, distanceText, shuttleText } from "@/lib/hotels/labels";
 import type { PublicHotel } from "@/types/hotel";
 
 const DEMO = demoHotels();
@@ -45,6 +45,7 @@ describe("filters", () => {
     expect(slugs(makkah, { gate: "Demo Gate" })).toEqual(["demo-five-makkah"]);
     expect(slugs(makkah, { verified: true })).toEqual(["demo-five-makkah"]);
     expect(slugs(makkah, { photo: true })).toEqual([]);
+    expect(slugs(madinah, { photo: true })).toEqual(["demo-four-madinah"]);
   });
 
   test("search: name, area, street and Arabic name; case, accents and punctuation ignored", () => {
@@ -116,6 +117,8 @@ describe("filters in the page address", () => {
       ...NO_FILTERS,
       cat: ["5-star"],
     });
+    // With no verified hotels there is no checkbox to untick, so an old link must not hide everything.
+    expect(parseFilters(new URLSearchParams("verified=1"), { ...options, verified: false }).verified).toBe(false);
   });
 });
 
@@ -136,7 +139,9 @@ describe("labels", () => {
     expect(distanceText(by("demo-three-makkah").published[0], "makkah")).toBe(
       "950 m walking distance from Masjid al-Haram",
     );
-    expect(sourceText(five.published[0])).toBe("Demo supplier sheet (invented), Dec 2026");
+    expect(distanceCredit(five.published[0])).toBe(
+      "Distance as published by Demo supplier sheet (invented), retrieved 17 Dec 2026",
+    );
   });
 
   test("walking time: published as is, ours marked est., none invented", () => {

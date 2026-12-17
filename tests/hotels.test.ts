@@ -16,7 +16,15 @@ import { hotelSchema } from "@/lib/hotels/schema";
 import type { Hotel } from "@/types/hotel";
 import { parseCsvObjects, toCsv } from "../scripts/lib/csv";
 import { buildHotels, formatReport, HOTEL_COLUMNS } from "../scripts/lib/hotels";
-import { CSV_FILE, decodeCsv, loadHotels, OUT_DIR, OUT_FILE, publicImageFolders } from "../scripts/lib/hotel-files";
+import {
+  CSV_FILE,
+  decodeCsv,
+  loadHotels,
+  OUT_DIR,
+  OUT_FILE,
+  publicImageFolders,
+  readImages,
+} from "../scripts/lib/hotel-files";
 import { importHotelImages } from "../scripts/lib/hotel-images";
 import { overpassQuery, toCandidates } from "../scripts/lib/hotels-osm";
 
@@ -223,6 +231,9 @@ describe("committed data", () => {
     expect(files.map((f) => path.basename(f, ".json")).sort()).toEqual(slugs);
     expect(publicImageFolders().filter((s) => !slugs.includes(s))).toEqual([]);
     expect(rows.filter((r) => r.state === "skipped").map((r) => r.slug)).toEqual([]);
+    // Every photo file in public/ has a credit, and every credit has its files.
+    expect(publicImageFolders().sort()).toEqual(Object.keys(readImages()).sort());
+    expect(hotels.filter((h) => h.image).length).toBe(Object.keys(readImages()).length);
   });
 
   test("the plan's unverified examples stay unpublished until staff confirm them", () => {
@@ -242,8 +253,8 @@ describe("photo import", () => {
     importHotelImages({
       sourceDir: path.join(dir, "src"),
       outDir: path.join(dir, "public"),
-      manifestPath: path.join(dir, "images.json"),
-      publishedSlugs: new Set(["good", "small", "uncredited", "cc", "norow", "broken"]),
+      manifestPath: path.join(dir, "photo-credits.json"),
+      publishedSlugs: new Set(["good", "small", "uncredited", "nourl", "ota", "google", "norow", "broken"]),
     });
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "hotels-"));
@@ -258,11 +269,18 @@ describe("photo import", () => {
   test("converts credited photos of published hotels and refuses everything else", async () => {
     const put = (f: string, b: Buffer | string) => fs.writeFileSync(path.join(dir, "src", "images", f), b);
     const big = await photo(1600, 1200);
-    for (const s of ["good", "uncredited", "cc", "norow", "unpublished"]) put(`${s}.jpg`, big);
+    for (const s of ["good", "uncredited", "nourl", "ota", "google", "norow", "unpublished"]) put(`${s}.jpg`, big);
     put("small.jpg", await photo(400, 300));
     put("broken.png", "not an image");
     put("good.gif", "x");
-    const credit = (slug: string, o = {}) => ({ slug, alt: "Front", credit: "Hotel", licence: "Permission", ...o });
+    const credit = (slug: string, o = {}) => ({
+      slug,
+      alt: "Front",
+      credit: "Hotel",
+      licence: "Permission",
+      sourceUrl: "https://hotel.example/",
+      ...o,
+    });
     fs.writeFileSync(
       path.join(dir, "src", "images.csv"),
       toCsv(
@@ -270,7 +288,9 @@ describe("photo import", () => {
         [
           ...["good", "small", "unpublished", "broken"].map((s) => credit(s)),
           credit("uncredited", { credit: "" }),
-          credit("cc", { licence: "CC BY-SA 4.0" }),
+          credit("nourl", { sourceUrl: "" }),
+          credit("ota", { sourceUrl: "https://cf.bstatic.com/images/hotel/x.jpg" }),
+          credit("google", { sourceUrl: "https://www.google.com.pk/maps/place/x" }),
         ],
       ),
     );
@@ -278,8 +298,10 @@ describe("photo import", () => {
     expect(r.imported).toEqual(["good"]);
     const why = Object.fromEntries(r.skipped.map((s) => [s.file, s.reason]));
     expect(why["norow.jpg"]).toMatch(/no row in images.csv/);
-    expect(why["uncredited.jpg"]).toMatch(/needs alt, credit and licence/);
-    expect(why["cc.jpg"]).toMatch(/needs its sourceUrl/);
+    expect(why["uncredited.jpg"]).toMatch(/needs alt, credit, licence and sourceUrl/);
+    expect(why["nourl.jpg"]).toMatch(/needs alt, credit, licence and sourceUrl/);
+    expect(why["ota.jpg"]).toMatch(/is a booking site or Google/);
+    expect(why["google.jpg"]).toMatch(/is a booking site or Google/);
     expect(why["unpublished.jpg"]).toMatch(/publish first/);
     expect(why["small.jpg"]).toMatch(/too small \(400x300\)/);
     expect(why["broken.png"]).toBe("not a valid image");
@@ -291,9 +313,11 @@ describe("photo import", () => {
     };
     expect(await size("cover.webp")).toEqual([960, 600, "webp"]);
     expect(await size("thumb.webp")).toEqual([480, 300, "webp"]);
-    expect(JSON.parse(fs.readFileSync(path.join(dir, "images.json"), "utf8")).hotels.good).toMatchObject({
+    expect(JSON.parse(fs.readFileSync(path.join(dir, "photo-credits.json"), "utf8")).hotels.good).toMatchObject({
       file: "/hotels/good/cover.webp",
       credit: "Hotel",
+      licence: "Permission",
+      sourceUrl: "https://hotel.example/",
     });
   });
 });

@@ -40,6 +40,11 @@ WARRANTY OF ANY KIND.
 `src/lib/hotels/reference.ts` come from OpenStreetMap: © OpenStreetMap contributors, available under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). See https://www.openstreetmap.org/copyright.
 
+## Hotel photos
+
+Hotel photos are self-hosted in `public/hotels/`. The credit, licence and source page of each one are recorded in
+`data/hotels/photo-credits.json` and shown on the hotel's page. That file does not exist until the first photo is added.
+
 ## Fonts
 
 The PDF embeds **Inter** (Regular and SemiBold, static TTF from https://github.com/rsms/inter, v4.1),

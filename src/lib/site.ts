@@ -10,6 +10,7 @@ export const absoluteUrl = (path: string) => `${SITE_URL}${path.startsWith("/") 
 export const airlinePath = (iata: string) => `/airline/${iata.toLowerCase()}`;
 export const airportPath = (iata: string) => `/airport/${iata.toLowerCase()}`;
 export const countryPath = (slug: string) => `/country/${slug}`;
+export const hotelPath = (slug: string) => `/hotel/${slug}`;
 
 /** JSON-LD as a string that is safe inside a <script> element ("<" escaped). */
 export const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\u003c");

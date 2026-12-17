@@ -1,15 +1,19 @@
-import { BadgeCheck, Building2, Bus, DoorOpen, Footprints, MapPin } from "lucide-react";
+import { BadgeCheck, Bus, DoorOpen, Footprints, MapPin } from "lucide-react";
+import Link from "next/link";
 import {
   accessText,
   calculatedText,
   categoryLabel,
+  distanceCredit,
   distanceText,
-  fullDate,
   locationText,
   shuttleText,
-  sourceText,
+  verifiedText,
 } from "@/lib/hotels/labels";
+import { hotelPath } from "@/lib/site";
 import type { PublicHotel } from "@/types/hotel";
+import { HotelPhoto } from "./HotelPhoto";
+import { ShortlistToggle } from "./ShortlistToggle";
 
 const badge = "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium";
 
@@ -41,7 +45,7 @@ export function HotelDistance({ hotel }: { hotel: PublicHotel }) {
   return (
     <div>
       <p className="font-semibold text-navy">{distanceText(first, hotel.city)}</p>
-      <p className="text-xs text-slate-600">Source: {sourceText(first)}</p>
+      <p className="text-xs text-slate-600">{distanceCredit(first)}</p>
       {calculated && <p className="mt-1 text-xs text-slate-600">{calculated}</p>}
     </div>
   );
@@ -62,37 +66,20 @@ export function HotelAccessLine({ hotel }: { hotel: PublicHotel }) {
 }
 
 export function HotelCard({ hotel }: { hotel: PublicHotel }) {
-  const { image } = hotel;
+  const verified = verifiedText(hotel);
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
-      <div className="relative aspect-[8/5] bg-navy">
-        {image ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- already resized, self-hosted WebP */}
-            <img
-              src={image.thumb}
-              srcSet={`${image.thumb} 480w, ${image.file} 960w`}
-              sizes="(min-width: 1280px) 330px, (min-width: 640px) 50vw, 100vw"
-              alt={image.alt}
-              width={480}
-              height={300}
-              loading="lazy"
-              className="size-full object-cover"
-            />
-            <p className="absolute inset-x-0 bottom-0 truncate bg-navy/75 px-2 py-1 text-[11px] text-white">
-              Photo: {image.credit} ({image.licence})
-            </p>
-          </>
-        ) : (
-          <div className="hero-bg flex size-full flex-col items-center justify-center gap-2 text-blue-100">
-            <Building2 className="size-10" aria-hidden />
-            <p className="text-xs">Photo not available</p>
-          </div>
-        )}
-      </div>
+      <HotelPhoto hotel={hotel} />
       <div className="flex flex-1 flex-col gap-3 p-4 text-sm">
         <div>
-          <h3 className="text-base leading-snug font-semibold break-words text-navy">{hotel.name}</h3>
+          <h3 className="text-base leading-snug font-semibold break-words text-navy">
+            <Link
+              href={hotelPath(hotel.slug)}
+              className="rounded underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/40"
+            >
+              {hotel.name}
+            </Link>
+          </h3>
           {hotel.nameAr && (
             <p lang="ar" dir="rtl" className="mt-0.5 text-left text-slate-700">
               {hotel.nameAr}
@@ -116,12 +103,15 @@ export function HotelCard({ hotel }: { hotel: PublicHotel }) {
             <span className="min-w-0 break-words">Nearest gate: {hotel.nearestGate}</span>
           </p>
         )}
-        {hotel.verifiedBy && hotel.verifiedAt && (
-          <p className="mt-auto flex items-start gap-1.5 border-t pt-3 text-xs font-medium text-brand">
+        {verified && (
+          <p className="flex items-start gap-1.5 text-xs font-medium text-brand">
             <BadgeCheck className="size-4 shrink-0" aria-hidden />
-            Checked by {hotel.verifiedBy}, {fullDate(hotel.verifiedAt)}
+            <span className="min-w-0 break-words">{verified}</span>
           </p>
         )}
+        <div className="mt-auto border-t pt-1">
+          <ShortlistToggle hotel={hotel} />
+        </div>
       </div>
     </article>
   );

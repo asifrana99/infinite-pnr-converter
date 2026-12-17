@@ -38,10 +38,9 @@ export const DISCLAIMER =
   "Distances and ratings are indicative and come from the sources shown. Confirm details with the hotel or your package before booking.";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** "2026-12-17" -> "Dec 2026" */
-export const monthYear = (day: string) => `${MONTHS[Number(day.slice(5, 7)) - 1]} ${day.slice(0, 4)}`;
 /** "2026-12-07" -> "7 Dec 2026" */
-export const fullDate = (day: string) => `${Number(day.slice(8, 10))} ${monthYear(day)}`;
+export const fullDate = (day: string) =>
+  `${Number(day.slice(8, 10))} ${MONTHS[Number(day.slice(5, 7)) - 1]} ${day.slice(0, 4)}`;
 
 const UNIT = { m: " m", km: " km", "min-walk": " min walk" } as const;
 const MEASURE = { walking: " walking distance", "straight-line": " straight-line", unspecified: "" } as const;
@@ -51,7 +50,16 @@ export function distanceText(d: PublishedDistance, city: HotelCity): string {
   const to = d.from === "gate" ? (d.gateName ?? `a gate of ${CITY[city].mosque}`) : CITY[city].mosque;
   return `${d.value}${UNIT[d.unit]}${d.unit === "min-walk" ? "" : MEASURE[d.measure]} from ${to}`;
 }
-export const sourceText = (d: PublishedDistance) => `${d.sourceName}, ${monthYear(d.retrievedAt)}`;
+/** The credit every published distance carries. */
+export const distanceCredit = (d: PublishedDistance) =>
+  `Distance as published by ${d.sourceName}, retrieved ${fullDate(d.retrievedAt)}`;
+/** How the source measured it, as far as the source says. */
+export function measureText(d: PublishedDistance): string {
+  if (d.unit === "min-walk") return "Walking time";
+  return { walking: "Walking distance", "straight-line": "Straight-line", unspecified: "Not stated by the source" }[
+    d.measure
+  ];
+}
 
 /** Our own measurement. Always says it is calculated, straight-line, and what it is measured to. */
 export function calculatedText(h: Pick<PublicHotel, "city" | "straightLineMeters">): string | null {
@@ -69,6 +77,10 @@ export function accessText(h: PublicHotel): string {
   if (published !== undefined) return `${label} · ${published} min`;
   return h.estWalkMinutes === null ? label : `${label} · est. ${h.estWalkMinutes} min`;
 }
+
+/** Shown only when a verifier name is configured and the hotel has a date (see data.ts). */
+export const verifiedText = (h: Pick<PublicHotel, "verifiedBy" | "verifiedAt">) =>
+  h.verifiedBy && h.verifiedAt ? `Verified by ${h.verifiedBy} on ${fullDate(h.verifiedAt)}` : null;
 
 /** "Every 30 minutes, free", or null when no source gives any detail. */
 export function shuttleText(h: Pick<PublicHotel, "shuttle">): string | null {

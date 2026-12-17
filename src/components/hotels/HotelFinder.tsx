@@ -18,7 +18,10 @@ import {
 } from "@/lib/hotels/finder";
 import { ACCESS, BANDS, CATEGORIES, CITY } from "@/lib/hotels/labels";
 import type { HotelCategory, HotelCity, PublicHotel } from "@/types/hotel";
+import { useShortlist } from "@/hooks/useShortlist";
+import { rememberFinder } from "./BackToFinder";
 import { HotelCard } from "./HotelCard";
+import { HotelShare } from "./HotelShare";
 import { HotelTable } from "./HotelTable";
 
 const PAGE = 24;
@@ -99,6 +102,7 @@ export function HotelFinderView({ city, hotels, query }: Props & { query: string
     }
   }
   const wanted = filtersToQuery(filters);
+  useEffect(() => rememberFinder(city, wanted), [city, wanted]);
   useEffect(() => {
     if (wanted === sent) return;
     const t = setTimeout(() => {
@@ -123,6 +127,10 @@ export function HotelFinderView({ city, hotels, query }: Props & { query: string
   const [more, setMore] = useState({ key: listKey, count: PAGE });
   const visible = more.key === listKey ? more.count : PAGE;
   const shown = results.slice(0, visible);
+
+  // In the order they were ticked; a hotel that is no longer published drops out.
+  const shortlist = useShortlist(city);
+  const picked = shortlist.slugs.flatMap((s) => hotels.find((h) => h.slug === s) ?? []);
 
   const [panelOpen, setPanelOpen] = useState(false);
   const active = panelFilterCount(filters);
@@ -275,7 +283,9 @@ export function HotelFinderView({ city, hotels, query }: Props & { query: string
           {(
             [
               ["photo", "Has photo"],
-              ["verified", "Verified by Infinite Journey"],
+              ...(options.verified
+                ? ([["verified", `Verified by ${hotels.find((h) => h.verifiedBy)?.verifiedBy}`]] as const)
+                : []),
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-800">
@@ -337,6 +347,29 @@ export function HotelFinderView({ city, hotels, query }: Props & { query: string
             Show {Math.min(PAGE, results.length - visible)} more
           </button>
         </div>
+      )}
+      {picked.length > 0 && (
+        // Sticks to the bottom of the screen while the list scrolls, and never covers the footer.
+        <section
+          aria-label="Shortlist"
+          className="sticky bottom-0 z-30 -mx-4 mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-white px-4 py-3 shadow-[0_-4px_12px_rgb(11_31_58/0.12)] sm:mx-0 sm:rounded-t-xl sm:border"
+        >
+          <p className="flex flex-1 items-center justify-between gap-3 text-sm font-semibold text-navy sm:flex-none">
+            <span role="status">
+              {picked.length} {picked.length === 1 ? "hotel" : "hotels"} selected
+            </span>
+            <button
+              type="button"
+              onClick={shortlist.clear}
+              className={`min-h-9 rounded px-2 text-sm font-medium text-brand underline underline-offset-4 ${focus}`}
+            >
+              Clear shortlist
+            </button>
+          </p>
+          <div className="w-full sm:w-auto">
+            <HotelShare city={city} hotels={picked} />
+          </div>
+        </section>
       )}
     </div>
   );
