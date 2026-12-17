@@ -34,6 +34,12 @@ do so, subject to the following conditions: The above copyright notice and this 
 included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT
 WARRANTY OF ANY KIND.
 
+## OpenStreetMap / ODbL notice
+
+`data/hotels/osm-candidates.csv` (a review list, not shown on the site) and the two mosque reference points in
+`src/lib/hotels/reference.ts` come from OpenStreetMap: © OpenStreetMap contributors, available under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). See https://www.openstreetmap.org/copyright.
+
 ## Fonts
 
 The PDF embeds **Inter** (Regular and SemiBold, static TTF from https://github.com/rsms/inter, v4.1),

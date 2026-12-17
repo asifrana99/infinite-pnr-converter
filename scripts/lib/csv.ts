@@ -37,3 +37,14 @@ export function parseCsvObjects(text: string): Record<string, string>[] {
   const [header, ...rows] = parseCsv(text);
   return rows.filter((r) => r.length > 1).map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ""])));
 }
+
+/** Rows -> CSV that Excel opens correctly (UTF-8 BOM, CRLF). Text Excel would run as a formula is neutralised. */
+export function toCsv(header: readonly string[], rows: Record<string, string | number | undefined>[]): string {
+  const cell = (v: string | number | undefined) => {
+    const s = typeof v === "string" ? (/^[=+\-@\t]/.test(v) ? `'${v}` : v) : v === undefined ? "" : String(v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return (
+    "\uFEFF" + [header.join(","), ...rows.map((r) => header.map((h) => cell(r[h])).join(","))].join("\r\n") + "\r\n"
+  );
+}

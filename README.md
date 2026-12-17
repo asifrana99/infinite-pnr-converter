@@ -71,6 +71,20 @@ zone. Review `data/reports/data-build-report.md` after every refresh (duplicates
 replaced airlines, shared codes), run the tests, and commit the regenerated files. Fix data in
 `data/*-overrides.json`, never by editing `src/data/` directly.
 
+## Hotels data
+
+The Makkah and Madinah hotel finder is being built in stages; only its data pipeline exists so far, with no page on the
+site yet. Staff edit `data/hotels/hotels.csv` (see [the staff guide](docs/HOTELS_DATA_GUIDE.md)).
+
+| Script                         | What it does                                                                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `npm run hotels:build`         | Checks every row, adds calculated distances, writes `src/data/hotels.json` and `src/data/hotels/{slug}.json`, prints a report |
+| `npm run hotels:import-images` | Photos from `hotels-source/` (git-ignored) to `public/hotels/{slug}/`, only with a credit and licence                         |
+| `npm run hotels:seed-osm`      | Lists OpenStreetMap hotels in `data/hotels/osm-candidates.csv` for review; never published automatically                      |
+
+Only rows with `publish=TRUE` that pass every check reach `src/data/`. Calculated distances go to the points in
+`src/lib/hotels/reference.ts`.
+
 ## Airline logos
 
 Logos are self-hosted; the site never hotlinks them. `npm run logos:fetch` downloads freely licensed logos of the

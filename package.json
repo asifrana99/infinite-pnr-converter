@@ -19,7 +19,10 @@
     "test:e2e": "playwright test",
     "docs:screenshots": "playwright test --config=playwright.docs.config.ts",
     "logos:import": "tsx scripts/import-logos.mts",
-    "logos:fetch": "tsx scripts/fetch-logos.mts"
+    "logos:fetch": "tsx scripts/fetch-logos.mts",
+    "hotels:build": "tsx scripts/build-hotels.mts",
+    "hotels:import-images": "tsx scripts/import-hotel-images.mts",
+    "hotels:seed-osm": "tsx scripts/seed-hotels-osm.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

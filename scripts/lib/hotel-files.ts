@@ -1,0 +1,35 @@
+/** Shared file locations and loading for the hotel scripts. */
+import fs from "node:fs";
+import path from "node:path";
+import type { HotelImage } from "../../src/types/hotel";
+import { hotelImageSchema } from "../../src/lib/hotels/schema";
+import { buildHotels } from "./hotels";
+
+export const CSV_FILE = "data/hotels/hotels.csv";
+export const IMAGES_FILE = "data/hotels/images.json";
+export const OUT_FILE = "src/data/hotels.json";
+export const OUT_DIR = "src/data/hotels";
+export const PUBLIC_DIR = "public/hotels";
+
+/** Excel's plain "CSV" is not UTF-8 and would corrupt Arabic names and accents, so it is refused. */
+export function decodeCsv(bytes: Buffer): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error('The CSV is not UTF-8. In Excel use "Save As > CSV UTF-8 (Comma delimited)".');
+  }
+}
+
+export function readImages(file = IMAGES_FILE): Record<string, HotelImage> {
+  if (!fs.existsSync(file)) return {};
+  const { hotels } = JSON.parse(fs.readFileSync(file, "utf8")) as { hotels: Record<string, unknown> };
+  return Object.fromEntries(Object.entries(hotels).map(([slug, i]) => [slug, hotelImageSchema.parse(i)]));
+}
+
+export const loadHotels = (today = new Date().toISOString().slice(0, 10)) =>
+  buildHotels(decodeCsv(fs.readFileSync(CSV_FILE)), { today, images: readImages() });
+
+export const publicImageFolders = (dir = PUBLIC_DIR) =>
+  fs.existsSync(dir)
+    ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? [path.basename(d.name)] : []))
+    : [];

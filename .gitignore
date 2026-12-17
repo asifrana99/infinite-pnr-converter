@@ -50,3 +50,6 @@ next-env.d.ts
 
 # airline logo originals (import with npm run logos:import; only public/airlines is committed)
 /logos-source/
+
+# hotel photo originals (import with npm run hotels:import-images)
+/hotels-source/
