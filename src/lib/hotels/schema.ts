@@ -77,6 +77,14 @@ export const hotelSchema = z
       if (km > MAX_KM_FROM_MOSQUE)
         issue(["lat"], `is ${Math.round(km)} km from ${REFERENCE[h.city].name}; check latitude, longitude and city`);
     }
+    // Economy is 1 and 2 star hotels, plus unrated budget hotels chosen by staff (owner's decision, Dec 2026).
+    if (h.officialStars !== null && h.officialStars <= 2 !== (h.category === "economy"))
+      issue(
+        ["category"],
+        h.officialStars <= 2
+          ? `a ${h.officialStars} star hotel belongs in economy`
+          : `economy is for 1 and 2 star or unrated hotels, not ${h.officialStars} star`,
+      );
     if (h.officialStars !== null && !h.starsSource) issue(["starsSource"], "say who published the star rating");
     h.published.forEach((d, i) => {
       if (d.from === (h.city === "makkah" ? "nabawi" : "haram"))

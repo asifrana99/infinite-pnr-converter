@@ -76,7 +76,8 @@ A source that uses feet or miles must be converted (1 mile = 1.61 km, 1,000 ft =
 ## Choosing the category
 
 - `5-star`, `4-star`, `3-star`: follow the official stars, or the supplier's rating if the hotel has none.
-- `economy`: 1 and 2 star hotels, unclassified budget hotels, and any hotel the agency sells as economy.
+- `economy`: 1 and 2 star hotels, plus budget hotels with no star rating that you choose to put here. The build refuses
+  a hotel with 3 or more stars in economy, and a 1 or 2 star hotel anywhere else.
 
 Each hotel has exactly one category.
 

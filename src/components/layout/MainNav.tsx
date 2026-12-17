@@ -8,6 +8,7 @@ const NAV = [
   { href: "/", label: "Converter" },
   { href: "/airlines", label: "Airlines" },
   { href: "/airports", label: "Airports" },
+  { href: "/hotels", label: "Hotels" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

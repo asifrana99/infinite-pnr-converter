@@ -1,0 +1,24 @@
+import type { HotelCity, PublicHotel } from "@/types/hotel";
+import publishedHotels from "@/data/hotels.json";
+
+export interface CityHotels {
+  hotels: PublicHotel[];
+  /** Some of these are invented demo rows (local development and tests only). */
+  demo: boolean;
+}
+
+/**
+ * Published hotels of one city (server only). Outside production the clearly labelled demo rows are added, so the
+ * finder can be seen before any real hotel is published. The check below is resolved at build time: a production
+ * build contains neither the demo rows nor the code that reads them.
+ */
+export async function hotelsIn(city: HotelCity): Promise<CityHotels> {
+  const published = (publishedHotels as unknown as PublicHotel[]).filter((h) => h.city === city);
+  if (process.env.NODE_ENV !== "production") {
+    const { demoHotels } = await import("./demo");
+    const demo = demoHotels().filter((h) => h.city === city);
+    // Browser tests need a fixed list, whatever has been published since.
+    return { hotels: process.env.HOTELS_DEMO_ONLY ? demo : [...demo, ...published], demo: demo.length > 0 };
+  }
+  return { hotels: published, demo: false };
+}

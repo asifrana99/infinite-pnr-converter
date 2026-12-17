@@ -73,8 +73,10 @@ replaced airlines, shared codes), run the tests, and commit the regenerated file
 
 ## Hotels data
 
-The Makkah and Madinah hotel finder is being built in stages; only its data pipeline exists so far, with no page on the
-site yet. Staff edit `data/hotels/hotels.csv` (see [the staff guide](docs/HOTELS_DATA_GUIDE.md)).
+The finder is at `/hotels`, `/hotels/makkah` and `/hotels/madinah`; its filters live in the URL, e.g.
+`/hotels/makkah?cat=economy,5-star&access=walking`. `npm run dev` adds the invented DEMO hotels from
+`tests/fixtures/hotels/`; a production build never contains them and shows "No published hotels yet" until real hotels
+are published. Detail pages and shortlist sharing are not built yet. Staff edit `data/hotels/hotels.csv` (see [the staff guide](docs/HOTELS_DATA_GUIDE.md)).
 
 | Script                         | What it does                                                                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |

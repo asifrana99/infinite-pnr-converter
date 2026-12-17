@@ -121,6 +121,8 @@ describe("validation", () => {
     ["absurd distance", { dist1_value: "900" }, "dist1_value: 900 min-walk is too far"],
     ["wrong mosque", { dist2_from: "nabawi" }, 'dist2_from: "nabawi" is in the other city'],
     ["unknown category", { category: "luxury" }, 'category: "luxury" must be one of economy, 3-star'],
+    ["economy with 5 stars", { category: "economy" }, "category: economy is for 1 and 2 star or unrated hotels"],
+    ["2 stars outside economy", { official_stars: "2" }, "category: a 2 star hotel belongs in economy"],
     ["six stars", { official_stars: "6" }, 'official_stars: "6" must be 1 to 5'],
     ["stars without a source", { stars_source: "" }, "stars_source: say who published"],
     ["impossible latitude", { lat: "214.2" }, "lat:"],

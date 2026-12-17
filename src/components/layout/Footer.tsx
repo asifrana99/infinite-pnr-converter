@@ -5,6 +5,7 @@ const LINKS: [string, string][] = [
   ["/", "Converter"],
   ["/airlines", "Airlines"],
   ["/airports", "Airports"],
+  ["/hotels", "Hotels"],
   ["/help", "Help"],
   ["/about", "About"],
   ["/contact", "Contact"],
