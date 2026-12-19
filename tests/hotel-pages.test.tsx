@@ -25,9 +25,7 @@ const five = by("demo-five-makkah"),
 
 describe("published distances", () => {
   test("credit and measure type", () => {
-    expect(distanceCredit(five.published[1])).toBe(
-      "Distance as published by Demo website (invented), retrieved 17 Dec 2026",
-    );
+    expect(distanceCredit(five.published[1])).toBe("As listed by Demo website (invented), 17 Dec 2026");
     expect(measureText(five.published[0])).toBe("Walking time");
     expect(measureText(five.published[1])).toBe("Not stated by the source");
     expect(measureText({ ...five.published[1], measure: "walking" })).toBe("Walking distance");
@@ -43,13 +41,14 @@ describe("WhatsApp message", () => {
         "*HOTEL OPTIONS – MAKKAH*",
         "",
         "1) *DEMO five (not a real hotel)* (5 star)",
-        "Ajyad, Demo Corniche · Walking · 4 min",
-        "Distance: 4 min walk from Demo Gate (as published by Demo supplier sheet (invented), retrieved 17 Dec 2026)",
+        "Ajyad, Demo Corniche, Makkah · Walking · 4 min",
+        "Distance: 4 min walk from Demo Gate (as listed by Demo supplier sheet (invented), 17 Dec 2026)",
+        "Distance: 300 m from Masjid al-Haram (as listed by Demo website (invented), 17 Dec 2026)",
         "Nearest gate: Demo Gate",
         "",
         "2) *DEMO economy (not a real hotel)* (Economy)",
-        "Aziziyah, Demo Street, East · Shuttle only",
-        "Distance: 4.3 km from Masjid al-Haram (as published by Demo supplier sheet (invented), retrieved 17 Dec 2026)",
+        "Aziziyah, Demo Street, East, Makkah · Shuttle only",
+        "Distance: 4.3 km from Masjid al-Haram (as listed by Demo supplier sheet (invented), 17 Dec 2026)",
         "Shuttle: Every 30 minutes, free",
         "",
         "Distances are indicative; please confirm before booking.",
@@ -104,8 +103,24 @@ describe("shortlist PDF", () => {
       expect(p.match(/Nearest gate: Demo Gate/g) ?? []).toHaveLength(names.length);
     });
     for (const h of hotels) expect(r.pages.join(" ")).toContain(h.name);
-    expect(r.pages[0]).toContain("Distance as published by Demo supplier sheet (invented), retrieved 17 Dec 2026");
+    expect(r.pages[0]).toContain("As listed by Demo supplier sheet (invented), 17 Dec 2026");
     expect(r.pages[0]).toContain("≈ 0.3 km straight-line to the Kaaba (calculated)");
+  });
+
+  test("no distance: the list names the agency that sends it; differing stars are marked", async () => {
+    const bare = {
+      ...five,
+      published: [],
+      access: undefined,
+      walkMinutesPublished: undefined,
+      starsDiffer: true as const,
+    };
+    const [page] = (await render([bare])).pages;
+    expect(page).toContain("Distance: ask Infinite Journey");
+    expect(page).toContain("Star rating differs between sources");
+    expect(hotelsWhatsappMessage("makkah", [bare], DEFAULT_AGENCY)).toContain(
+      "(5 star; star rating differs between sources)",
+    );
   });
 
   test("photo with its credit; a photo that could not be loaded becomes the placeholder", async () => {
@@ -134,9 +149,9 @@ test("stored shortlists: anything unexpected is dropped", () => {
 describe("unpublished hotels have no page", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  test("drafts and, in production, demo hotels are 404s", async () => {
-    expect(routeDecision("/hotel/raffles-makkah-palace")).toEqual({ action: "not-found" });
-    expect(await findHotel("raffles-makkah-palace")).toBeUndefined();
+  test("unknown and, in production, demo hotels are 404s", async () => {
+    expect(routeDecision("/hotel/no-such-hotel-makkah")).toEqual({ action: "not-found" });
+    expect(await findHotel("no-such-hotel-makkah")).toBeUndefined();
     expect(routeDecision("/hotel/demo-five-makkah")).toEqual({ action: "next" });
     expect(await findHotel("demo-five-makkah")).toBeDefined();
     vi.stubEnv("NODE_ENV", "production");

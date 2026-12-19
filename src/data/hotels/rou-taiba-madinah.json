@@ -1,0 +1,24 @@
+{
+  "slug": "rou-taiba-madinah",
+  "name": "Rou Taiba",
+  "city": "madinah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "area": "Markazia",
+  "addressNote": "Behind Masjid Ghamama",
+  "published": [
+    {
+      "value": 100,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

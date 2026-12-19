@@ -2,11 +2,13 @@ import { Bus, DoorOpen, Footprints, MapPin } from "lucide-react";
 import Link from "next/link";
 import {
   accessText,
+  askDistance,
   calculatedText,
   categoryLabel,
+  distancesOf,
   locationText,
-  mainDistance,
   shuttleText,
+  STARS_DIFFER,
 } from "@/lib/hotels/labels";
 import { hotelPath } from "@/lib/site";
 import type { PublicHotel } from "@/types/hotel";
@@ -35,18 +37,24 @@ export function HotelBadges({ hotel }: { hotel: PublicHotel }) {
       {hotel.status === "renovating" && (
         <span className={`${badge} border border-slate-300 bg-slate-100 text-slate-800`}>Under renovation</span>
       )}
+      {hotel.starsDiffer && <p className="w-full text-xs text-slate-600">{STARS_DIFFER}</p>}
     </div>
   );
 }
 
-/** The published distance with its source, then our own calculated one. */
+/** Every published distance with its source, then our own calculated one. */
 export function HotelDistance({ hotel }: { hotel: PublicHotel }) {
-  const { text, credit } = mainDistance(hotel);
+  const distances = distancesOf(hotel);
   const calculated = calculatedText(hotel);
   return (
     <div>
-      <p className="font-semibold text-navy">{text}</p>
-      {credit && <p className="text-xs text-slate-600">{credit}</p>}
+      {distances.map(({ text, credit }, i) => (
+        <div key={i} className={i ? "mt-1.5" : ""}>
+          <p className="font-semibold text-navy">{text}</p>
+          <p className="text-xs text-slate-600">{credit}</p>
+        </div>
+      ))}
+      {!distances.length && <p className="font-semibold text-navy">{askDistance()}</p>}
       {calculated && <p className="mt-1 text-xs text-slate-600">{calculated}</p>}
     </div>
   );
@@ -54,12 +62,14 @@ export function HotelDistance({ hotel }: { hotel: PublicHotel }) {
 
 export function HotelAccessLine({ hotel }: { hotel: PublicHotel }) {
   const Icon = hotel.access === "shuttle-only" || (!hotel.access && hotel.shuttle?.available) ? Bus : Footprints;
+  const access = accessText(hotel);
   const shuttle = shuttleText(hotel);
+  if (!access) return null;
   return (
     <div className="flex items-start gap-1.5">
       <Icon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
       <div className="min-w-0 break-words">
-        <p className="font-medium text-slate-800">{accessText(hotel)}</p>
+        <p className="font-medium text-slate-800">{access}</p>
         {shuttle && <p className="text-xs text-slate-600">Shuttle: {shuttle}</p>}
       </div>
     </div>

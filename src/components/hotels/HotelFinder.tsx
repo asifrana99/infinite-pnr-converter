@@ -145,7 +145,9 @@ export function HotelFinderView({ city, hotels, query }: Props & { query: string
           <Chip on={filters.cat.length === 0} onClick={() => set({ cat: [] })}>
             All ({counts.all})
           </Chip>
-          {CATEGORIES.map((c) => (
+          {CATEGORIES.filter(
+            (c) => c.id !== "unconfirmed" || filters.cat.includes(c.id) || hotels.some((h) => h.category === c.id),
+          ).map((c) => (
             <Chip key={c.id} on={filters.cat.includes(c.id)} onClick={() => toggleCategory(c.id)}>
               {c.label} ({counts[c.id]})
             </Chip>
@@ -184,6 +186,7 @@ export function HotelFinderView({ city, hotels, query }: Props & { query: string
             className={field}
           >
             <option value="nearest">Nearest first</option>
+            <option value="distance">Distance available</option>
             <option value="name">Name A–Z</option>
             <option value="stars">Stars, high to low</option>
           </select>

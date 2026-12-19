@@ -1,0 +1,23 @@
+{
+  "slug": "pullman-zamzam-makkah",
+  "name": "Pullman ZamZam Makkah",
+  "city": "makkah",
+  "category": "5-star",
+  "officialStars": null,
+  "area": "Abraj Al Bait",
+  "published": [
+    {
+      "value": 100,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Wego",
+      "sourceUrl": "https://blog.wego.com/hotels-in-makkah-near-haram/",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

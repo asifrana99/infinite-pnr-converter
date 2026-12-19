@@ -1,0 +1,25 @@
+{
+  "slug": "markazia-similar-madinah",
+  "name": "Markazia / similar",
+  "city": "madinah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "area": "Markazia",
+  "addressNote": "Any hotel in Markazia",
+  "published": [
+    {
+      "value": 100,
+      "valueMax": 250,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

@@ -1,5 +1,5 @@
 // npm run hotels:check: lists missing fields, and stops the website build if a published hotel is not ready. It runs at
-// the start of npm run build. Add "-- --all" to list the research drafts too.
+// the start of npm run build. Add "-- --all" to list hidden research rows too.
 import fs from "node:fs";
 import path from "node:path";
 import { checkPublished, formatMissing } from "./lib/hotel-check";

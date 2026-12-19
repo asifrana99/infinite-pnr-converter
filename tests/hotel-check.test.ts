@@ -1,7 +1,7 @@
 // The pre-publish check that runs at the start of `npm run build` (scripts/check-hotels.mts).
 import { describe, expect, test } from "vitest";
 import { DEFAULT_AGENCY } from "@/lib/agency/profile";
-import { accessText, distanceCredit, distanceText, mainDistance } from "@/lib/hotels/labels";
+import { accessText, distanceCredit, distancesOf, distanceText, locationText } from "@/lib/hotels/labels";
 import { hotelsWhatsappMessage } from "@/lib/hotels/share";
 import { breadcrumbLd, jsonLd } from "@/lib/site";
 import type { PublicHotel } from "@/types/hotel";
@@ -52,7 +52,7 @@ describe("pre-publish check", () => {
     expect(check()).toEqual([]);
     expect(check({ image: undefined }, { photoFolders: [] })).toEqual([]);
     expect(check({}, { shipped: [], built: [], photoFolders: [] })).toEqual([]);
-    expect(check({ published: [] })).toEqual([]); // shown as "Distance not listed"
+    expect(check({ published: [] })).toEqual([]); // shown as "Distance: ask Infinite Journey"
     const own = { ...distance, sourceName: "Infinite Journey", retrievedAt: undefined };
     expect(check({ published: [own] })).toEqual([]);
   });
@@ -60,11 +60,6 @@ describe("pre-publish check", () => {
   test.each([
     ["no distance source", { published: [{ ...distance, sourceName: " " }] }, "distance 1 has no source"],
     ["no distance date", { published: [{ ...distance, retrievedAt: undefined }] }, "distance 1 has no date"],
-    [
-      "sources that disagree",
-      { published: [distance, { ...distance, value: 1, unit: "km", sourceName: "Supplier" }] },
-      "sources disagree: 250 m (Hotel) vs 1 km (Supplier)",
-    ],
     ["no photo credit", photo({ credit: "" }), "photo has no credit"],
     ["no photo licence", photo({ licence: undefined }), "photo has no licence"],
     ["no photo source page", photo({ sourceUrl: "" }), "photo has no source page"],
@@ -90,19 +85,23 @@ describe("pre-publish check", () => {
   });
 
   test("a row marked TRUE that was skipped stops the build and says why", () => {
-    const rows = loadHotels().rows.map((r) => ({ ...r, state: "skipped" as const }));
-    const out = check({}, { rows: rows.filter((r) => r.slug === "raffles-makkah-palace") }).join("\n");
-    expect(out).toMatch(/raffles-makkah-palace \(row \d+ of hotels.csv\): dist2_value: the two sources disagree/);
+    const { rows } = buildHotels([HOTEL_COLUMNS.join(","), "TRUE,Blue Tower"].join("\n"), { today: "2026-12-19" });
+    expect(check({}, { rows }).join("\n")).toContain("blue-tower (row 2 of hotels.csv): city: is missing");
   });
 });
 
-test("the three known conflicts stay flagged drafts until staff decide", () => {
-  const { rows } = loadHotels();
+test("distances that disagree are both shown with their sources, and reported to staff", () => {
+  const { rows, hotels } = loadHotels();
   for (const slug of ["raffles-makkah-palace", "le-meridien-towers-makkah", "pullman-zamzam-madina"]) {
     const r = rows.find((x) => x.slug === slug)!;
-    if (r.state === "published") expect(r.conflicts.join()).not.toContain("sources disagree");
-    else expect(r.conflicts.join(), slug).toContain("sources disagree");
+    expect(r, slug).toMatchObject({ state: "published", problems: [] });
+    expect(r.conflicts.join(), slug).toContain("sources disagree");
   }
+  const raffles = hotels.find((h) => h.slug === "raffles-makkah-palace")!;
+  expect(distancesOf(raffles)).toEqual([
+    { text: "229 m from Ajyad Gate", credit: "As listed by Booking.com, 17 Dec 2026" },
+    { text: "50 m from Masjid al-Haram", credit: "As listed by Wego, 17 Dec 2026" },
+  ]);
 });
 
 test("structured data cannot close its script element", () => {
@@ -132,15 +131,27 @@ describe("adding a hotel by pasting a short row", () => {
     );
   });
 
+  test("name and city are enough", () => {
+    const { hotels, rows } = add("TRUE,Blue Tower,makkah");
+    expect(rows[0].problems).toEqual([]);
+    expect(hotels[0]).toMatchObject({ slug: "blue-tower-makkah", category: "unconfirmed", published: [] });
+    expect(locationText(hotels[0])).toBe("Makkah");
+    expect(hotelsWhatsappMessage("makkah", hotels, DEFAULT_AGENCY)).toContain(
+      "*Blue Tower* (Category to be confirmed)\nMakkah\nDistance: ask Infinite Journey\n",
+    );
+    expect(hotelsWhatsappMessage("makkah", hotels, { ...DEFAULT_AGENCY, name: "" })).toContain("Distance: ask us");
+    expect(add("TRUE,Blue Tower").rows[0].problems).toEqual(["city: is missing"]);
+  });
+
   test("distance and access may be unknown, and are never guessed", () => {
     const [h] = add("TRUE,Blue Tower,madinah,economy,Bilal Masjid,not listed").hotels;
     expect(h).toMatchObject({ published: [], distanceBand: null, straightLineMeters: null });
     expect(h.access).toBeUndefined();
-    expect(mainDistance(h)).toEqual({ text: "Distance not listed", credit: null });
-    expect(accessText(h)).toBe("Access not listed");
+    expect(distancesOf(h)).toEqual([]);
+    expect(accessText(h)).toBeNull();
     expect(accessText({ ...h, shuttle: { available: true } })).toBe("Shuttle service");
     const message = hotelsWhatsappMessage("madinah", [h], DEFAULT_AGENCY);
-    expect(message).toContain("Distance not listed");
+    expect(message).toContain("Distance: ask Infinite Journey");
     expect(message).not.toMatch(/undefined|null/);
   });
 
@@ -154,10 +165,11 @@ describe("adding a hotel by pasting a short row", () => {
   });
 
   test("missing fields are listed in the staff's own words", () => {
-    const { rows } = add("TRUE,Good,makkah,economy,Misfalah,600 m,walking", "FALSE,Half,makkah,,,600 m");
+    const { rows } = add("TRUE,Good,makkah,economy,Misfalah,600 m,walking", "FALSE,Half,,,,600 m", "TRUE,Short,makkah");
     const text = formatMissing(rows);
     expect(text).toContain("row 2 Good: street, official_stars, lat/lon, photo");
-    expect(text).toContain("row 3 Half: category: is missing, area: is missing");
+    expect(text).toContain("row 3 Half: city: is missing");
+    expect(text).toContain("row 4 Short: category, area, distance, access,");
   });
 
   test.each(["SAR 450", "Rs. 12,000", "price 300", "450 riyals", "PKR1200"])(
@@ -169,13 +181,48 @@ describe("adding a hotel by pasting a short row", () => {
   );
 });
 
-test("our own list is published with us as the source; research drafts and prices are not", () => {
+describe("the published list", () => {
   const { rows, hotels } = loadHotels();
-  expect(rows.filter((r) => r.price)).toEqual([]);
-  expect(rows.filter((r) => r.state === "published").every((r) => !r.research)).toBe(true);
-  expect(hotels.every((h) => h.published.every((d) => d.sourceName))).toBe(true);
-  expect(hotels.find((h) => h.slug === "novotel-madinah")).toMatchObject({
-    category: "4-star",
-    published: [{ value: 100, valueMax: 150, sourceName: "Infinite Journey", retrievedAt: "2026-12-19" }],
+  const names = (city: string, category: string) =>
+    hotels.filter((h) => h.city === city && h.category === category).map((h) => h.name);
+
+  test("every row is live, every distance has a source, and there are no prices or duplicates", () => {
+    expect(rows.filter((r) => r.price)).toEqual([]);
+    expect(rows.filter((r) => r.state === "skipped")).toEqual([]);
+    expect(hotels.every((h) => h.published.every((d) => d.sourceName))).toBe(true);
+    for (const brand of [/^voco/i, /andalusia/i, /^novotel/i, /kiswah/i])
+      expect(hotels.filter((h) => brand.test(h.name)).length, String(brand)).toBe(1);
+    // Our own sheet wins for the duplicates.
+    expect(hotels.find((h) => h.slug === "novotel-madinah")).toMatchObject({
+      category: "4-star",
+      published: [{ value: 100, valueMax: 150, sourceName: "Infinite Journey", retrievedAt: "2026-12-19" }],
+    });
+  });
+
+  test("5 Star is filled in both cities", () => {
+    for (const name of [
+      "Makkah Clock Royal Tower",
+      "Jumeirah",
+      "Dar Al Tawhid",
+      "Swissôtel Al Maqam",
+      "Address Jabal Omar",
+      "Raffles",
+      "Pullman ZamZam",
+      "Al Safwah",
+      "Elaf Kinda",
+    ])
+      expect(names("makkah", "5-star").join(), name).toContain(name);
+    for (const name of ["Dallah Taibah", "Mövenpick", "Sofitel Shahd", "Dar Al Taqwa", "Pullman ZamZam"])
+      expect(names("madinah", "5-star").join(), name).toContain(name);
+  });
+
+  test("ratings that differ are marked, in the higher category", () => {
+    const differ = Object.fromEntries(hotels.filter((h) => h.starsDiffer).map((h) => [h.slug, h.category]));
+    expect(differ).toMatchObject({
+      "elaf-kinda-hotel-makkah": "5-star",
+      "dallah-taibah-madinah": "5-star",
+      "doubletree-by-hilton-jabal-omar-makkah": "5-star",
+      "emaar-andalusia-makkah": "3-star",
+    });
   });
 });

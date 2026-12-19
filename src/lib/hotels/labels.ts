@@ -20,6 +20,11 @@ export const CATEGORIES: { id: HotelCategory; label: string; help: string }[] = 
   { id: "3-star", label: "3 Star", help: "3 star hotels, as listed by us, the hotel, a supplier or a public listing." },
   { id: "4-star", label: "4 Star", help: "4 star hotels, as listed by us, the hotel, a supplier or a public listing." },
   { id: "5-star", label: "5 Star", help: "5 star hotels, as listed by us, the hotel, a supplier or a public listing." },
+  {
+    id: "unconfirmed",
+    label: "Category to be confirmed",
+    help: "No star rating found yet. Ask us and we will confirm it with the hotel.",
+  },
 ];
 export const BANDS: { id: DistanceBand; label: string }[] = [
   { id: "under-5", label: "Under 5 min" },
@@ -36,7 +41,7 @@ const labelOf = <T extends string>(list: { id: T; label: string }[], id: T) => l
 export const categoryLabel = (c: HotelCategory) => labelOf(CATEGORIES, c);
 
 export const DISCLAIMER =
-  "Distances and ratings are indicative and come from the sources shown. Confirm details with the hotel or your package before booking.";
+  "Distances are approximate and from the sources shown. Please confirm with Infinite Journey before booking.";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-12-07" -> "7 Dec 2026" */
@@ -57,15 +62,14 @@ export function distanceCredit(d: PublishedDistance): string {
   const day = d.retrievedAt && fullDate(d.retrievedAt);
   return d.sourceName === OWN_SOURCE
     ? `Distance as provided by ${OWN_SOURCE}${day ? `, ${day}` : ""}`
-    : `Distance as published by ${d.sourceName}${day ? `, retrieved ${day}` : ""}`;
+    : `As listed by ${d.sourceName}${day ? `, ${day}` : ""}`;
 }
-/** The distance shown first, with its credit; says so when nobody has given one. */
-export function mainDistance(h: Pick<PublicHotel, "city" | "published">): { text: string; credit: string | null } {
-  const [d] = h.published;
-  return d
-    ? { text: distanceText(d, h.city), credit: distanceCredit(d) }
-    : { text: "Distance not listed", credit: null };
-}
+/** Every published distance with its credit. Two sources that differ are both shown; we never pick one. */
+export const distancesOf = (h: Pick<PublicHotel, "city" | "published">) =>
+  h.published.map((d) => ({ text: distanceText(d, h.city), credit: distanceCredit(d) }));
+/** Shown when nobody has given a distance. A shared list names the agency that sends it. */
+export const askDistance = (agency: string = OWN_SOURCE) => `Distance: ask ${agency.trim() || "us"}`;
+export const STARS_DIFFER = "Star rating differs between sources";
 /** How the source measured it, as far as the source says. */
 export function measureText(d: PublishedDistance): string {
   if (d.unit === "min-walk") return "Walking time";
@@ -82,12 +86,12 @@ export function calculatedText(h: Pick<PublicHotel, "city" | "straightLineMeters
   return `${km} km straight-line to ${CITY[h.city].centre} (calculated)`;
 }
 
-/** "Walking · 4 min" when a source gives the time, "Walking · est. 9 min" when it is our estimate. */
-export function accessText(h: PublicHotel): string {
+/** "Walking · 4 min" when a source gives the time, "Walking · est. 9 min" when it is our estimate; null when unknown. */
+export function accessText(h: PublicHotel): string | null {
   const published = publishedWalkMinutes(h);
   if (!h.access) {
     if (h.shuttle?.available) return "Shuttle service";
-    return published === undefined ? "Access not listed" : `Walking time ${published} min`;
+    return published === undefined ? null : `Walking time ${published} min`;
   }
   const label = labelOf(ACCESS, h.access);
   if (h.access === "shuttle-only") return label;
@@ -103,5 +107,8 @@ export function shuttleText(h: Pick<PublicHotel, "shuttle">): string | null {
   return parts.filter(Boolean).join(", ") || null;
 }
 
-export const locationText = (h: Pick<PublicHotel, "area" | "street">) =>
-  h.street && h.street !== h.area ? `${h.area}, ${h.street}` : h.area;
+/** "Ajyad, Ajyad Street, Makkah"; a landmark when neither is known; at least the city. */
+export function locationText(h: Pick<PublicHotel, "city" | "area" | "street" | "addressNote">): string {
+  const place = [h.area, h.street].filter(Boolean);
+  return [...new Set([...(place.length ? place : [h.addressNote]), CITY[h.city].name])].filter(Boolean).join(", ");
+}

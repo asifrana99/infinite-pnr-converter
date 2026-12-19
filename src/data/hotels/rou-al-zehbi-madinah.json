@@ -1,0 +1,24 @@
+{
+  "slug": "rou-al-zehbi-madinah",
+  "name": "Rou Al Zehbi",
+  "city": "madinah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "area": "Bilal Masjid",
+  "street": "Qurban Road",
+  "published": [
+    {
+      "value": 550,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

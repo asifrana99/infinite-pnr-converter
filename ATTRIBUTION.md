@@ -51,6 +51,14 @@ in `data/hotels/photo-credits.json` and shown with the photo. City pictures:
 - Madinah: [Wide shot of the Green Dome](<https://commons.wikimedia.org/wiki/File:Wide_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg>)
   by TheHadiRahim, CC0.
 
+Hotel pictures, all [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the cropped versions are under the
+same licence:
+
+- [Dar Al Tawhid InterContinental](https://commons.wikimedia.org/wiki/File:Darut_Tawhid_Intercontinental_Hotel_Makkah_1.jpg),
+  [Anjum](https://commons.wikimedia.org/wiki/File:Anjum_Hotel_Makkah_1.jpg) and
+  [Conrad](https://commons.wikimedia.org/wiki/File:Jabl_e_Omar_Conrad_Makkah.jpg) by King Eliot
+- [Makkah clock tower](https://commons.wikimedia.org/wiki/File:Makkah_clock_tower.jpg) by Yasmin alaaeldeen
+
 ## Fonts
 
 The PDF embeds **Inter** (Regular and SemiBold, static TTF from https://github.com/rsms/inter, v4.1),

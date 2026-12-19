@@ -1,0 +1,18 @@
+{
+  "slug": "crowne-plaza-madinah",
+  "name": "Crowne Plaza Madinah",
+  "city": "madinah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "addressNote": "Central Madinah",
+  "published": [],
+  "shuttle": {
+    "available": true,
+    "note": "To the men's and women's entrances"
+  },
+  "detailsSource": "Culture Trip",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

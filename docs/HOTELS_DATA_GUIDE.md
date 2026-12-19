@@ -26,12 +26,12 @@ Best first:
 4. A public listing, only as a lead to confirm with the hotel
 
 Copy the number exactly as published. Never estimate. If nobody publishes it, leave the cell empty and the website says
-"Not listed". Do not copy text or photos from booking sites.
+so. Do not copy text or photos from booking sites.
 
 ## Columns
 
-Required to publish: `name`, `city`, `category` and `area`. An empty `distance` or `access` is shown as "not listed". The
-columns may be in any order, and the rest of a row may be left out.
+Required to publish: `name` and `city`. An empty `category` puts the hotel under "Category to be confirmed", unless
+`official_stars` is filled; an empty `distance` shows "Distance: ask Infinite Journey". The columns may be in any order, and the rest of a row may be left out.
 
 | Column                   | What to write                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
@@ -39,19 +39,20 @@ columns may be in any order, and the rest of a row may be left out.
 | `slug`                   | The web address, e.g. `makarem-ajyad-makkah`. If empty it is made from the name. Do not change it later |
 | `name`, `name_ar`        | English name; Arabic name if known                                                                      |
 | `city`                   | `makkah` or `madinah`                                                                                   |
-| `category`               | `economy`, `3-star`, `4-star` or `5-star`. See below                                                    |
+| `category`               | `economy`, `3-star`, `4-star` or `5-star`, or empty. See below                                          |
 | `official_stars`         | 1 to 5 as published. Leave empty if unclassified or unknown                                             |
 | `stars_source`           | Who published the stars. Needed when `official_stars` is filled                                         |
+| `stars_differ`           | `TRUE` when sources give different ratings: write the higher one, and the website says they differ      |
 | `area`                   | District, e.g. `Ajyad`, `Misfalah`, `Aziziyah`, `Markaziyah North`. Spell it the same way every time    |
 | `street`, `address_note` | Street name; anything that helps find the hotel                                                         |
 | `lat`, `lon`             | Map position, e.g. `21.4199` and `39.8270`. Used for our own calculated distance                        |
 | `distance`               | Our own figure: `600 m`, `550-600 m`, `1.2 km` or `7 min walk`. Shown as provided by Infinite Journey   |
-| `dist1_value`, `_unit`   | Another source's number and `m`, `km` or `min-walk`, instead of `distance`                              |
+| `dist1_value`, `_unit`   | Another source's number and `m`, `km` or `min-walk`, instead of `distance`. A range is fine: `400-500`  |
 | `dist1_from`, `_gate`    | What it was measured to: `haram`, `nabawi` or `gate`. For a gate, write its name in `dist1_gate`        |
 | `dist1_measure`          | `walking`, `straight-line`, or `unspecified` when the source does not say                               |
 | `dist1_source`, `_url`   | Where you read it, e.g. `Hotel website`; the page address if it is public                               |
 | `dist1_date`             | The day you read it, or the date of our own figure. Required for every source except our own            |
-| `dist2_...`              | A second source, if there is one. Put the one you trust most in `dist1`                                 |
+| `dist2_...`              | A second source, if there is one. Both are shown. Put the one you trust most in `dist1`                 |
 | `access`                 | `walking`, `walking-shuttle` or `shuttle-only`. You decide this; it is never worked out for you         |
 | `walk_minutes_published` | Walking minutes, only if a source states them                                                           |
 | `shuttle_...`            | `available` and `free` are `TRUE` or `FALSE`; `frequency`, `hours` and `note` are text                  |
@@ -86,7 +87,7 @@ Public domain. The file's title or description must clearly name that hotel. Che
 pictures of a city. Booking-site and Google photos are never allowed, and the import refuses them. A hotel without a free
 photo shows a neutral placeholder.
 
-1. Publish the hotel first. Photos of drafts are refused, because every imported photo is public.
+1. Publish the hotel first. Photos of hidden hotels are refused, because every imported photo is public.
 2. Put the photo in `hotels-source/images/`, named with the slug: `makarem-ajyad-makkah.jpg`. JPG, PNG or WebP, at least
    960 x 600 pixels. It is cropped to that shape around the centre.
 3. Add a row to `hotels-source/images.csv` with the columns `slug,alt,credit,licence,sourceUrl`. For example:
@@ -102,8 +103,8 @@ The originals in `hotels-source/` stay on your computer.
 ## Reading the report
 
 - **SKIPPED**: marked `TRUE` but left off the website. Fix these first.
-- **CONFLICTING SOURCES**: the two distances in the row are more than double apart. The hotel cannot be published until a
-  you keep one of them in `dist1_...` with its source, and empty the `dist2_...` cells.
+- **Sources disagree**: the two distances in the row are more than double apart. The website shows both with their
+  sources. Ask the hotel, then correct the row.
 - **Published distance far from our calculation**: more than 40% apart. The hotel still shows. Our calculation goes to the
   middle of the mosque, so hotels right beside it are often listed here and may be fine.
 - **Drafts**: what each still needs before it can be published.

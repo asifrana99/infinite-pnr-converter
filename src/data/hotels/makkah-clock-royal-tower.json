@@ -1,0 +1,36 @@
+{
+  "slug": "makkah-clock-royal-tower",
+  "name": "Makkah Clock Royal Tower, A Fairmont Hotel",
+  "city": "makkah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Uniworld Travel & Tours",
+  "area": "Abraj Al Bait",
+  "published": [
+    {
+      "value": 50,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Wego",
+      "sourceUrl": "https://blog.wego.com/hotels-in-makkah-near-haram/",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Uniworld Travel & Tours",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null,
+  "image": {
+    "file": "/hotels/makkah-clock-royal-tower/cover.webp",
+    "thumb": "/hotels/makkah-clock-royal-tower/thumb.webp",
+    "alt": "The Makkah clock tower and the buildings around it",
+    "credit": "Yasmin alaaeldeen",
+    "licence": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Makkah_clock_tower.jpg"
+  }
+}

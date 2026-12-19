@@ -1,0 +1,32 @@
+{
+  "slug": "jabal-omar-jumeirah-makkah",
+  "name": "Jabal Omar Jumeirah Makkah",
+  "city": "makkah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Booking.com",
+  "area": "Jabal Omar",
+  "published": [
+    {
+      "value": 250,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://www.booking.com/landmark/sa/masjid-al-haram-ajyad-gate.html",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 200,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Wego",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

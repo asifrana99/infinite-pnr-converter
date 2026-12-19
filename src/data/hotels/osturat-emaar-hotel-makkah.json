@@ -1,0 +1,19 @@
+{
+  "slug": "osturat-emaar-hotel-makkah",
+  "name": "Osturat Emaar Hotel",
+  "city": "makkah",
+  "category": "economy",
+  "officialStars": 2,
+  "starsSource": "Priceline",
+  "area": "Aziziyah",
+  "published": [],
+  "shuttle": {
+    "available": true,
+    "free": true
+  },
+  "detailsSource": "Priceline",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

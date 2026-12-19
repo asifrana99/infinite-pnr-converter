@@ -1,0 +1,21 @@
+{
+  "slug": "conrad-makkah",
+  "name": "Conrad Makkah",
+  "city": "makkah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "area": "Jabal Omar",
+  "published": [],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null,
+  "image": {
+    "file": "/hotels/conrad-makkah/cover.webp",
+    "thumb": "/hotels/conrad-makkah/thumb.webp",
+    "alt": "The Conrad hotel towers at Jabal Omar in Makkah",
+    "credit": "King Eliot",
+    "licence": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jabl_e_Omar_Conrad_Makkah.jpg"
+  }
+}

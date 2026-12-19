@@ -1,0 +1,24 @@
+{
+  "slug": "mahd-al-resala-1-hotel-makkah",
+  "name": "Mahd Al Resala 1 Hotel",
+  "city": "makkah",
+  "category": "economy",
+  "officialStars": 2,
+  "starsSource": "Trip.com",
+  "area": "Aziziyah",
+  "published": [
+    {
+      "value": 5.1,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Trip.com",
+      "sourceUrl": "https://uk.trip.com/twostars/province/sa-makkah.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

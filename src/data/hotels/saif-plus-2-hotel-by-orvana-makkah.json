@@ -1,0 +1,25 @@
+{
+  "slug": "saif-plus-2-hotel-by-orvana-makkah",
+  "name": "Saif Plus 2 Hotel by Orvana",
+  "city": "makkah",
+  "category": "economy",
+  "officialStars": 1,
+  "starsSource": "Booking.com",
+  "area": "Aziziyah",
+  "published": [
+    {
+      "value": 4.5,
+      "unit": "km",
+      "from": "gate",
+      "gateName": "Zamzam Well",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://hotels.flytap.com/city/sa/mecca.en-gb.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "swissotel-al-maqam-makkah",
+  "name": "Swissôtel Al Maqam Makkah",
+  "city": "makkah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Uniworld Travel & Tours",
+  "area": "Jabal Omar",
+  "published": [],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Uniworld Travel & Tours",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

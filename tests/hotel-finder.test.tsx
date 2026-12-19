@@ -62,7 +62,7 @@ describe("filters", () => {
 
   test("chip counts follow the other filters but not the chosen categories", () => {
     const counts = categoryCounts(makkah, { ...NO_FILTERS, cat: ["5-star"], access: ["walking", "walking-shuttle"] });
-    expect(counts).toEqual({ all: 2, economy: 0, "3-star": 1, "4-star": 0, "5-star": 1 });
+    expect(counts).toEqual({ all: 2, economy: 0, "3-star": 1, "4-star": 0, "5-star": 1, unconfirmed: 0 });
   });
 
   test("hotels with no walking time are counted, not silently dropped", () => {
@@ -77,6 +77,17 @@ describe("sorting", () => {
     expect(slugs(makkah, {})).toEqual(["demo-five-makkah", "demo-three-makkah", "demo-economy-makkah"]);
     expect(slugs(makkah, { sort: "name" })).toEqual(["demo-economy-makkah", "demo-five-makkah", "demo-three-makkah"]);
     expect(slugs(makkah, { sort: "stars" })).toEqual(["demo-five-makkah", "demo-three-makkah", "demo-economy-makkah"]);
+  });
+
+  test("distance available: hotels with a published distance first, each group by name", () => {
+    const none = like({ slug: "none", name: "AAA", published: [] });
+    expect(slugs([none, ...makkah], { sort: "distance" })).toEqual([
+      "demo-economy-makkah",
+      "demo-five-makkah",
+      "demo-three-makkah",
+      "none",
+    ]);
+    expect(parseFilters(new URLSearchParams("sort=distance"), filterOptions(makkah)).sort).toBe("distance");
   });
 
   test("a hotel without coordinates is placed by its published distance", () => {
@@ -142,9 +153,7 @@ describe("labels", () => {
     expect(distanceText(by("demo-three-makkah").published[0], "makkah")).toBe(
       "950 m walking distance from Masjid al-Haram",
     );
-    expect(distanceCredit(five.published[0])).toBe(
-      "Distance as published by Demo supplier sheet (invented), retrieved 17 Dec 2026",
-    );
+    expect(distanceCredit(five.published[0])).toBe("As listed by Demo supplier sheet (invented), 17 Dec 2026");
   });
 
   test("walking time: published as is, ours marked est., none invented", () => {

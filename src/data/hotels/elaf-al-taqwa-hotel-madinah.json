@@ -1,0 +1,24 @@
+{
+  "slug": "elaf-al-taqwa-hotel-madinah",
+  "name": "Elaf Al Taqwa Hotel",
+  "city": "madinah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Booking.com",
+  "addressNote": "Opposite Gate 309",
+  "published": [
+    {
+      "value": 700,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "straight-line",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://www.booking.com/hotel/sa/elaf-al-taqwa.en-gb.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

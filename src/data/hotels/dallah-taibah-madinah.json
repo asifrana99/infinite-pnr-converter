@@ -1,0 +1,30 @@
+{
+  "slug": "dallah-taibah-madinah",
+  "name": "Dallah Taibah Hotel",
+  "city": "madinah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Uniworld Travel & Tours",
+  "starsDiffer": true,
+  "addressNote": "Central Madinah",
+  "published": [
+    {
+      "value": 50,
+      "unit": "m",
+      "from": "gate",
+      "gateName": "the courtyard of Masjid an-Nabawi",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/?rating%5B%5D=5",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Uniworld Travel & Tours",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

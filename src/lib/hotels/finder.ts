@@ -4,7 +4,7 @@ import type { DistanceBand, HotelAccess, HotelCategory, PublicHotel } from "@/ty
 import { DETOUR, METERS_PER_MINUTE, metersOf } from "./distance";
 import { ACCESS, BANDS, CATEGORIES } from "./labels";
 
-export type HotelSort = "nearest" | "name" | "stars";
+export type HotelSort = "nearest" | "distance" | "name" | "stars";
 export type HotelView = "cards" | "table";
 
 /** Empty lists and strings mean "any". */
@@ -65,7 +65,7 @@ export function parseFilters(params: URLSearchParams, options: FilterOptions): H
     gate: oneOf("gate", options.gates),
     photo: params.get("photo") === "1",
     q: (params.get("q") ?? "").trim().slice(0, 100),
-    sort: sort === "name" || sort === "stars" ? sort : "nearest",
+    sort: sort === "distance" || sort === "name" || sort === "stars" ? sort : "nearest",
     view: params.get("view") === "table" ? "table" : "cards",
   };
 }
@@ -112,7 +112,7 @@ export function matchesFilters(h: PublicHotel, f: HotelFilters): boolean {
   if (f.photo && !h.image) return false;
   const q = searchable(f.q);
   if (!q) return true;
-  const text = searchable([h.name, h.nameAr, h.area, h.street].filter(Boolean).join(" "));
+  const text = searchable([h.name, h.nameAr, h.area, h.street, h.addressNote].filter(Boolean).join(" "));
   return q.split(" ").every((word) => text.includes(word));
 }
 
@@ -135,6 +135,8 @@ const byNearest = (a: PublicHotel, b: PublicHotel) => {
 };
 const COMPARE: Record<HotelSort, (a: PublicHotel, b: PublicHotel) => number> = {
   nearest: byNearest,
+  // Hotels with a distance from a source first, each group A–Z.
+  distance: (a, b) => Number(!a.published.length) - Number(!b.published.length) || byName(a, b),
   name: byName,
   // Unrated hotels last.
   stars: (a, b) => (b.officialStars ?? 0) - (a.officialStars ?? 0) || byNearest(a, b),
@@ -153,6 +155,7 @@ export function categoryCounts(hotels: PublicHotel[], f: HotelFilters): Record<H
     "3-star": of("3-star"),
     "4-star": of("4-star"),
     "5-star": of("5-star"),
+    unconfirmed: of("unconfirmed"),
   };
 }
 

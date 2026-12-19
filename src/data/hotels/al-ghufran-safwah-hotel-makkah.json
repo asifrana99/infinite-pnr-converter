@@ -1,0 +1,25 @@
+{
+  "slug": "al-ghufran-safwah-hotel-makkah",
+  "name": "Al Ghufran Safwah Hotel Makkah",
+  "city": "makkah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Hotels.com",
+  "area": "Ajyad",
+  "published": [
+    {
+      "value": 183,
+      "unit": "m",
+      "from": "gate",
+      "gateName": "Ajyad Gate",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://www.booking.com/landmark/sa/masjid-al-haram-ajyad-gate.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

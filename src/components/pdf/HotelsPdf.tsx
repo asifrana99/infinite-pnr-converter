@@ -2,12 +2,14 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import { DEFAULT_AGENCY, type AgencyProfile } from "@/lib/agency/profile";
 import {
   accessText,
+  askDistance,
   calculatedText,
   categoryLabel,
   CITY,
+  distancesOf,
   locationText,
-  mainDistance,
   shuttleText,
+  STARS_DIFFER,
 } from "@/lib/hotels/labels";
 import { agencyContact, SHARE_DISCLAIMER } from "@/lib/hotels/share";
 import type { HotelCity, PublicHotel } from "@/types/hotel";
@@ -84,7 +86,7 @@ export function HotelsPdf({ city, hotels, agency, preparedOn, brandLogoSrc, phot
           {hotels.map((x) => {
             const calculated = calculatedText(x);
             const shuttle = shuttleText(x);
-            const distance = mainDistance(x);
+            const access = accessText(x);
             const photo = photos?.[x.slug];
             return (
               // wrap={false}: a hotel is never split across pages.
@@ -110,10 +112,16 @@ export function HotelsPdf({ city, hotels, agency, preparedOn, brandLogoSrc, phot
                     {categoryLabel(x.category)}
                     {x.officialStars === null ? "" : ` · ${x.officialStars}★`}
                   </Text>
+                  {x.starsDiffer && <Text style={s.meta}>{STARS_DIFFER}</Text>}
                   <Text>{locationText(x)}</Text>
-                  <Text>{accessText(x)}</Text>
-                  <Text style={h.distance}>{distance.text}</Text>
-                  {distance.credit && <Text style={s.meta}>{distance.credit}</Text>}
+                  {access && <Text>{access}</Text>}
+                  {distancesOf(x).map((d, i) => (
+                    <View key={i}>
+                      <Text style={h.distance}>{d.text}</Text>
+                      <Text style={s.meta}>{d.credit}</Text>
+                    </View>
+                  ))}
+                  {!x.published.length && <Text style={h.distance}>{askDistance(name)}</Text>}
                   {calculated && <Text style={s.meta}>{calculated}</Text>}
                   {x.nearestGate && <Text>Nearest gate: {x.nearestGate}</Text>}
                   {shuttle && <Text>Shuttle: {shuttle}</Text>}

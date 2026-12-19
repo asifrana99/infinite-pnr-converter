@@ -1,0 +1,22 @@
+{
+  "slug": "dar-al-tawhid-intercontinental-makkah",
+  "name": "Dar Al Tawhid InterContinental Makkah",
+  "city": "makkah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Booking.com",
+  "addressNote": "Facing Masjid Al Haram",
+  "published": [],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null,
+  "image": {
+    "file": "/hotels/dar-al-tawhid-intercontinental-makkah/cover.webp",
+    "thumb": "/hotels/dar-al-tawhid-intercontinental-makkah/thumb.webp",
+    "alt": "Front of the Dar Al Tawhid InterContinental hotel in Makkah",
+    "credit": "King Eliot",
+    "licence": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Darut_Tawhid_Intercontinental_Hotel_Makkah_1.jpg"
+  }
+}

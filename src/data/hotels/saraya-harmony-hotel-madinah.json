@@ -1,0 +1,22 @@
+{
+  "slug": "saraya-harmony-hotel-madinah",
+  "name": "Saraya Harmony Hotel",
+  "city": "madinah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "published": [
+    {
+      "value": 2,
+      "unit": "min-walk",
+      "from": "nabawi",
+      "measure": "walking",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://www.booking.com/city/sa/medina.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": "under-5"
+}

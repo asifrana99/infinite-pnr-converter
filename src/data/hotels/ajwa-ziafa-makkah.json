@@ -3,7 +3,8 @@
   "name": "Ajwa Ziafa",
   "city": "makkah",
   "category": "economy",
-  "officialStars": null,
+  "officialStars": 2,
+  "starsSource": "Infinite Journey",
   "area": "Aziziyah",
   "published": [],
   "shuttle": {

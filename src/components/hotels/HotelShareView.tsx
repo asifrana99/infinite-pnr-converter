@@ -3,12 +3,14 @@ import { Building2 } from "lucide-react";
 import { DEFAULT_AGENCY, type AgencyProfile } from "@/lib/agency/profile";
 import {
   accessText,
+  askDistance,
   calculatedText,
   categoryLabel,
   CITY,
+  distancesOf,
   locationText,
-  mainDistance,
   shuttleText,
+  STARS_DIFFER,
 } from "@/lib/hotels/labels";
 import { agencyContact, SHARE_DISCLAIMER } from "@/lib/hotels/share";
 import type { HotelCity, PublicHotel } from "@/types/hotel";
@@ -55,7 +57,6 @@ export function HotelShareView({
       {hotels.map((h) => {
         const calculated = calculatedText(h);
         const shuttle = shuttleText(h);
-        const distance = mainDistance(h);
         return (
           <div key={h.slug} className="flex gap-4 rounded-xl border p-3">
             <div className="w-[176px] shrink-0">
@@ -80,11 +81,15 @@ export function HotelShareView({
                 {categoryLabel(h.category)}
                 {h.officialStars !== null && ` · ${h.officialStars}★`}
               </p>
-              <p>
-                {locationText(h)} · {accessText(h)}
-              </p>
-              <p className="font-semibold text-navy">{distance.text}</p>
-              {distance.credit && <p className="text-xs text-slate-600">{distance.credit}</p>}
+              {h.starsDiffer && <p className="text-xs text-slate-600">{STARS_DIFFER}</p>}
+              <p>{[locationText(h), accessText(h)].filter(Boolean).join(" · ")}</p>
+              {distancesOf(h).map((d, i) => (
+                <div key={i}>
+                  <p className="font-semibold text-navy">{d.text}</p>
+                  <p className="text-xs text-slate-600">{d.credit}</p>
+                </div>
+              ))}
+              {!h.published.length && <p className="font-semibold text-navy">{askDistance(name)}</p>}
               {calculated && <p className="text-xs text-slate-600">{calculated}</p>}
               {h.nearestGate && <p>Nearest gate: {h.nearestGate}</p>}
               {shuttle && <p>Shuttle: {shuttle}</p>}

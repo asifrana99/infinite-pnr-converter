@@ -1,0 +1,26 @@
+{
+  "slug": "makkah-al-aziziah",
+  "name": "Makkah Al Aziziah",
+  "city": "makkah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Uniworld Travel & Tours",
+  "starsDiffer": true,
+  "area": "Aziziyah",
+  "addressNote": "Former Holiday Inn",
+  "published": [
+    {
+      "value": 5,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/?rating%5B%5D=5",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

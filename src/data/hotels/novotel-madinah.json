@@ -3,7 +3,8 @@
   "name": "Novotel Madinah",
   "city": "madinah",
   "category": "4-star",
-  "officialStars": null,
+  "officialStars": 4,
+  "starsSource": "Infinite Journey",
   "area": "Gharbia",
   "published": [
     {

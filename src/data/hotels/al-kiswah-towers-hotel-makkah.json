@@ -1,0 +1,39 @@
+{
+  "slug": "al-kiswah-towers-hotel-makkah",
+  "name": "Al Kiswah Towers Hotel Makkah",
+  "city": "makkah",
+  "category": "3-star",
+  "officialStars": 3,
+  "starsSource": "Uniworld Travel & Tours",
+  "published": [
+    {
+      "value": 1,
+      "valueMax": 1.2,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/?rating%5B%5D=3",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 2,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Wego",
+      "sourceUrl": "https://blog.wego.com/hotels-in-makkah-near-haram/",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "shuttle": {
+    "available": true,
+    "hours": "24 hours",
+    "free": true
+  },
+  "detailsSource": "Uniworld Travel & Tours and Wego",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

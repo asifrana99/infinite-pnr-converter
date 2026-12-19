@@ -1,0 +1,25 @@
+{
+  "slug": "makkah-towers",
+  "name": "Makkah Towers",
+  "city": "makkah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Hotels.com",
+  "street": "Ibrahim Al Khalil Street",
+  "published": [
+    {
+      "value": 5,
+      "unit": "min-walk",
+      "from": "haram",
+      "measure": "walking",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "detailsSource": "Uniworld Travel & Tours",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": "5-10"
+}

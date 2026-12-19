@@ -27,6 +27,7 @@ export const HOTEL_COLUMNS: readonly string[] = [
   "name_ar",
   "official_stars",
   "stars_source",
+  "stars_differ",
   "lat",
   "lon",
   ...DIST_GROUPS.flatMap((n) => DIST_FIELDS.map((f) => `dist${n}_${f}`)),
@@ -55,9 +56,9 @@ export interface RowReport {
   /** Worth a look, but does not stop publishing. */
   warnings: string[];
   conflicts: string[];
-  /** Optional facts that are empty; the website says "Not listed". */
+  /** Facts that are empty; the website leaves them out or says "Not listed". */
   missing: string[];
-  /** A lead from our online research, not from our own list. */
+  /** From our online research, not from our own list. */
   research: boolean;
   /** Text that looks like a price. Prices must never be in this public file. */
   price?: string;
@@ -115,10 +116,12 @@ export function parseDistance(s: string): { value: number; valueMax?: number; un
   };
 }
 
-/** "3 STAR" -> "3-star"; 1 and 2 star hotels are economy here. */
-const category = (s: string) => {
+/** "3 STAR" -> "3-star"; 1 and 2 star hotels are economy here. Left empty, the star rating decides, if there is one. */
+const category = (s: string, stars: string) => {
   const c = choice(s);
-  return c && /^([12]-stars?|economy-plus)$/.test(c) ? "economy" : c?.replace(/-stars$/, "-star");
+  if (!c || /^(confirm|unconfirmed|(category-)?to-be-confirmed)$/.test(c))
+    return /^[1-5]$/.test(stars) ? (Number(stars) <= 2 ? "economy" : `${stars}-star`) : "unconfirmed";
+  return /^([12]-stars?|economy-plus)$/.test(c) ? "economy" : c.replace(/-stars$/, "-star");
 };
 
 /** "" -> undefined, TRUE/FALSE -> boolean, anything else -> the text itself, which the schema rejects. */
@@ -152,13 +155,16 @@ function toCandidate(c: Record<string, string>) {
           ? "distance: fill either distance or dist1_value and dist1_unit, not both"
           : null,
     value: defined({
-      slug: c.slug || (slug && (slug.split("-").includes(c.city.toLowerCase()) ? slug : `${slug}-${slugify(c.city)}`)),
+      slug:
+        c.slug ||
+        (slug && (!c.city || slug.split("-").includes(c.city.toLowerCase()) ? slug : `${slug}-${slugify(c.city)}`)),
       name: str(c.name),
       nameAr: str(c.name_ar),
       city: choice(c.city),
-      category: category(c.category),
+      category: category(c.category, c.official_stars),
       officialStars: num(c.official_stars) ?? null,
       starsSource: str(c.stars_source),
+      starsDiffer: bool(c.stars_differ) || undefined,
       area: str(c.area),
       street: str(c.street),
       addressNote: str(c.address_note),
@@ -177,8 +183,10 @@ function toCandidate(c: Record<string, string>) {
             sourceUrl: str(g("url")),
             retrievedAt: str(g("date")),
           });
+        const range = /^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)$/.exec(g("value"));
         return defined({
-          value: num(g("value")),
+          value: num(range ? range[1] : g("value")),
+          valueMax: range ? Number(range[2]) : undefined,
           unit: choice(g("unit")),
           from: choice(g("from")),
           gateName: str(g("gate")),
@@ -237,7 +245,7 @@ function problemsOf(value: unknown, groups: readonly number[], today: string): s
 const show = (d: PublishedDistance) =>
   `${d.value}${d.valueMax ? `-${d.valueMax}` : ""} ${d.unit === "min-walk" ? "min walk" : d.unit} (${d.sourceName})`;
 
-/** Two sources more than double apart. Staff have to settle this before the hotel can be published. */
+/** Two sources more than double apart. The website shows both with their sources; the report asks staff to check. */
 export function sourceConflict([a, b]: readonly PublishedDistance[]): string | null {
   return a && b && publishedRatio(a, b) > 2 ? `sources disagree: ${show(a)} vs ${show(b)}` : null;
 }
@@ -295,9 +303,6 @@ export function buildHotels(csv: string, o: BuildOptions): { hotels: PublicHotel
     if (value.status === "closed") problems.push("status: closed hotels are not shown");
     if (!o.allowDemo && /^demo(-|$)/i.test(slug)) problems.push("slug: demo rows are for tests only");
 
-    if (complete && sourceConflict(value.published as PublishedDistance[]))
-      problems.push("dist2_value: the two sources disagree; keep one value with its source in dist1 and empty dist2");
-
     const hotel = problems.length ? undefined : (hotelSchema.parse(value) satisfies Hotel);
     const warnings: string[] = [];
     const stars = value.officialStars;
@@ -324,8 +329,10 @@ export function buildHotels(csv: string, o: BuildOptions): { hotels: PublicHotel
               ...(located ? { lat: value.lat as number, lon: value.lon as number } : {}),
             })
           : [],
-      research: c.notes.startsWith("SEED"),
+      research: c.notes.startsWith("RESEARCH"),
       missing: [
+        value.category === "unconfirmed" && "category",
+        !value.area && "area",
         !groups.length && "distance",
         !value.access && "access",
         !value.street && "street",
@@ -367,7 +374,7 @@ export function formatReport(rows: RowReport[], orphanImages: string[] = []): st
   section("SKIPPED: publish=TRUE but not shown until fixed", by("skipped").map(detail));
   const conflicts = rows.flatMap((r) => r.conflicts.map((c) => `${label(r)}: ${c}`));
   section(
-    "CONFLICTING SOURCES: cannot be published until you keep one value and its source",
+    "Sources disagree (the website shows both): confirm with the hotel",
     conflicts.filter((c) => c.includes(": sources disagree: ")),
   );
   section(

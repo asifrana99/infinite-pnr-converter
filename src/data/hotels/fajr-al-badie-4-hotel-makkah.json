@@ -1,0 +1,23 @@
+{
+  "slug": "fajr-al-badie-4-hotel-makkah",
+  "name": "Fajr Al Badie 4 Hotel Makkah",
+  "city": "makkah",
+  "category": "economy",
+  "officialStars": 1,
+  "starsSource": "Uniworld Travel & Tours",
+  "published": [
+    {
+      "value": 800,
+      "unit": "m",
+      "from": "haram",
+      "measure": "walking",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/fajr-al-badie-4-hotel-makkah/",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

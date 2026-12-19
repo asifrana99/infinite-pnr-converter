@@ -1,0 +1,25 @@
+{
+  "slug": "blora-moazan-makkah",
+  "name": "Blora Moazan",
+  "city": "makkah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "area": "Misfalah",
+  "street": "Ibrahim Khalil Road",
+  "published": [
+    {
+      "value": 350,
+      "valueMax": 400,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

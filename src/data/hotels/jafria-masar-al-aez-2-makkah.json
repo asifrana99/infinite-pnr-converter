@@ -1,0 +1,25 @@
+{
+  "slug": "jafria-masar-al-aez-2-makkah",
+  "name": "Jafria (Masar Al Aez 2)",
+  "city": "makkah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "area": "Misfalah",
+  "street": "Hijra Road",
+  "published": [
+    {
+      "value": 550,
+      "valueMax": 600,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

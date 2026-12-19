@@ -1,5 +1,5 @@
 export type HotelCity = "makkah" | "madinah";
-export type HotelCategory = "economy" | "3-star" | "4-star" | "5-star";
+export type HotelCategory = "economy" | "3-star" | "4-star" | "5-star" | "unconfirmed";
 export type HotelAccess = "walking" | "walking-shuttle" | "shuttle-only";
 export type HotelStatus = "active" | "closed" | "renovating";
 /** Walking-time bands for the finder. 15-plus also holds every shuttle-only hotel. */
@@ -49,12 +49,14 @@ export interface Hotel {
   name: string;
   nameAr?: string;
   city: HotelCity;
-  /** Agency grouping used for filters. A hotel is in exactly one. */
+  /** Agency grouping used for filters. A hotel is in exactly one; "unconfirmed" until somebody gives a rating. */
   category: HotelCategory;
   /** As published; null if unclassified or unknown. */
   officialStars: 1 | 2 | 3 | 4 | 5 | null;
   starsSource?: string;
-  area: string;
+  /** Sources give different ratings; officialStars is the higher one. */
+  starsDiffer?: true;
+  area?: string;
   street?: string;
   addressNote?: string;
   lat?: number;

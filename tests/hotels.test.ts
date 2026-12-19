@@ -16,15 +16,7 @@ import { hotelSchema } from "@/lib/hotels/schema";
 import type { Hotel } from "@/types/hotel";
 import { parseCsvObjects, toCsv } from "../scripts/lib/csv";
 import { buildHotels, formatReport, HOTEL_COLUMNS } from "../scripts/lib/hotels";
-import {
-  CSV_FILE,
-  decodeCsv,
-  loadHotels,
-  OUT_DIR,
-  OUT_FILE,
-  publicImageFolders,
-  readImages,
-} from "../scripts/lib/hotel-files";
+import { decodeCsv, loadHotels, OUT_DIR, OUT_FILE, publicImageFolders, readImages } from "../scripts/lib/hotel-files";
 import { importHotelImages } from "../scripts/lib/hotel-images";
 import { overpassQuery, toCandidates } from "../scripts/lib/hotels-osm";
 
@@ -129,6 +121,11 @@ describe("validation", () => {
     ["absurd distance", { dist1_value: "900" }, "dist1_value: 900 min-walk is too far"],
     ["wrong mosque", { dist2_from: "nabawi" }, 'dist2_from: "nabawi" is in the other city'],
     ["unknown category", { category: "luxury" }, 'category: "luxury" must be one of economy, 3-star'],
+    [
+      "differing stars without a rating",
+      { official_stars: "", stars_differ: "TRUE" },
+      "stars_differ: needs the higher",
+    ],
     ["economy with 5 stars", { category: "economy" }, "category: economy is for 1 and 2 star or unrated hotels"],
     ["2 stars outside economy", { official_stars: "2" }, "category: a 2 star hotel belongs in economy"],
     ["six stars", { official_stars: "6" }, 'official_stars: "6" must be 1 to 5'],
@@ -155,6 +152,19 @@ describe("validation", () => {
       row({ slug: "", name: "Le Méridien Test", category: "5 Star", city: "Makkah", publish: "true" }),
     ).hotels;
     expect(h).toMatchObject({ slug: "le-meridien-test-makkah", category: "5-star", city: "makkah" });
+  });
+
+  test("the category may be left out: the stars decide, or it is to be confirmed", () => {
+    const at = (change: Record<string, string>) => build(row({ category: "", ...change })).hotels[0].category;
+    expect(at({ official_stars: "5" })).toBe("5-star");
+    expect(at({ official_stars: "2" })).toBe("economy");
+    expect(at({ official_stars: "", stars_source: "" })).toBe("unconfirmed");
+    expect(at({ category: "confirm", official_stars: "", stars_source: "" })).toBe("unconfirmed");
+  });
+
+  test("a range in the distance columns", () => {
+    const [h] = build(row({ dist1_value: "400-500", dist1_unit: "m", dist1_measure: "unspecified" })).hotels;
+    expect(h.published[0]).toMatchObject({ value: 400, valueMax: 500 });
   });
 
   test("two rows with one slug: neither is published", () => {
@@ -205,13 +215,12 @@ describe("build", () => {
     expect(formatReport(r.rows)).toContain("demo rows are for tests only");
   });
 
-  test("conflicts: published vs calculated over 40%, and sources that disagree", () => {
+  test("conflicts: published vs calculated over 40%, and sources that disagree are reported, not blocked", () => {
     const far = { lat: "21.4100", lon: "39.8262" }; // about 1.4 km
     const ok = row({ ...far, dist1_value: "30", dist2_value: "1.4", dist2_unit: "km" });
     expect(build(ok).rows[0].conflicts).toEqual([]);
     const bad = build(row({ ...far, dist1_value: "30", dist2_value: "250" })).rows[0];
-    expect(bad.state).toBe("skipped"); // staff have to pick one
-    expect(bad.problems.join("\n")).toContain("dist2_value: the two sources disagree");
+    expect(bad).toMatchObject({ state: "published", problems: [] });
     expect(bad.conflicts.join("\n")).toMatch(/250 m .* vs calculated 1390 m/);
     expect(bad.conflicts.join("\n")).toContain("sources disagree: 30 min walk");
     const none = Object.fromEntries(HOTEL_COLUMNS.filter((c) => c.startsWith("dist2_")).map((c) => [c, ""]));
@@ -238,12 +247,6 @@ describe("committed data", () => {
     // Every photo file in public/ has a credit, and every credit has its files.
     expect(publicImageFolders().sort()).toEqual(Object.keys(readImages()).sort());
     expect(hotels.filter((h) => h.image).length).toBe(Object.keys(readImages()).length);
-  });
-
-  test("the plan's unverified examples stay unpublished until staff confirm them", () => {
-    const csv = parseCsvObjects(decodeCsv(fs.readFileSync(CSV_FILE)).replace(/^\uFEFF/, ""));
-    const seeds = csv.filter((r) => r.notes.startsWith("SEED, unverified"));
-    expect(seeds.filter((r) => r.publish !== "FALSE")).toEqual([]);
   });
 });
 

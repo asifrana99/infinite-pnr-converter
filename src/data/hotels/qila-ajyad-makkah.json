@@ -3,7 +3,8 @@
   "name": "Qila Ajyad",
   "city": "makkah",
   "category": "economy",
-  "officialStars": null,
+  "officialStars": 2,
+  "starsSource": "Infinite Journey",
   "area": "Ajyad",
   "street": "Ajyad Road",
   "published": [

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CITY } from "@/lib/hotels/labels";
 import { hotelPath } from "@/lib/site";
 import type { PublicHotel } from "@/types/hotel";
 import { HotelAccessLine, HotelBadges, HotelDistance } from "./HotelCard";
@@ -25,8 +26,8 @@ const Name = ({ hotel }: { hotel: PublicHotel }) => (
 );
 const Street = ({ hotel }: { hotel: PublicHotel }) => (
   <div>
-    <p className="text-slate-800">{hotel.area}</p>
-    <p className="text-xs text-slate-600">{hotel.street ?? "Street: Not listed"}</p>
+    <p className="text-slate-800">{hotel.area ?? hotel.street ?? hotel.addressNote ?? CITY[hotel.city].name}</p>
+    {hotel.area && hotel.street && <p className="text-xs text-slate-600">{hotel.street}</p>}
   </div>
 );
 

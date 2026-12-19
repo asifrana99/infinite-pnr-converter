@@ -1,0 +1,23 @@
+{
+  "slug": "rasia-al-madinah-hotel",
+  "name": "Rasia Al Madinah Hotel",
+  "city": "madinah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Booking.com",
+  "published": [
+    {
+      "value": 2.4,
+      "unit": "km",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://www.booking.com/hotel/sa/al-saha.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "four-points-by-sheraton-makkah-ibrahim-al-khalil",
+  "name": "Four Points by Sheraton Makkah Ibrahim Al Khalil",
+  "city": "makkah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Uniworld Travel & Tours",
+  "addressNote": "Ibrahim Al Khalil",
+  "published": [
+    {
+      "value": 3.7,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/?rating%5B%5D=4",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "elaf-taiba-hotel-madinah",
+  "name": "Elaf Taiba Hotel",
+  "city": "madinah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Trip.com",
+  "published": [],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Trip.com",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

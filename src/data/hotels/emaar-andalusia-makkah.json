@@ -3,7 +3,9 @@
   "name": "Emaar Andalusia",
   "city": "makkah",
   "category": "3-star",
-  "officialStars": null,
+  "officialStars": 3,
+  "starsSource": "Infinite Journey",
+  "starsDiffer": true,
   "area": "Misfalah",
   "street": "Ibrahim Khalil Road",
   "published": [

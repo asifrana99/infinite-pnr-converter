@@ -8,7 +8,9 @@ const published = JSON.parse(fs.readFileSync("src/data/hotels.json", "utf8")) as
   slug: string;
   name: string;
   city: string;
-  published: unknown[];
+  category: string;
+  starsDiffer?: boolean;
+  published: { sourceName: string }[];
 }[];
 
 test.describe("hotel pages as visitors get them", () => {
@@ -31,14 +33,14 @@ test.describe("hotel pages as visitors get them", () => {
     });
 
   test("unpublished, demo and unknown hotels: a clean 404 page", async ({ page, request }) => {
-    for (const slug of ["raffles-makkah-palace", "demo-five-makkah", "no-such-hotel", "unavailable"]) {
+    for (const slug of ["kiswah-tower-5-makkah", "demo-five-makkah", "no-such-hotel", "unavailable"]) {
       const res = await request.get(`/hotel/${slug}`);
       expect(res.status(), slug).toBe(404);
       const html = await res.text();
       expect(html, slug).toContain("This hotel is not available");
-      expect(html, slug).not.toMatch(/Raffles|not a real hotel/);
+      expect(html, slug).not.toMatch(/Kiswah|not a real hotel/);
     }
-    await page.goto("/hotel/raffles-makkah-palace");
+    await page.goto("/hotel/kiswah-tower-5-makkah");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("This hotel is not available");
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
     const xml = await (await request.get("/sitemap.xml")).text();
@@ -76,7 +78,14 @@ test.describe("hotel pages as visitors get them", () => {
       const res = await request.get(`/hotel/${h.slug}`);
       expect(res.status(), h.slug).toBe(200);
       const html = await res.text();
-      expect(html, h.slug).toContain(h.published.length ? "Distance as p" : "Distance not listed");
+      if (!h.published.length) expect(html, h.slug).toContain("Distance: ask Infinite Journey");
+      for (const { sourceName } of h.published)
+        expect(html, h.slug).toContain(
+          sourceName === "Infinite Journey"
+            ? "Distance as provided by Infinite Journey"
+            : `As listed by ${sourceName.replace("&", "&amp;")}`,
+        );
+      if (h.starsDiffer) expect(html, h.slug).toContain("Star rating differs between sources");
       expect(html, h.slug).not.toMatch(/Verified by|rate sheet|\b(SAR|PKR|USD)\b|undefined,/);
     }
     for (const path of ["/hotels", "/hotels/makkah", "/hotels/madinah", `/hotel/${published[0].slug}`]) {
@@ -91,6 +100,54 @@ test.describe("hotel pages as visitors get them", () => {
     for (const img of await page.locator("main figure img").all())
       expect(await img.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth > 0))).toBe(true);
   });
+
+  for (const city of ["makkah", "madinah"])
+    test(`/hotels/${city}: categories, search and sort with the full list`, async ({ page }) => {
+      const here = published.filter((h) => h.city === city);
+      const status = page.getByRole("status").filter({ hasText: /^Showing/ });
+      await page.goto(`/hotels/${city}`);
+      await page.waitForFunction(() => {
+        const el = document.querySelector("[id^='hotel-search']");
+        return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+      });
+      await expect(status).toContainText(`of ${here.length} hotels`);
+      const labels = {
+        economy: "Economy",
+        "3-star": "3 Star",
+        "4-star": "4 Star",
+        "5-star": "5 Star",
+        unconfirmed: "Category to be confirmed",
+      };
+      const count = (...cats: string[]) => here.filter((h) => cats.includes(h.category)).length;
+      for (const [id, label] of Object.entries(labels)) {
+        expect(count(id), label).toBeGreaterThan(0);
+        const chip = page.getByRole("button", { name: `${label} (${count(id)})`, exact: true });
+        await chip.click();
+        await expect(status).toContainText(`of ${count(id)} hotels`);
+        await chip.click();
+      }
+      await page.getByRole("button", { name: /^Economy/ }).click();
+      await page.getByRole("button", { name: /^5 Star/ }).click();
+      await expect(status).toContainText(`of ${count("economy", "5-star")} hotels`);
+      await page.getByRole("button", { name: "Clear filters" }).click();
+
+      await page.getByLabel("Sort by").selectOption("distance");
+      while (await page.getByRole("button", { name: /^Show \d+ more$/ }).isVisible())
+        await page.getByRole("button", { name: /^Show \d+ more$/ }).click();
+      const cards = await page.locator("article").allInnerTexts();
+      const ask = cards.map((t) => t.includes("Distance: ask Infinite Journey"));
+      expect(cards).toHaveLength(here.length);
+      expect(ask.indexOf(true)).toBe(here.filter((h) => h.published.length).length);
+      expect(ask.lastIndexOf(false)).toBe(ask.indexOf(true) - 1);
+
+      await page.getByLabel("Search hotels").fill("pullman");
+      await expect(page.locator("article")).toHaveCount(1);
+      const note = page.getByText("Please confirm with Infinite Journey before booking.").filter({ visible: true });
+      await expect(note).toBeVisible();
+      const box = note.locator("..");
+      await expect(box.getByRole("link", { name: "Call 03111 147 247" })).toHaveAttribute("href", "tel:+923111147247");
+      await expect(box.getByRole("link", { name: /^WhatsApp/ })).toHaveAttribute("href", "https://wa.me/923111147247");
+    });
 
   test("share and search tags", async ({ page, request, baseURL }) => {
     for (const path of ["/hotels", "/hotels/makkah", "/hotels/madinah"]) {
@@ -126,27 +183,30 @@ test.describe("hotel pages as visitors get them", () => {
     await expect(page.locator("main")).toContainText("ij.hotelShortlist.v1");
   });
 
-  test("no sideways scroll at 390, 768, 1366 and 1920 px", async ({ page }) => {
-    test.skip(test.info().project.name !== "desktop", "viewport set per step; run once");
-    for (const path of [
-      "/hotels",
-      "/hotels/makkah",
-      "/hotels/madinah",
-      "/hotel/no-such-hotel",
-      "/terms",
-      "/privacy-policy",
-      ...published.map((h) => `/hotel/${h.slug}`),
-    ]) {
-      await page.goto(path);
-      for (const width of [390, 768, 1366, 1920]) {
-        await page.setViewportSize({ width, height: 900 });
-        const over = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(over, `${path} at ${width}`).toBe(0);
-        if (shots && path.startsWith("/hotels/makkah"))
-          await page.screenshot({ path: `${shots}/own-${width}.png`, fullPage: true });
-      }
-    }
+  // Split so that the long list of hotel pages is shared between workers.
+  const hotelPages = published.map((h) => `/hotel/${h.slug}`);
+  const groups = [
+    ["/hotels", "/hotels/makkah", "/hotels/madinah", "/hotel/no-such-hotel", "/terms", "/privacy-policy"],
+    ...Array.from({ length: Math.ceil(hotelPages.length / 16) }, (_, i) => hotelPages.slice(i * 16, i * 16 + 16)),
+  ];
+  test.describe("widths", () => {
+    test.describe.configure({ mode: "parallel" });
+    for (const [i, paths] of groups.entries())
+      test(`no sideways scroll at 390, 768, 1366 and 1920 px, part ${i + 1}`, async ({ page }) => {
+        test.skip(test.info().project.name !== "desktop", "viewport set per step; run once");
+        test.slow();
+        for (const path of paths) {
+          await page.goto(path);
+          for (const width of [390, 768, 1366, 1920]) {
+            await page.setViewportSize({ width, height: 900 });
+            const over = await page.evaluate(
+              () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            expect(over, `${path} at ${width}`).toBe(0);
+            if (shots && (i === 0 || path.endsWith("raffles-makkah-palace")))
+              await page.screenshot({ path: `${shots}/own${path.replaceAll("/", "_")}-${width}.png`, fullPage: true });
+          }
+        }
+      });
   });
 });

@@ -1,0 +1,23 @@
+{
+  "slug": "al-muna-kareem-hotel-madinah",
+  "name": "Al Muna Kareem Hotel",
+  "city": "madinah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "addressNote": "Close to ladies entrance",
+  "published": [
+    {
+      "value": 3,
+      "unit": "min-walk",
+      "from": "nabawi",
+      "measure": "walking",
+      "sourceName": "Soul of Saudi",
+      "sourceUrl": "https://soulofsaudi.com/?p=18345",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": "under-5"
+}

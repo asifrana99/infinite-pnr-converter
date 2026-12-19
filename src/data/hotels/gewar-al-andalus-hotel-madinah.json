@@ -1,0 +1,23 @@
+{
+  "slug": "gewar-al-andalus-hotel-madinah",
+  "name": "Gewar Al Andalus Hotel Madinah",
+  "city": "madinah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Uniworld Travel & Tours",
+  "published": [
+    {
+      "value": 80,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/gewar-al-andalus-hotel-madinah/",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

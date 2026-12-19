@@ -1,0 +1,24 @@
+{
+  "slug": "widyar-al-madinah-rou-khair",
+  "name": "Widyar Al Madinah / Rou Khair",
+  "city": "madinah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "area": "Markazia",
+  "addressNote": "Bab Salam, first row at the neck of Markazia",
+  "published": [
+    {
+      "value": 350,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

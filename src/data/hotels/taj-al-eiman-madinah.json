@@ -1,0 +1,23 @@
+{
+  "slug": "taj-al-eiman-madinah",
+  "name": "Taj Al Eiman Hotel",
+  "city": "madinah",
+  "category": "3-star",
+  "officialStars": 3,
+  "starsSource": "Booking.com",
+  "published": [
+    {
+      "value": 3.7,
+      "unit": "km",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://www.booking.com/hotel/sa/al-saha.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

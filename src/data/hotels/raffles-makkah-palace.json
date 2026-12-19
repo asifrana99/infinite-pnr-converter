@@ -1,0 +1,32 @@
+{
+  "slug": "raffles-makkah-palace",
+  "name": "Raffles Makkah Palace",
+  "city": "makkah",
+  "category": "5-star",
+  "officialStars": null,
+  "area": "Abraj Al Bait",
+  "published": [
+    {
+      "value": 229,
+      "unit": "m",
+      "from": "gate",
+      "gateName": "Ajyad Gate",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 50,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Wego",
+      "sourceUrl": "https://blog.wego.com/hotels-in-makkah-near-haram/",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

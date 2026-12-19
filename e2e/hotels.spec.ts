@@ -70,6 +70,8 @@ test.describe("finder with demo hotels", () => {
     await page.getByLabel("Sort by").selectOption("name");
     await expect(page).toHaveURL(/\?sort=name$/);
     await expect(page.getByRole("heading", { level: 3 }).first()).toContainText("DEMO economy");
+    await page.getByLabel("Sort by").selectOption("distance");
+    await expect(page).toHaveURL(/\?sort=distance$/);
     await page.getByLabel("Area or street").selectOption("Demo Street, East");
     await page.getByLabel("Has photo").check();
     await expect(status(page)).toHaveText("No hotels match these filters.");
@@ -113,13 +115,13 @@ test.describe("finder with demo hotels", () => {
     await open(page, "/hotels/madinah");
     await expect(page.locator("article").first()).toContainText("500 m from Masjid an-Nabawi");
     await expect(page.locator("article").first()).toContainText(
-      "Distance as published by Demo supplier sheet (invented), retrieved 17 Dec 2026",
+      "As listed by Demo supplier sheet (invented), 17 Dec 2026",
     );
     await expect(page.locator("article").first()).toContainText(
       "≈ 0.5 km straight-line to the mosque centre (calculated)",
     );
     await expect(page.getByLabel("Nearest gate")).toHaveCount(0);
-    await expect(page.locator("main")).toContainText("Distances and ratings are indicative");
+    await expect(page.locator("main")).toContainText("Distances are approximate and from the sources shown.");
   });
 });
 
@@ -133,10 +135,10 @@ test.describe("detail page and sharing with demo hotels", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("DEMO five (not a real hotel)");
     for (const text of [
       "4 min walk from Demo Gate",
-      "Distance as published by Demo supplier sheet (invented), retrieved 17 Dec 2026",
+      "As listed by Demo supplier sheet (invented), 17 Dec 2026",
       "How it was measured: Walking time",
       "300 m from Masjid al-Haram",
-      "Distance as published by Demo website (invented), retrieved 17 Dec 2026",
+      "As listed by Demo website (invented), 17 Dec 2026",
       "How it was measured: Not stated by the source",
       "≈ 0.3 km straight-line to the Kaaba (calculated)",
       "5 star, as listed by",
@@ -144,7 +146,7 @@ test.describe("detail page and sharing with demo hotels", () => {
       "Demo Corniche",
       "Walking · 4 min",
       "Photo not available",
-      "Distances and ratings are indicative",
+      "Distances are approximate and from the sources shown.",
     ])
       await expect(main).toContainText(text);
     await expect(main).not.toContainText(/\b(price|SAR|PKR|USD|per night|book now)\b/i);

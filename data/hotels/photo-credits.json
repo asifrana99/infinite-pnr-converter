@@ -17,5 +17,38 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Kaaba_during_Hajj_-_edited.jpg"
     }
   },
-  "hotels": {}
+  "hotels": {
+    "anjum-hotel-makkah": {
+      "file": "/hotels/anjum-hotel-makkah/cover.webp",
+      "thumb": "/hotels/anjum-hotel-makkah/thumb.webp",
+      "alt": "The Anjum Hotel building in Makkah",
+      "credit": "King Eliot",
+      "licence": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anjum_Hotel_Makkah_1.jpg"
+    },
+    "conrad-makkah": {
+      "file": "/hotels/conrad-makkah/cover.webp",
+      "thumb": "/hotels/conrad-makkah/thumb.webp",
+      "alt": "The Conrad hotel towers at Jabal Omar in Makkah",
+      "credit": "King Eliot",
+      "licence": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jabl_e_Omar_Conrad_Makkah.jpg"
+    },
+    "dar-al-tawhid-intercontinental-makkah": {
+      "file": "/hotels/dar-al-tawhid-intercontinental-makkah/cover.webp",
+      "thumb": "/hotels/dar-al-tawhid-intercontinental-makkah/thumb.webp",
+      "alt": "Front of the Dar Al Tawhid InterContinental hotel in Makkah",
+      "credit": "King Eliot",
+      "licence": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Darut_Tawhid_Intercontinental_Hotel_Makkah_1.jpg"
+    },
+    "makkah-clock-royal-tower": {
+      "file": "/hotels/makkah-clock-royal-tower/cover.webp",
+      "thumb": "/hotels/makkah-clock-royal-tower/thumb.webp",
+      "alt": "The Makkah clock tower and the buildings around it",
+      "credit": "Yasmin alaaeldeen",
+      "licence": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Makkah_clock_tower.jpg"
+    }
+  }
 }

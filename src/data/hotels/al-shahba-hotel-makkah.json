@@ -1,0 +1,31 @@
+{
+  "slug": "al-shahba-hotel-makkah",
+  "name": "Al Shahba Hotel Makkah",
+  "city": "makkah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "published": [
+    {
+      "value": 1.3,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Hotels.com",
+      "sourceUrl": "https://hotels.com/ho492113",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 15,
+      "unit": "min-walk",
+      "from": "haram",
+      "measure": "walking",
+      "sourceName": "Hotels.com",
+      "sourceUrl": "https://hotels.com/ho492113",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": "15-plus"
+}

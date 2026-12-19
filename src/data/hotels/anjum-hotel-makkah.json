@@ -1,0 +1,32 @@
+{
+  "slug": "anjum-hotel-makkah",
+  "name": "Anjum Hotel Makkah",
+  "city": "makkah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Hotels.com",
+  "published": [
+    {
+      "value": 808,
+      "unit": "m",
+      "from": "gate",
+      "gateName": "Ajyad Gate",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://www.booking.com/landmark/sa/masjid-al-haram-ajyad-gate.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null,
+  "image": {
+    "file": "/hotels/anjum-hotel-makkah/cover.webp",
+    "thumb": "/hotels/anjum-hotel-makkah/thumb.webp",
+    "alt": "The Anjum Hotel building in Makkah",
+    "credit": "King Eliot",
+    "licence": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anjum_Hotel_Makkah_1.jpg"
+  }
+}

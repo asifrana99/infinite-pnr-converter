@@ -1,0 +1,26 @@
+{
+  "slug": "elaf-ajyad-hotel-makkah",
+  "name": "Elaf Ajyad Hotel",
+  "city": "makkah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Booking.com",
+  "area": "Ajyad",
+  "street": "Ajyad Street",
+  "published": [
+    {
+      "value": 350,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://m.booking.com/hotel/sa/elaf-ajyad-makkah.en-gb.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "detailsSource": "Booking.com",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

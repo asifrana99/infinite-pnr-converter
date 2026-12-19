@@ -1,0 +1,25 @@
+{
+  "slug": "al-safwah-hotel-third-tower-makkah",
+  "name": "Al Safwah Hotel Third Tower",
+  "city": "makkah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Booking.com",
+  "area": "Ajyad",
+  "addressNote": "Against King Abdul Aziz Gate",
+  "published": [
+    {
+      "value": 400,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://booking.com/district/sa/mecca/ajyad.en-gb.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

@@ -1,0 +1,36 @@
+{
+  "slug": "park-inn-radisson-makkah-aziziyah",
+  "name": "Park Inn by Radisson Makkah Aziziyah",
+  "city": "makkah",
+  "category": "unconfirmed",
+  "officialStars": null,
+  "area": "Aziziyah",
+  "published": [
+    {
+      "value": 7.3,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 7,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Wego",
+      "sourceUrl": "https://blog.wego.com/hotels-in-makkah-near-haram/",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "shuttle": {
+    "available": true,
+    "free": true
+  },
+  "detailsSource": "Booking.com and Wego",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

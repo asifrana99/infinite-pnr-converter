@@ -1,0 +1,24 @@
+{
+  "slug": "anwar-al-madinah-movenpick",
+  "name": "Anwar Al Madinah Mövenpick",
+  "city": "madinah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Accor",
+  "addressNote": "Next to Ladies' Prayer Entrance",
+  "published": [
+    {
+      "value": 1,
+      "unit": "min-walk",
+      "from": "nabawi",
+      "measure": "walking",
+      "sourceName": "Accor",
+      "sourceUrl": "https://all.accor.com/a/en/destination/city/hotels-madinah-v5370.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": "under-5"
+}

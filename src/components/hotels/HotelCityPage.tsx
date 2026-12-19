@@ -68,12 +68,13 @@ export async function HotelCityPage({ city }: { city: HotelCity }) {
             How distances work
           </h2>
           <p className="mt-2">
-            The main distance is shown as its source gave it, with the source and date. Many come from Infinite
-            Journey&apos;s own hotel list. Sources measure in different ways: some to the nearest gate, some along the
-            street, some in a straight line.
+            Every distance is shown as its source gave it, with the source and date. Some come from Infinite
+            Journey&apos;s own hotel list, others from hotel groups, suppliers and public listings. When two sources
+            differ, both are shown. Sources measure in different ways: some to the nearest gate, some along the street,
+            some in a straight line.
           </p>
           <p className="mt-2">
-            So that hotels can be compared, we also calculate a straight-line distance{" "}
+            When a hotel&apos;s map position is known, we also calculate a straight-line distance{" "}
             {city === "madinah"
               ? `to the centre of ${mosque}, not to its nearest gate`
               : `to the Kaaba, not to the nearest gate of ${mosque}`}

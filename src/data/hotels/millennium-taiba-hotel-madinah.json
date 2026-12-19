@@ -1,0 +1,24 @@
+{
+  "slug": "millennium-taiba-hotel-madinah",
+  "name": "Millennium Taiba Hotel",
+  "city": "madinah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Trip.com",
+  "addressNote": "Connected to a shopping centre",
+  "published": [
+    {
+      "value": 250,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Soul of Saudi",
+      "sourceUrl": "https://soulofsaudi.com/?p=18345",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

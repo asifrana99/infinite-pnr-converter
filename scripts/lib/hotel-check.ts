@@ -6,7 +6,7 @@ import { isDeepStrictEqual } from "node:util";
 import { OWN_SOURCE } from "../../src/lib/hotels/reference";
 import { hotelImageSchema } from "../../src/lib/hotels/schema";
 import type { PublicHotel } from "../../src/types/hotel";
-import { sourceConflict, type RowReport } from "./hotels";
+import type { RowReport } from "./hotels";
 
 export interface PublishCheck {
   /** Contents of src/data/hotels.json. */
@@ -38,8 +38,6 @@ export function checkPublished(o: PublishCheck): string[] {
       if (!d.sourceName?.trim()) bad(`distance ${i + 1} has no source`);
       if (!d.retrievedAt && d.sourceName !== OWN_SOURCE) bad(`distance ${i + 1} has no date`);
     });
-    const conflict = h.published && sourceConflict(h.published);
-    if (conflict) bad(conflict);
     // No photo is fine: the page shows the placeholder. A photo without its full credit is not.
     if (h.image) {
       for (const [key, name] of [
@@ -66,7 +64,7 @@ export function checkPublished(o: PublishCheck): string[] {
   return out;
 }
 
-/** What staff still have to fill in. Research drafts are only counted, unless `all` is set. */
+/** What staff still have to fill in. Hidden research rows are only counted, unless `all` is set. */
 export function formatMissing(rows: readonly RowReport[], all = false): string {
   const out: string[] = [];
   const line = (r: RowReport, what: string[]) => `  row ${r.row} ${r.name || "(no name)"}: ${what.join(", ")}`;
@@ -74,15 +72,15 @@ export function formatMissing(rows: readonly RowReport[], all = false): string {
     if (lines.length) out.push(...(out.length ? [""] : []), `${title} (${lines.length})`, ...lines);
   };
   section(
-    'Published, with facts missing (the website says "Not listed")',
+    "Published, with facts missing",
     rows.filter((r) => r.state === "published" && r.missing.length).map((r) => line(r, r.missing)),
   );
   const drafts = rows.filter((r) => r.state === "draft");
   const todo = (r: RowReport) => line(r, r.problems.length ? r.problems : ["ready: set publish to TRUE"]);
   section("Not published: fill these in, then set publish to TRUE", drafts.filter((r) => !r.research).map(todo));
   const research = drafts.filter((r) => r.research);
-  if (all) section("Research drafts", research.map(todo));
+  if (all) section("Hidden research rows", research.map(todo));
   else if (research.length)
-    out.push("", `${research.length} research drafts are not published (npm run hotels:check -- --all lists them).`);
+    out.push("", `${research.length} research rows are hidden (npm run hotels:check -- --all lists them).`);
   return out.join("\n");
 }

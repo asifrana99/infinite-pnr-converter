@@ -1,0 +1,23 @@
+{
+  "slug": "selat-al-bait-makkah",
+  "name": "Selat Al Bait Hotel",
+  "city": "makkah",
+  "category": "3-star",
+  "officialStars": 3,
+  "starsSource": "Booking.com",
+  "published": [
+    {
+      "value": 4.5,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "sourceUrl": "https://www.booking.com/budget/city/sa/mecca.html",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

@@ -1,0 +1,23 @@
+{
+  "slug": "shaza-almonawara-hotel-madinah",
+  "name": "Shaza Almonawara Hotel Madinah",
+  "city": "madinah",
+  "category": "3-star",
+  "officialStars": 3,
+  "starsSource": "Uniworld Travel & Tours",
+  "published": [
+    {
+      "value": 800,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/?rating%5B%5D=3",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

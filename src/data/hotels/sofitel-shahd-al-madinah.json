@@ -1,0 +1,32 @@
+{
+  "slug": "sofitel-shahd-al-madinah",
+  "name": "Sofitel Shahd Al Madinah",
+  "city": "madinah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Uniworld Travel & Tours",
+  "addressNote": "Haram Plaza",
+  "published": [
+    {
+      "value": 3,
+      "unit": "min-walk",
+      "from": "nabawi",
+      "measure": "walking",
+      "sourceName": "Accor",
+      "sourceUrl": "https://all.accor.com/a/en/destination/city/hotels-madinah-v5370.html",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 200,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": "under-5"
+}

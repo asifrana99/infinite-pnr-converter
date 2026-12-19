@@ -10,7 +10,7 @@ const day = z.iso.date({ error: "must be a real date written as YYYY-MM-DD" });
 export const HOTEL_CITIES = ["makkah", "madinah"] as const;
 /** General pictures such as the Haram skyline. They are never shown as a hotel's photo. */
 export const AREA_PHOTOS = ["area-makkah", "area-madinah"] as const;
-export const HOTEL_CATEGORIES = ["economy", "3-star", "4-star", "5-star"] as const;
+export const HOTEL_CATEGORIES = ["economy", "3-star", "4-star", "5-star", "unconfirmed"] as const;
 
 export const publishedDistanceSchema = z
   .object({
@@ -54,7 +54,8 @@ export const hotelSchema = z
     category: z.enum(HOTEL_CATEGORIES),
     officialStars: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).nullable(),
     starsSource: text(120).optional(),
-    area: text(80),
+    starsDiffer: z.literal(true).optional(),
+    area: text(80).optional(),
     street: text(120).optional(),
     addressNote: text(300).optional(),
     lat: z.number().min(-90).max(90).optional(),
@@ -95,6 +96,7 @@ export const hotelSchema = z
           : `economy is for 1 and 2 star or unrated hotels, not ${h.officialStars} star`,
       );
     if (h.officialStars !== null && !h.starsSource) issue(["starsSource"], "say who published the star rating");
+    if (h.starsDiffer && h.officialStars === null) issue(["starsDiffer"], "needs the higher rating in official_stars");
     h.published.forEach((d, i) => {
       if (d.from === (h.city === "makkah" ? "nabawi" : "haram"))
         issue(["published", i, "from"], `"${d.from}" is in the other city`);

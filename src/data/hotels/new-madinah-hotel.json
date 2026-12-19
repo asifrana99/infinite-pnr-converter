@@ -1,0 +1,28 @@
+{
+  "slug": "new-madinah-hotel",
+  "name": "New Madinah Hotel",
+  "city": "madinah",
+  "category": "3-star",
+  "officialStars": 3,
+  "starsSource": "Uniworld Travel & Tours",
+  "published": [
+    {
+      "value": 400,
+      "valueMax": 500,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/?rating%5B%5D=3",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Uniworld Travel & Tours",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

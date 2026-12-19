@@ -1,0 +1,23 @@
+{
+  "slug": "snood-mawten-hotel-makkah",
+  "name": "Snood Mawten Hotel Makkah",
+  "city": "makkah",
+  "category": "3-star",
+  "officialStars": 3,
+  "starsSource": "Uniworld Travel & Tours",
+  "published": [
+    {
+      "value": 1.5,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/?rating%5B%5D=3",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

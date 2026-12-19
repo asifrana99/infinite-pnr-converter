@@ -3,7 +3,8 @@
   "name": "Voco Makkah",
   "city": "makkah",
   "category": "4-star",
-  "officialStars": null,
+  "officialStars": 4,
+  "starsSource": "Infinite Journey",
   "area": "Misfalah",
   "street": "Ibrahim Khalil Road",
   "published": [

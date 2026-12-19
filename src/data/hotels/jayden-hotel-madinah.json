@@ -1,0 +1,36 @@
+{
+  "slug": "jayden-hotel-madinah",
+  "name": "Jayden Hotel Madinah",
+  "city": "madinah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Uniworld Travel & Tours",
+  "addressNote": "Central Madinah",
+  "published": [
+    {
+      "value": 440,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "sourceUrl": "https://uniworldtravelandtours.com/hotels/?rating%5B%5D=4",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 11,
+      "unit": "min-walk",
+      "from": "nabawi",
+      "measure": "walking",
+      "sourceName": "Booking.com",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Uniworld Travel & Tours",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": "10-15"
+}

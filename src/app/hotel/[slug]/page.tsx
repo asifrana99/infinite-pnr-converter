@@ -11,15 +11,17 @@ import { PageHero } from "@/components/layout/PageHero";
 import { allHotels, findHotel } from "@/lib/hotels/data";
 import {
   accessText,
+  askDistance,
   calculatedText,
   categoryLabel,
   CITY,
   distanceCredit,
+  distancesOf,
   distanceText,
   locationText,
-  mainDistance,
   measureText,
   shuttleText,
+  STARS_DIFFER,
 } from "@/lib/hotels/labels";
 import { absoluteUrl, hotelPath, hotelsOpenGraph } from "@/lib/site";
 
@@ -32,9 +34,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/hotel/[slug]">): Promise<Metadata> {
   const h = await findHotel((await params).slug);
   if (!h) return { title: "Hotel not available – Infinite Journey", robots: { index: false } };
-  const d = h.published[0];
+  const [d] = distancesOf(h);
   const title = `${h.name}: distance and access – Infinite Journey`;
-  const description = `${h.name}, ${categoryLabel(h.category)} hotel in ${locationText(h)}, ${CITY[h.city].name}. ${mainDistance(h).text}${d ? `, ${distanceCredit(d).replace(/^Distance /, "")}` : ""}.`;
+  const description = `${h.name}, ${h.category === "unconfirmed" ? "" : `${categoryLabel(h.category)} `}hotel in ${locationText(h)}. ${d ? `${d.text}, ${d.credit.replace(/^Distance as|^As/, "as")}` : askDistance()}.`;
   return {
     title,
     description,
@@ -58,15 +60,18 @@ export default async function HotelPage({ params }: PageProps<"/hotel/[slug]">) 
   const { name: city, mosque, path } = CITY[h.city];
   const calculated = calculatedText(h);
   const facts: [string, React.ReactNode][] = [
+    ["City", city],
     ["Category", categoryLabel(h.category)],
     [
-      "Official stars",
-      h.officialStars === null ? "Not listed" : `${h.officialStars} star, as listed by ${h.starsSource}`,
+      "Star rating",
+      h.officialStars === null
+        ? "Not listed"
+        : `${h.officialStars} star, as listed by ${h.starsSource}${h.starsDiffer ? `. ${STARS_DIFFER}.` : ""}`,
     ],
-    ["Area", h.area],
+    ["Area", h.area ?? "Not listed"],
     ["Street", h.street ?? "Not listed"],
     ...(h.addressNote ? ([["Address note", h.addressNote]] as [string, string][]) : []),
-    [`Getting to ${mosque}`, accessText(h)],
+    [`Getting to ${mosque}`, accessText(h) ?? "Not listed"],
     ["Shuttle", shuttleText(h) ?? (h.shuttle?.available ? "Available, details not listed" : "Not listed")],
     ["Nearest gate", h.nearestGate ?? "Not listed"],
   ];
@@ -109,7 +114,9 @@ export default async function HotelPage({ params }: PageProps<"/hotel/[slug]">) 
             ? { geo: { "@type": "GeoCoordinates", latitude: h.lat, longitude: h.lon } }
             : {}),
           ...(h.image ? { image: absoluteUrl(h.image.file) } : {}),
-          ...(h.officialStars === null ? {} : { starRating: { "@type": "Rating", ratingValue: h.officialStars } }),
+          ...(h.officialStars === null || h.starsDiffer
+            ? {}
+            : { starRating: { "@type": "Rating", ratingValue: h.officialStars } }),
           ...(h.website ? { sameAs: h.website } : {}),
         }}
       />
@@ -121,7 +128,7 @@ export default async function HotelPage({ params }: PageProps<"/hotel/[slug]">) 
           { name: city, path },
           { name: h.name, path: hotelPath(h.slug) },
         ]}
-        intro={`${locationText(h)}, ${city}`}
+        intro={locationText(h)}
       >
         {h.nameAr && (
           <p lang="ar" dir="rtl" className="mt-2 text-left text-lg text-blue-100">
@@ -149,9 +156,7 @@ export default async function HotelPage({ params }: PageProps<"/hotel/[slug]">) 
               Distance from {mosque}
             </h2>
             {h.published.length === 0 && (
-              <p className="mt-3 rounded-lg bg-brand-50 px-4 py-3 text-base font-semibold text-navy">
-                Distance not listed
-              </p>
+              <p className="mt-3 rounded-lg bg-brand-50 px-4 py-3 text-base font-semibold text-navy">{askDistance()}</p>
             )}
             <ul className="mt-3 space-y-3">
               {h.published.map((d, i) => (

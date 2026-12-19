@@ -1,0 +1,31 @@
+{
+  "slug": "pullman-zamzam-madina",
+  "name": "Pullman ZamZam Madina",
+  "city": "madinah",
+  "category": "5-star",
+  "officialStars": 5,
+  "starsSource": "Uniworld Travel & Tours",
+  "published": [
+    {
+      "value": 354,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Wego",
+      "sourceUrl": "https://blog.wego.com/madinahs-10-most-in-demand-hotels-right-now/",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 100,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Uniworld Travel & Tours",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

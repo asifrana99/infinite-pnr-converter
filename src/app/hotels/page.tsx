@@ -85,9 +85,9 @@ export default async function HotelsPage() {
           <h2 id="categories-title" className="text-xl font-semibold text-navy">
             How hotels are grouped
           </h2>
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {CATEGORIES.map((c) => (
-              <div key={c.id} className="rounded-xl border bg-white p-4">
+              <div key={c.id} className="min-w-0 rounded-xl border bg-white p-4 break-words">
                 <dt className="font-semibold text-navy">{c.label}</dt>
                 <dd className="mt-1 text-sm text-slate-700">{c.help}</dd>
               </div>

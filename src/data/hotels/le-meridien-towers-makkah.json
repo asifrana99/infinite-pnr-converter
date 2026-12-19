@@ -1,0 +1,33 @@
+{
+  "slug": "le-meridien-towers-makkah",
+  "name": "Le Méridien Towers Makkah",
+  "city": "makkah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Hotels.com",
+  "addressNote": "Near the Haram",
+  "published": [
+    {
+      "value": 7,
+      "unit": "min-walk",
+      "from": "haram",
+      "measure": "walking",
+      "sourceName": "Wego",
+      "sourceUrl": "https://blog.wego.com/hotels-in-makkah-near-haram/",
+      "retrievedAt": "2026-12-17"
+    },
+    {
+      "value": 2.1,
+      "unit": "km",
+      "from": "gate",
+      "gateName": "Ajyad Gate",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": "5-10"
+}

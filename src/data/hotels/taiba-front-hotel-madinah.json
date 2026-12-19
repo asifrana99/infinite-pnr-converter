@@ -1,0 +1,18 @@
+{
+  "slug": "taiba-front-hotel-madinah",
+  "name": "Taiba Front Hotel",
+  "city": "madinah",
+  "category": "3-star",
+  "officialStars": 3,
+  "starsSource": "Uniworld Travel & Tours",
+  "addressNote": "Beside the courtyard",
+  "published": [],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Uniworld Travel & Tours",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

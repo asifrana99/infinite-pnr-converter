@@ -1,0 +1,22 @@
+{
+  "slug": "wirgan-al-noor-makkah",
+  "name": "Wirgan Al Noor, Tapestry Collection by Hilton",
+  "city": "makkah",
+  "category": "4-star",
+  "officialStars": 4,
+  "starsSource": "Booking.com",
+  "published": [
+    {
+      "value": 7.7,
+      "unit": "km",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Booking.com",
+      "retrievedAt": "2026-12-17"
+    }
+  ],
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}
