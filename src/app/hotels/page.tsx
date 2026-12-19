@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { hotelsOpenGraph } from "@/lib/site";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HotelNotice } from "@/components/hotels/HotelNotice";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   description:
     "A hotel finder for Umrah agents: Makkah and Madinah hotels by star category, with distances, sources, and walking or shuttle access.",
   alternates: { canonical: "/hotels" },
+  openGraph: hotelsOpenGraph("/hotels"),
 };
 
 export default async function HotelsPage() {

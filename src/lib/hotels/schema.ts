@@ -109,7 +109,7 @@ export const hotelImageSchema = z.object({
   credit: text(200),
   licence: text(120),
   sourceUrl: link.refine(
-    (u) => !BLOCKED_PHOTO_HOSTS.test(new URL(u).hostname),
+    (u) => !URL.canParse(u) || !BLOCKED_PHOTO_HOSTS.test(new URL(u).hostname),
     "is a booking site or Google; use the hotel's, supplier's or Wikimedia Commons page",
   ),
 });

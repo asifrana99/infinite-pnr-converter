@@ -139,6 +139,7 @@ describe("validation", () => {
     ["gate without a source", { details_source: "" }, "details_source: say where"],
     ["shuttle contradiction", { access: "shuttle-only", shuttle_available: "FALSE" }, "shuttle_available: is FALSE"],
     ["verified without a date", { verified_at: "" }, "verified_at: verified_by and verified_at"],
+    ["no verifier", { verified_by: "", verified_at: "" }, "verified_by: a verifier must confirm"],
     ["unsafe link", { website: "javascript:alert(1)" }, "website: must be a full web address"],
     ["reserved slug", { slug: "makkah" }, "slug: is reserved"],
     ["bad slug", { slug: "../x" }, "slug: use small letters"],
@@ -211,9 +212,14 @@ describe("build", () => {
     const ok = row({ ...far, dist1_value: "30", dist2_value: "1.4", dist2_unit: "km" });
     expect(build(ok).rows[0].conflicts).toEqual([]);
     const bad = build(row({ ...far, dist1_value: "30", dist2_value: "250" })).rows[0];
-    expect(bad.state).toBe("published"); // reported, not blocked
+    expect(bad.state).toBe("skipped"); // a verifier has to pick one
+    expect(bad.problems.join("\n")).toContain("dist2_value: the two sources disagree");
     expect(bad.conflicts.join("\n")).toMatch(/250 m .* vs calculated 1390 m/);
     expect(bad.conflicts.join("\n")).toContain("sources disagree: 30 min walk");
+    const none = Object.fromEntries(HOTEL_COLUMNS.filter((c) => c.startsWith("dist2_")).map((c) => [c, ""]));
+    const picked = build(row({ ...far, ...none, dist1_value: "5" })).rows[0];
+    expect(picked.state).toBe("published"); // far from our calculation: reported, not blocked
+    expect(picked.conflicts.join("\n")).toMatch(/5 min walk .* vs calculated/);
   });
 
   test("report names photos left public for a hotel that is not published", () => {

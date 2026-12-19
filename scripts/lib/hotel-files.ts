@@ -27,7 +27,10 @@ export function readImages(file = IMAGES_FILE): Record<string, HotelImage> {
   return Object.fromEntries(Object.entries(hotels).map(([slug, i]) => [slug, hotelImageSchema.parse(i)]));
 }
 
-export const loadHotels = (today = new Date().toISOString().slice(0, 10)) =>
+/** Dates are typed in Pakistan (UTC+5); a build server on UTC must not call today's date "in the future". */
+const todayInPakistan = () => new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
+
+export const loadHotels = (today = todayInPakistan()) =>
   buildHotels(decodeCsv(fs.readFileSync(CSV_FILE)), {
     today,
     // A credited photo whose files are missing counts as no photo, so a page never shows a broken image.

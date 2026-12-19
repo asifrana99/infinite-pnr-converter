@@ -22,7 +22,7 @@ import {
   shuttleText,
   verifiedText,
 } from "@/lib/hotels/labels";
-import { absoluteUrl, hotelPath } from "@/lib/site";
+import { absoluteUrl, hotelPath, hotelsOpenGraph } from "@/lib/site";
 
 /** Cache Components needs at least one page; "unavailable" is the 404 that src/proxy.ts sends unknown hotels to. */
 export async function generateStaticParams() {
@@ -41,12 +41,10 @@ export async function generateMetadata({ params }: PageProps<"/hotel/[slug]">): 
     description,
     alternates: { canonical: hotelPath(h.slug) },
     openGraph: {
-      type: "website",
-      siteName: "Infinite Journey",
+      ...hotelsOpenGraph(hotelPath(h.slug)),
       title,
       description,
-      url: hotelPath(h.slug),
-      images: h.image ? [{ url: h.image.file, width: 960, height: 600, alt: h.image.alt }] : ["/opengraph-image"],
+      ...(h.image ? { images: [{ url: h.image.file, width: 960, height: 600, alt: h.image.alt }] } : {}),
     },
   };
 }

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run hotels:check && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -17,10 +17,12 @@
     "data:build": "tsx scripts/build-data.mts",
     "data": "npm run data:fetch && npm run data:build",
     "test:e2e": "playwright test",
+    "check:live": "playwright test --config=playwright.live.config.ts",
     "docs:screenshots": "playwright test --config=playwright.docs.config.ts",
     "logos:import": "tsx scripts/import-logos.mts",
     "logos:fetch": "tsx scripts/fetch-logos.mts",
     "hotels:build": "tsx scripts/build-hotels.mts",
+    "hotels:check": "tsx scripts/check-hotels.mts",
     "hotels:import-images": "tsx scripts/import-hotel-images.mts",
     "hotels:seed-osm": "tsx scripts/seed-hotels-osm.mts"
   },
@@ -41,6 +43,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@photostructure/tz-lookup": "^11.8.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",

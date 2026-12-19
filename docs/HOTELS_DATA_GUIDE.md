@@ -1,5 +1,8 @@
 # Hotel data guide for staff
 
+How to verify, publish and unpublish a hotel, step by step: [HOTELS_STAFF_GUIDE.md](HOTELS_STAFF_GUIDE.md). This page is
+the reference for the spreadsheet's columns, sources and photos.
+
 You add hotels in one spreadsheet, `data/hotels/hotels.csv`. One row is one hotel. Nothing appears on the website until
 `publish` is `TRUE` and every check passes.
 
@@ -13,7 +16,7 @@ column. Never type contract rates, supplier contacts or anything private in it.
    appear once the first ones are fixed.
 3. When someone at the agency has confirmed the details, set `publish` to `TRUE` and fill `verified_by` and
    `verified_at`.
-4. Run `npm run hotels:build` again, then `npm test`.
+4. Run `npm run hotels:build` again, then `npm run hotels:check` and `npm test`.
 5. Commit and push. The website updates by itself a few minutes later.
 
 If you do not use the command line, do step 1 and send the file to whoever runs the website.
@@ -39,8 +42,8 @@ Copy the number exactly as published. Never estimate. If nobody publishes it, le
 
 ## Columns
 
-Required to publish: `name`, `city`, `category`, `area`, `access` and the first distance (`dist1_value`, `dist1_unit`,
-`dist1_from`, `dist1_source`, `dist1_date`).
+Required to publish: `name`, `city`, `category`, `area`, `access`, `verified_by`, `verified_at` and the first distance
+(`dist1_value`, `dist1_unit`, `dist1_from`, `dist1_source`, `dist1_date`).
 
 | Column                   | What to write                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
@@ -67,7 +70,7 @@ Required to publish: `name`, `city`, `category`, `area`, `access` and the first 
 | `details_source`         | Where the street, gate, shuttle or walking time came from. Needed when any of those is filled           |
 | `features`               | Separate with a bar: `Haram view\|Family rooms`                                                         |
 | `website`                | The hotel's own site, starting with `https://`                                                          |
-| `verified_by`, `_at`     | `Infinite Journey` and the date someone confirmed the row. Leave both empty if nobody has. See below    |
+| `verified_by`, `_at`     | `Infinite Journey` and the date someone confirmed the row. Needed to publish. See below                 |
 | `status`                 | `active`, `renovating` or `closed`. Closed hotels are never shown                                       |
 | `notes`                  | Reminders for staff. Not shown on the website, but public on GitHub                                     |
 
@@ -75,8 +78,9 @@ A source that uses feet or miles must be converted (1 mile = 1.61 km, 1,000 ft =
 
 ## The verified line
 
-A hotel page shows "Verified by [name] on [date]" only when the row has `verified_at` **and** a name is set in
-`src/lib/hotels/config.ts` (`HOTEL_VERIFIER_NAME`). The name is empty for now, so nothing is shown as verified.
+A hotel page shows "Verified by [name] on [date]". The date is the row's `verified_at`. The name is set once for the whole
+website in `src/lib/hotels/config.ts` (`HOTEL_VERIFIER_NAME`). It is empty for now, and until it is filled the website
+build stops if any hotel is published.
 
 ## Choosing the category
 
@@ -112,14 +116,14 @@ The originals in `hotels-source/` stay on your computer. Keep a backup, along wi
 ## Reading the report
 
 - **SKIPPED**: marked `TRUE` but left off the website. Fix these first.
-- **Conflicting distances**: the published number is more than 40% away from our calculation, or two sources disagree by
-  more than double. The hotel still shows. Our calculation goes to the middle of the mosque, so hotels right beside it
-  are often listed here and may be fine.
+- **CONFLICTING SOURCES**: the two distances in the row are more than double apart. The hotel cannot be published until a
+  verifier keeps one of them. See the staff guide.
+- **Published distance far from our calculation**: more than 40% apart. The hotel still shows. Our calculation goes to the
+  middle of the mosque, so hotels right beside it are often listed here and may be fine.
 - **Drafts**: what each still needs before it can be published.
 
 ## Removing a hotel
 
-Set `publish` to `FALSE`, run the build, and delete its folder in `public/hotels/` if it has one. `npm test` fails if you
-forget.
+See "Unpublish a hotel" in the [staff guide](HOTELS_STAFF_GUIDE.md).
 
 Check every hotel again each season. Hotels close, rename and change their shuttles.

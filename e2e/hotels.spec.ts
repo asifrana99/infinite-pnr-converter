@@ -1,12 +1,11 @@
-// Hotel finder. The demo hotels exist only on the development server (port 3101); the production build is checked for
-// the opposite: published hotels only, or the empty state.
+// Hotel finder with the demo hotels, which exist only on the development server (port 3101). The production build and
+// the live site are checked in hotels-live.spec.ts.
 import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { extractText, getDocumentProxy } from "unpdf";
 
 const DEV = "http://localhost:3101";
 const shots = process.env.SCREENSHOT_DIR;
-const published = JSON.parse(fs.readFileSync("src/data/hotels.json", "utf8")) as { city: string }[];
 const status = (page: Page) => page.getByRole("status").filter({ hasText: /hotel/i });
 const chip = (page: Page, name: RegExp | string) => page.getByRole("button", { name, exact: true });
 const isPhone = () => test.info().project.name === "mobile";
@@ -308,64 +307,4 @@ test.describe("fits every width", () => {
       }
     });
   }
-});
-
-test.describe("production build", () => {
-  for (const [city, name] of [
-    ["makkah", "Makkah"],
-    ["madinah", "Madinah"],
-  ])
-    test(`/hotels/${city}: published hotels only, or a clear empty state`, async ({ page, request }) => {
-      const html = await (await request.get(`/hotels/${city}`)).text();
-      expect(html).not.toMatch(/demo-|DEMO|not a real hotel|Local demo data/);
-      const count = published.filter((h) => h.city === city).length;
-      await page.goto(`/hotels/${city}`);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${name} hotels`);
-      if (count) await expect(page.locator("article").first()).toBeVisible();
-      else {
-        await expect(page.getByRole("heading", { name: "No published hotels yet" })).toBeVisible();
-        await expect(page.getByLabel("Search hotels")).toHaveCount(0);
-      }
-      if (shots) await page.screenshot({ path: `${shots}/${test.info().project.name}-live-${city}.png` });
-    });
-
-  test("unpublished, demo and unknown hotels: a clean 404 page", async ({ page, request }) => {
-    for (const slug of ["raffles-makkah-palace", "demo-five-makkah", "no-such-hotel", "unavailable"]) {
-      const res = await request.get(`/hotel/${slug}`);
-      expect(res.status(), slug).toBe(404);
-      const html = await res.text();
-      expect(html, slug).toContain("This hotel is not available");
-      expect(html, slug).not.toMatch(/Raffles|not a real hotel/);
-    }
-    await page.goto("/hotel/raffles-makkah-palace");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This hotel is not available");
-    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
-    const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml).toContain("/hotels</loc>");
-    expect((xml.match(/\/hotel\//g) ?? []).length).toBe(published.length);
-    if (shots) await page.screenshot({ path: `${shots}/${test.info().project.name}-unavailable.png` });
-  });
-
-  test("Hotels is in the header and the footer, and leads to both cities", async ({ page }) => {
-    await page.goto("/");
-    const nav = page.getByRole("navigation", { name: "Main" });
-    const menu = nav.getByRole("button", { name: "Open menu" });
-    if (await menu.isVisible()) await menu.click();
-    await nav.getByRole("link", { name: "Hotels", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Makkah and Madinah hotels");
-    await expect(page.locator("footer").getByRole("link", { name: "Hotels", exact: true })).toHaveAttribute(
-      "href",
-      "/hotels",
-    );
-    await expect(page.locator("main").filter({ visible: true })).toContainText(
-      "1 and 2 star hotels, plus unrated budget hotels",
-    );
-    await page
-      .locator("main")
-      .filter({ visible: true })
-      .getByRole("link", { name: /^Madinah/ })
-      .click();
-    await expect(page).toHaveURL(/\/hotels\/madinah$/);
-    expect((await page.request.get("/hotels/jeddah")).status()).toBe(404);
-  });
 });

@@ -11,4 +11,4 @@ export const CONTACT = {
 };
 
 /** Date shown on the legal pages; update it whenever their text changes. */
-export const LEGAL_UPDATED = "2 December 2026";
+export const LEGAL_UPDATED = "19 December 2026";

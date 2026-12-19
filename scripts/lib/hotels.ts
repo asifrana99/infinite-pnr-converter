@@ -187,7 +187,12 @@ function problemsOf(value: unknown, groups: readonly number[], today: string): s
 
 const show = (d: PublishedDistance) => `${d.value} ${d.unit === "min-walk" ? "min walk" : d.unit} (${d.sourceName})`;
 
-/** Published distances that disagree with our calculation (over 40%) or with each other (over double). */
+/** Two sources more than double apart. A verifier has to settle this before the hotel can be published. */
+export function sourceConflict([a, b]: readonly PublishedDistance[]): string | null {
+  return a && b && publishedRatio(a, b) > 2 ? `sources disagree: ${show(a)} vs ${show(b)}` : null;
+}
+
+/** Published distances that disagree with our calculation (over 40%) or with each other. */
 function conflictsOf(h: Pick<Hotel, "city" | "published" | "lat" | "lon">): string[] {
   const out: string[] = [];
   const straight = straightLineMeters(h);
@@ -200,8 +205,8 @@ function conflictsOf(h: Pick<Hotel, "city" | "published" | "lat" | "lon">): stri
             (straight < 600 ? "; close to the mosque, so the source probably measured to a gate or the edge" : ""),
         );
     }
-  const [a, b] = h.published;
-  if (a && b && publishedRatio(a, b) > 2) out.push(`sources disagree: ${show(a)} vs ${show(b)}`);
+  const disagree = sourceConflict(h.published);
+  if (disagree) out.push(disagree);
   return out;
 }
 
@@ -224,11 +229,22 @@ export function buildHotels(csv: string, o: BuildOptions): { hotels: PublicHotel
     const publish = bool(c.publish);
     const slug = String(value.slug ?? "");
     const problems = problemsOf(value, groups, o.today);
+    // Drafts may be half filled: only compare what can be compared.
+    const complete = (value.published as Partial<PublishedDistance>[]).every(
+      (d) => typeof d.value === "number" && d.unit && d.measure && d.sourceName,
+    );
     if (typeof publish === "string") problems.push(`publish: "${publish}" must be TRUE or FALSE`);
     if (extra) problems.push('row: more cells than columns; put text that contains a comma in "double quotes"');
     if (slug && count.get(slug)! > 1) problems.push(`slug: "${slug}" is used by more than one row`);
     if (value.status === "closed") problems.push("status: closed hotels are not shown");
     if (!o.allowDemo && /^demo(-|$)/i.test(slug)) problems.push("slug: demo rows are for tests only");
+
+    if (complete && sourceConflict(value.published as PublishedDistance[]))
+      problems.push(
+        "dist2_value: the two sources disagree; a verifier must keep one value with its source in dist1 and empty dist2",
+      );
+    if (!o.allowDemo && !value.verifiedBy && !value.verifiedAt)
+      problems.push("verified_by: a verifier must confirm the hotel first");
 
     const hotel = problems.length ? undefined : (hotelSchema.parse(value) satisfies Hotel);
     const warnings: string[] = [];
@@ -240,13 +256,9 @@ export function buildHotels(csv: string, o: BuildOptions): { hotels: PublicHotel
       (category === "economy" ? stars > 2 : !category.startsWith(`${stars}`))
     )
       warnings.push(`category "${category}" but official_stars is ${stars}`);
-    if (hotel && !hotel.verifiedBy) warnings.push("not marked as verified by Infinite Journey");
 
     const image = o.images?.[slug];
     if (publish === true && hotel) hotels.push({ ...hotel, ...calculate(hotel), ...(image ? { image } : {}) });
-    const complete = (value.published as Partial<PublishedDistance>[]).every(
-      (d) => typeof d.value === "number" && d.unit && d.measure && d.sourceName,
-    );
     const located = typeof value.lat === "number" && typeof value.lon === "number";
     const sources = new Set((value.published as Partial<PublishedDistance>[]).map((d) => d.sourceName));
     rows.push({
@@ -256,7 +268,6 @@ export function buildHotels(csv: string, o: BuildOptions): { hotels: PublicHotel
       state: publish === true ? (hotel ? "published" : "skipped") : typeof publish === "string" ? "skipped" : "draft",
       problems,
       warnings,
-      // Drafts may be half filled: only compare what can be compared.
       conflicts:
         complete && (value.city === "makkah" || value.city === "madinah")
           ? conflictsOf({
@@ -296,9 +307,14 @@ export function formatReport(rows: RowReport[], orphanImages: string[] = []): st
     if (draft.length) out.push(`  drafts: rows ${draft.join(", ")}`);
   };
   section("SKIPPED: publish=TRUE but not shown until fixed", by("skipped").map(detail));
+  const conflicts = rows.flatMap((r) => r.conflicts.map((c) => `${label(r)}: ${c}`));
   section(
-    "Conflicting distances, check these",
-    rows.flatMap((r) => r.conflicts.map((c) => `${label(r)}: ${c}`)),
+    "CONFLICTING SOURCES: cannot be published until a verifier picks one value and records its source",
+    conflicts.filter((c) => c.includes(": sources disagree: ")),
+  );
+  section(
+    "Published distance far from our calculation, check these",
+    conflicts.filter((c) => !c.includes(": sources disagree: ")),
   );
   section(
     "Warnings",

@@ -5,7 +5,8 @@ import { CONTACT, LEGAL_UPDATED } from "@/lib/content/contact";
 
 export const metadata: Metadata = {
   title: "Terms of use – Infinite Journey PNR Converter",
-  description: "The terms for using the free Infinite Journey PNR Converter and its airline and airport directories.",
+  description:
+    "The terms for using the free Infinite Journey PNR Converter, its airline and airport directories, and its hotel finder.",
   alternates: { canonical: "/terms" },
 };
 
@@ -13,8 +14,8 @@ export default function TermsPage() {
   return (
     <StaticPage title="Terms of use" path="/terms" updated={LEGAL_UPDATED}>
       <p>
-        These terms apply to the PNR Converter and the airline and airport directories on this website, provided by{" "}
-        {CONTACT.company}. By using them you accept these terms.
+        These terms apply to the PNR Converter, the airline and airport directories and the hotel finder on this
+        website, provided by {CONTACT.company}. By using them you accept these terms.
       </p>
 
       <h2>A free tool, provided as it is</h2>
@@ -30,6 +31,21 @@ export default function TermsPage() {
         You are responsible for checking every itinerary before you give it to a traveller, especially dates, times,
         airports and anything the converter marks as assumed. Flight details must always be verified with the airline or
         the issuing agency before travel.
+      </p>
+
+      <h2 id="hotels">Hotel information and photos</h2>
+      <p>
+        Hotel details are for guidance only. Each published distance is shown with its source and the date we read it,
+        and sources measure in different ways. Distances marked as calculated and times marked &quot;est.&quot; are our
+        own estimates. Hotels can change their details, shuttles or names, so confirm them with the hotel or your
+        supplier before booking. We do not show prices or availability, and being listed here does not mean a hotel
+        endorses this website.
+      </p>
+      <p>
+        Hotel photos belong to the owners named in their credits and are used with permission or under the licence shown
+        with each photo. Do not reuse a photo unless its licence allows it, and keep the credit when you share it. If
+        you own a photo or represent a hotel and want something corrected or removed,{" "}
+        <Link href="/contact">contact us</Link>.
       </p>
 
       <h2>Your content</h2>
@@ -51,13 +67,15 @@ export default function TermsPage() {
         Airport data comes from OurAirports (public domain). Airline data comes from OpenFlights under the Open Database
         License (ODbL 1.0); the airline list on this site is a derivative database made available under the same
         licence. Time zones come from mwgg/Airports (MIT) and the IANA time zone database. Country flags are from
-        flag-icons (MIT), and the PDF font is Inter (SIL Open Font License).
+        flag-icons (MIT), hotel reference points are © OpenStreetMap contributors (ODbL), and the PDF font is Inter (SIL
+        Open Font License).
       </p>
 
       <h2>Liability</h2>
       <p>
         To the extent the law allows, {CONTACT.company} is not liable for losses caused by errors in converted
-        itineraries or directory data, or by relying on them without checking with the airline.
+        itineraries, directory data or hotel information, or by relying on them without checking with the airline or
+        hotel.
       </p>
 
       <h2>Changes</h2>

@@ -34,7 +34,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Stored on your device</h2>
-      <p>The converter uses your browser&apos;s local storage, not cookies, for two conveniences:</p>
+      <p>The converter uses your browser&apos;s own storage, not cookies, for these conveniences:</p>
       <ul>
         <li>
           <code>ij.agency.v1</code>: agency name, phone, website, client note and logo, only when &quot;Remember on this
@@ -43,10 +43,25 @@ export default function PrivacyPage() {
         <li>
           <code>ij.displayOptions.v1</code>: your layout and display choices.
         </li>
+        <li>
+          <code>ij.hotelShortlist.v1</code>: the hotels you add to a shortlist.
+        </li>
+        <li>
+          <code>ij.hotelFinder</code>: your last hotel filters, kept only until you close the tab.
+        </li>
       </ul>
       <p>
-        These never leave your device. Remove them with <strong>Clear saved data</strong> in the Agency branding panel,
-        or by clearing site data in your browser.
+        These never leave your device. Remove branding and display choices with <strong>Clear saved data</strong> in the
+        Agency branding panel, and a shortlist with <strong>Clear shortlist</strong> on the hotels page. Clearing site
+        data in your browser removes everything.
+      </p>
+
+      <h2>Hotel pages and photos</h2>
+      <p>
+        Hotel pages contain information about hotels, not about you or your travellers. Hotel photos are stored on this
+        website, so viewing them contacts no other site. Shortlist PDFs and images are made in your browser and are not
+        uploaded. A photo credit may name the photographer or owner, as the photo&apos;s licence requires. To have a
+        credit corrected or a photo removed, <Link href="/contact">contact us</Link>.
       </p>
 
       <h2>Contact form</h2>

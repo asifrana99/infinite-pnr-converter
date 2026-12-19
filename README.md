@@ -78,13 +78,15 @@ The finder is at `/hotels`, `/hotels/makkah` and `/hotels/madinah`; its filters 
 `tests/fixtures/hotels/`; a production build never contains them and shows "No published hotels yet" until real hotels
 are published. Each published hotel has a page at `/hotel/{slug}`; unpublished ones are a 404. The shortlist is kept in
 the browser, and its PDF and image are made there too. Set the name for the "Verified by" line in
-`src/lib/hotels/config.ts`. Staff edit `data/hotels/hotels.csv` (see [the staff guide](docs/HOTELS_DATA_GUIDE.md)).
+`src/lib/hotels/config.ts`. Staff edit `data/hotels/hotels.csv` (see [the staff guide](docs/HOTELS_STAFF_GUIDE.md) and the [column reference](docs/HOTELS_DATA_GUIDE.md)).
 
-| Script                         | What it does                                                                                                                  |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `npm run hotels:build`         | Checks every row, adds calculated distances, writes `src/data/hotels.json` and `src/data/hotels/{slug}.json`, prints a report |
-| `npm run hotels:import-images` | Photos from `hotels-source/` (git-ignored) to `public/hotels/{slug}/`, only with a credit, licence and source page            |
-| `npm run hotels:seed-osm`      | Lists OpenStreetMap hotels in `data/hotels/osm-candidates.csv` for review; never published automatically                      |
+| Script                         | What it does                                                                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run hotels:build`         | Checks every row, adds calculated distances, writes `src/data/hotels.json` and `src/data/hotels/{slug}.json`, prints a report                          |
+| `npm run hotels:check`         | Part of `npm run build`: stops it if a published hotel has no distance source, no verifier, conflicting sources, or a photo without credit and licence |
+| `npm run check:live`           | Browser checks of the hotel pages on the live website                                                                                                  |
+| `npm run hotels:import-images` | Photos from `hotels-source/` (git-ignored) to `public/hotels/{slug}/`, only with a credit, licence and source page                                     |
+| `npm run hotels:seed-osm`      | Lists OpenStreetMap hotels in `data/hotels/osm-candidates.csv` for review; never published automatically                                               |
 
 Only rows with `publish=TRUE` that pass every check reach `src/data/`. Calculated distances go to the points in
 `src/lib/hotels/reference.ts`.
