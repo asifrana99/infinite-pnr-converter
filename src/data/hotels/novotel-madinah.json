@@ -1,0 +1,24 @@
+{
+  "slug": "novotel-madinah",
+  "name": "Novotel Madinah",
+  "city": "madinah",
+  "category": "4-star",
+  "officialStars": null,
+  "area": "Gharbia",
+  "published": [
+    {
+      "value": 100,
+      "valueMax": 150,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

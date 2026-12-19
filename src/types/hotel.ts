@@ -8,6 +8,8 @@ export type DistanceBand = "under-5" | "5-10" | "10-15" | "15-plus";
 /** A distance exactly as a source published it. */
 export interface PublishedDistance {
   value: number;
+  /** Upper end of a range such as 550-600 m. */
+  valueMax?: number;
   /** "min-walk" for "5 min walk" style listings. */
   unit: "m" | "km" | "min-walk";
   /** What the source measured to. */
@@ -16,8 +18,8 @@ export interface PublishedDistance {
   measure: "straight-line" | "walking" | "unspecified";
   sourceName: string;
   sourceUrl?: string;
-  /** YYYY-MM-DD */
-  retrievedAt: string;
+  /** YYYY-MM-DD. Only our own figures may come without one. */
+  retrievedAt?: string;
 }
 
 export interface HotelShuttle {
@@ -57,10 +59,10 @@ export interface Hotel {
   addressNote?: string;
   lat?: number;
   lon?: number;
-  /** At least one, preferred first. */
+  /** Preferred first; empty when nobody has given a distance. */
   published: PublishedDistance[];
-  /** Set by staff, never derived. */
-  access: HotelAccess;
+  /** Set by staff, never derived; left out when not known. */
+  access?: HotelAccess;
   /** Only when a source states it. */
   walkMinutesPublished?: number;
   shuttle?: HotelShuttle;
@@ -69,9 +71,6 @@ export interface Hotel {
   detailsSource?: string;
   features?: string[];
   website?: string;
-  verifiedBy?: "Infinite Journey";
-  /** YYYY-MM-DD */
-  verifiedAt?: string;
   status: HotelStatus;
 }
 
@@ -85,8 +84,6 @@ export interface HotelCalculated {
 }
 
 /** One entry of src/data/hotels.json (published hotels only; staff notes are never included). */
-export interface PublicHotel extends Omit<Hotel, "verifiedBy">, HotelCalculated {
-  /** On the website this is the name from src/lib/hotels/config.ts. */
-  verifiedBy?: string;
+export interface PublicHotel extends Hotel, HotelCalculated {
   image?: HotelImage;
 }

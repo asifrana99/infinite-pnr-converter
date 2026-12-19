@@ -1,7 +1,7 @@
 /** Hotel finder logic: filters <-> URL query, matching, counts and sorting. No React, so it is easy to test. */
 import { fold } from "@/lib/directory/search";
 import type { DistanceBand, HotelAccess, HotelCategory, PublicHotel } from "@/types/hotel";
-import { DETOUR, METERS_PER_MINUTE } from "./distance";
+import { DETOUR, METERS_PER_MINUTE, metersOf } from "./distance";
 import { ACCESS, BANDS, CATEGORIES } from "./labels";
 
 export type HotelSort = "nearest" | "name" | "stars";
@@ -16,7 +16,6 @@ export interface HotelFilters {
   area: string;
   gate: string;
   photo: boolean;
-  verified: boolean;
   q: string;
   sort: HotelSort;
   view: HotelView;
@@ -28,7 +27,6 @@ export const NO_FILTERS: HotelFilters = {
   area: "",
   gate: "",
   photo: false,
-  verified: false,
   q: "",
   sort: "nearest",
   view: "cards",
@@ -38,8 +36,6 @@ export interface FilterOptions {
   areas: string[];
   streets: string[];
   gates: string[];
-  /** Some hotel is shown as verified; otherwise the filter would only hide everything. */
-  verified: boolean;
 }
 const unique = (list: (string | undefined)[]) =>
   [...new Set(list.filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, "en"));
@@ -50,7 +46,6 @@ export function filterOptions(hotels: PublicHotel[]): FilterOptions {
     areas,
     streets: unique(hotels.map((h) => h.street)).filter((s) => !areas.includes(s)),
     gates: unique(hotels.map((h) => h.nearestGate)),
-    verified: hotels.some((h) => h.verifiedBy),
   };
 }
 
@@ -69,7 +64,6 @@ export function parseFilters(params: URLSearchParams, options: FilterOptions): H
     area: oneOf("area", [...options.areas, ...options.streets]),
     gate: oneOf("gate", options.gates),
     photo: params.get("photo") === "1",
-    verified: options.verified && params.get("verified") === "1",
     q: (params.get("q") ?? "").trim().slice(0, 100),
     sort: sort === "name" || sort === "stars" ? sort : "nearest",
     view: params.get("view") === "table" ? "table" : "cards",
@@ -85,7 +79,6 @@ export function filtersToQuery(f: HotelFilters): string {
     ["area", f.area],
     ["gate", f.gate],
     ["photo", f.photo ? "1" : ""],
-    ["verified", f.verified ? "1" : ""],
     ["q", f.q.trim()],
     ["sort", f.sort === "nearest" ? "" : f.sort],
     ["view", f.view === "cards" ? "" : f.view],
@@ -97,7 +90,7 @@ export function filtersToQuery(f: HotelFilters): string {
 
 /** Filters other than category, search, sort and view: the number on the phone "Filters" button. */
 export const panelFilterCount = (f: HotelFilters) =>
-  f.band.length + f.access.length + [f.area, f.gate, f.photo, f.verified].filter(Boolean).length;
+  f.band.length + f.access.length + [f.area, f.gate, f.photo].filter(Boolean).length;
 export const isFiltered = (f: HotelFilters) => f.cat.length > 0 || f.q.trim() !== "" || panelFilterCount(f) > 0;
 
 /** Accents, case and punctuation ignored: "al-tawhid" finds "Al Tawhid". */
@@ -106,14 +99,17 @@ const searchable = (s: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
+/** "Shuttle service" without more detail may be either kind, so both shuttle filters find it. */
+const accessOf = (h: PublicHotel): HotelAccess[] =>
+  h.access ? [h.access] : h.shuttle?.available ? ["walking-shuttle", "shuttle-only"] : [];
+
 export function matchesFilters(h: PublicHotel, f: HotelFilters): boolean {
   if (f.cat.length && !f.cat.includes(h.category)) return false;
   if (f.band.length && (!h.distanceBand || !f.band.includes(h.distanceBand))) return false;
-  if (f.access.length && !f.access.includes(h.access)) return false;
+  if (f.access.length && !accessOf(h).some((a) => f.access.includes(a))) return false;
   if (f.area && h.area !== f.area && h.street !== f.area) return false;
   if (f.gate && h.nearestGate !== f.gate) return false;
   if (f.photo && !h.image) return false;
-  if (f.verified && !h.verifiedBy) return false;
   const q = searchable(f.q);
   if (!q) return true;
   const text = searchable([h.name, h.nameAr, h.area, h.street].filter(Boolean).join(" "));
@@ -129,8 +125,7 @@ export function sortMeters(h: PublicHotel): number {
   const d = h.published[0];
   if (!d) return Infinity;
   if (d.unit === "min-walk") return (d.value * METERS_PER_MINUTE) / DETOUR;
-  const meters = d.unit === "km" ? d.value * 1000 : d.value;
-  return d.measure === "walking" ? meters / DETOUR : meters;
+  return d.measure === "walking" ? metersOf(d) / DETOUR : metersOf(d);
 }
 
 const byName = (a: PublicHotel, b: PublicHotel) => a.name.localeCompare(b.name, "en");

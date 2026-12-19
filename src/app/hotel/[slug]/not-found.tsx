@@ -10,8 +10,8 @@ export default function HotelNotFound() {
       <p className="text-sm font-semibold tracking-wide text-brand uppercase">Hotels</p>
       <h1 className="mt-2 text-3xl font-semibold text-navy">This hotel is not available</h1>
       <p className="mx-auto mt-3 max-w-xl text-slate-700">
-        It may not be published yet, or it may have been removed. We only show hotels after our staff have checked their
-        details and sources.
+        It may not be published yet, or it may have been removed. Contact us if you need details of a hotel that is not
+        listed.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link href="/hotels/makkah" className={`${button} bg-navy text-white hover:bg-navy-700`}>

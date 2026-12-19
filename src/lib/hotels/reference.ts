@@ -14,3 +14,6 @@ export const REFERENCE: Record<HotelCity, { name: string; lat: number; lon: numb
 
 /** Coordinates further than this from the mosque are taken as a typing mistake (e.g. lat and lon swapped). */
 export const MAX_KM_FROM_MOSQUE = 30;
+
+/** The source name of distances that come from our own hotel list. */
+export const OWN_SOURCE = "Infinite Journey";

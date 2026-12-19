@@ -18,6 +18,7 @@ for (const path of [
   "/hotels/makkah",
   "/hotels/madinah",
   "/hotel/no-such-hotel",
+  "/hotel/novotel-madinah",
   "/airlines",
   "/airports",
   "/airline/ek",

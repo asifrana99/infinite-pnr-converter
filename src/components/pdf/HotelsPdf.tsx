@@ -5,9 +5,8 @@ import {
   calculatedText,
   categoryLabel,
   CITY,
-  distanceCredit,
-  distanceText,
   locationText,
+  mainDistance,
   shuttleText,
 } from "@/lib/hotels/labels";
 import { agencyContact, SHARE_DISCLAIMER } from "@/lib/hotels/share";
@@ -85,6 +84,7 @@ export function HotelsPdf({ city, hotels, agency, preparedOn, brandLogoSrc, phot
           {hotels.map((x) => {
             const calculated = calculatedText(x);
             const shuttle = shuttleText(x);
+            const distance = mainDistance(x);
             const photo = photos?.[x.slug];
             return (
               // wrap={false}: a hotel is never split across pages.
@@ -112,8 +112,8 @@ export function HotelsPdf({ city, hotels, agency, preparedOn, brandLogoSrc, phot
                   </Text>
                   <Text>{locationText(x)}</Text>
                   <Text>{accessText(x)}</Text>
-                  <Text style={h.distance}>{distanceText(x.published[0], city)}</Text>
-                  <Text style={s.meta}>{distanceCredit(x.published[0])}</Text>
+                  <Text style={h.distance}>{distance.text}</Text>
+                  {distance.credit && <Text style={s.meta}>{distance.credit}</Text>}
                   {calculated && <Text style={s.meta}>{calculated}</Text>}
                   {x.nearestGate && <Text>Nearest gate: {x.nearestGate}</Text>}
                   {shuttle && <Text>Shuttle: {shuttle}</Text>}

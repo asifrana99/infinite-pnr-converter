@@ -1,25 +1,13 @@
 # Hotel data guide for staff
 
-How to verify, publish and unpublish a hotel, step by step: [HOTELS_STAFF_GUIDE.md](HOTELS_STAFF_GUIDE.md). This page is
-the reference for the spreadsheet's columns, sources and photos.
+To add, change or hide a hotel, start with the one-page guide: [ADD_A_HOTEL.md](ADD_A_HOTEL.md). This page is the
+reference for every column, sources and photos.
 
 You add hotels in one spreadsheet, `data/hotels/hotels.csv`. One row is one hotel. Nothing appears on the website until
 `publish` is `TRUE` and every check passes.
 
 **The project's GitHub repository is public.** Anyone can read this spreadsheet, including draft rows and the `notes`
 column. Never type contract rates, supplier contacts or anything private in it.
-
-## The short version
-
-1. Open `data/hotels/hotels.csv` and fill in a row (columns below).
-2. Run `npm run hotels:build` and read the report. Fix what it lists for your rows and run it again; new checks can
-   appear once the first ones are fixed.
-3. When someone at the agency has confirmed the details, set `publish` to `TRUE` and fill `verified_by` and
-   `verified_at`.
-4. Run `npm run hotels:build` again, then `npm run hotels:check` and `npm test`.
-5. Commit and push. The website updates by itself a few minutes later.
-
-If you do not use the command line, do step 1 and send the file to whoever runs the website.
 
 ## Saving the file
 
@@ -42,8 +30,8 @@ Copy the number exactly as published. Never estimate. If nobody publishes it, le
 
 ## Columns
 
-Required to publish: `name`, `city`, `category`, `area`, `access`, `verified_by`, `verified_at` and the first distance
-(`dist1_value`, `dist1_unit`, `dist1_from`, `dist1_source`, `dist1_date`).
+Required to publish: `name`, `city`, `category` and `area`. An empty `distance` or `access` is shown as "not listed". The
+columns may be in any order, and the rest of a row may be left out.
 
 | Column                   | What to write                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
@@ -57,11 +45,12 @@ Required to publish: `name`, `city`, `category`, `area`, `access`, `verified_by`
 | `area`                   | District, e.g. `Ajyad`, `Misfalah`, `Aziziyah`, `Markaziyah North`. Spell it the same way every time    |
 | `street`, `address_note` | Street name; anything that helps find the hotel                                                         |
 | `lat`, `lon`             | Map position, e.g. `21.4199` and `39.8270`. Used for our own calculated distance                        |
-| `dist1_value`, `_unit`   | The published number and `m`, `km` or `min-walk`. "5 min walk" is `5` and `min-walk`                    |
+| `distance`               | Our own figure: `600 m`, `550-600 m`, `1.2 km` or `7 min walk`. Shown as provided by Infinite Journey   |
+| `dist1_value`, `_unit`   | Another source's number and `m`, `km` or `min-walk`, instead of `distance`                              |
 | `dist1_from`, `_gate`    | What it was measured to: `haram`, `nabawi` or `gate`. For a gate, write its name in `dist1_gate`        |
 | `dist1_measure`          | `walking`, `straight-line`, or `unspecified` when the source does not say                               |
 | `dist1_source`, `_url`   | Where you read it, e.g. `Hotel website`; the page address if it is public                               |
-| `dist1_date`             | The day you read it                                                                                     |
+| `dist1_date`             | The day you read it, or the date of our own figure. Required for every source except our own            |
 | `dist2_...`              | A second source, if there is one. Put the one you trust most in `dist1`                                 |
 | `access`                 | `walking`, `walking-shuttle` or `shuttle-only`. You decide this; it is never worked out for you         |
 | `walk_minutes_published` | Walking minutes, only if a source states them                                                           |
@@ -70,17 +59,10 @@ Required to publish: `name`, `city`, `category`, `area`, `access`, `verified_by`
 | `details_source`         | Where the street, gate, shuttle or walking time came from. Needed when any of those is filled           |
 | `features`               | Separate with a bar: `Haram view\|Family rooms`                                                         |
 | `website`                | The hotel's own site, starting with `https://`                                                          |
-| `verified_by`, `_at`     | `Infinite Journey` and the date someone confirmed the row. Needed to publish. See below                 |
 | `status`                 | `active`, `renovating` or `closed`. Closed hotels are never shown                                       |
 | `notes`                  | Reminders for staff. Not shown on the website, but public on GitHub                                     |
 
 A source that uses feet or miles must be converted (1 mile = 1.61 km, 1,000 ft = 305 m). Say so in `notes`.
-
-## The verified line
-
-A hotel page shows "Verified by [name] on [date]". The date is the row's `verified_at`. The name is set once for the whole
-website in `src/lib/hotels/config.ts` (`HOTEL_VERIFIER_NAME`). It is empty for now, and until it is filled the website
-build stops if any hotel is published.
 
 ## Choosing the category
 
@@ -98,32 +80,37 @@ its star ratings are not official. The file is replaced every time the command r
 
 ## Photos
 
-Use only photos you have permission to publish: from the hotel, the supplier, your own staff, or Wikimedia Commons.
-Never take one from Booking.com, another booking site or Google: the import refuses those addresses. A hotel without a
-cleared photo shows a neutral placeholder.
+Free photos only. A hotel's photo must be a file on Wikimedia Commons with one of these licences: CC0, CC BY, CC BY-SA or
+Public domain. The file's title or description must clearly name that hotel. Check that its source makes sense: a
+"free" photo copied from a news or booking site is not free. Unsplash and Pexels photos may only be used as general
+pictures of a city. Booking-site and Google photos are never allowed, and the import refuses them. A hotel without a free
+photo shows a neutral placeholder.
 
 1. Publish the hotel first. Photos of drafts are refused, because every imported photo is public.
 2. Put the photo in `hotels-source/images/`, named with the slug: `makarem-ajyad-makkah.jpg`. JPG, PNG or WebP, at least
    960 x 600 pixels. It is cropped to that shape around the centre.
 3. Add a row to `hotels-source/images.csv` with the columns `slug,alt,credit,licence,sourceUrl`. For example:
-   `makarem-ajyad-makkah,Front of the hotel from Ajyad Street,Makarem Hotels,Used with permission,https://the-hotels-own-website/`
-   All five are needed. `sourceUrl` is the page the photo came from; for a photo sent by email, use the hotel's or
-   supplier's website. They are recorded in `data/hotels/photo-credits.json` and shown on the hotel's page.
+   `makarem-ajyad-makkah,Front of the hotel,Author's name,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Name.jpg`
+   All five are needed and are on the photo's Commons page. They are recorded in `data/hotels/photo-credits.json` and
+   shown on the hotel's page.
 4. Run `npm run hotels:import-images`, then `npm run hotels:build`.
 
-The originals in `hotels-source/` stay on your computer. Keep a backup, along with the permission emails.
+The pictures of the two cities on `/hotels` work the same way, with the names `area-makkah` and `area-madinah`.
+
+The originals in `hotels-source/` stay on your computer.
 
 ## Reading the report
 
 - **SKIPPED**: marked `TRUE` but left off the website. Fix these first.
 - **CONFLICTING SOURCES**: the two distances in the row are more than double apart. The hotel cannot be published until a
-  verifier keeps one of them. See the staff guide.
+  you keep one of them in `dist1_...` with its source, and empty the `dist2_...` cells.
 - **Published distance far from our calculation**: more than 40% apart. The hotel still shows. Our calculation goes to the
   middle of the mosque, so hotels right beside it are often listed here and may be fine.
 - **Drafts**: what each still needs before it can be published.
 
 ## Removing a hotel
 
-See "Unpublish a hotel" in the [staff guide](HOTELS_STAFF_GUIDE.md).
+Set `publish` to `FALSE`. If it has a photo, also delete its folder in `public/hotels/` and its entry in
+`data/hotels/photo-credits.json`.
 
 Check every hotel again each season. Hotels close, rename and change their shuttles.

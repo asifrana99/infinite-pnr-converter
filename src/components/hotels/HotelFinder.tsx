@@ -280,24 +280,15 @@ export function HotelFinderView({ city, hotels, query }: Props & { query: string
               </select>
             </div>
           )}
-          {(
-            [
-              ["photo", "Has photo"],
-              ...(options.verified
-                ? ([["verified", `Verified by ${hotels.find((h) => h.verifiedBy)?.verifiedBy}`]] as const)
-                : []),
-            ] as const
-          ).map(([key, label]) => (
-            <label key={key} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-800">
-              <input
-                type="checkbox"
-                checked={filters[key]}
-                onChange={(e) => set({ [key]: e.target.checked })}
-                className="size-4 accent-brand"
-              />
-              {label}
-            </label>
-          ))}
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-800">
+            <input
+              type="checkbox"
+              checked={filters.photo}
+              onChange={(e) => set({ photo: e.target.checked })}
+              className="size-4 accent-brand"
+            />
+            Has photo
+          </label>
         </div>
       </div>
 

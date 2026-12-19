@@ -41,8 +41,8 @@ export async function HotelCityPage({ city }: { city: HotelCity }) {
           <section className="rounded-2xl border bg-white px-6 py-12 text-center shadow-sm">
             <h2 className="text-xl font-semibold text-navy">No published hotels yet</h2>
             <p className="mx-auto mt-2 max-w-xl text-slate-700">
-              {name} hotels will appear here once our staff have checked their details and sources. For hotel options
-              now, contact Infinite Journey.
+              {name} hotels will appear here as soon as they are published. For hotel options now, contact Infinite
+              Journey.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <a
@@ -68,8 +68,9 @@ export async function HotelCityPage({ city }: { city: HotelCity }) {
             How distances work
           </h2>
           <p className="mt-2">
-            The main distance is shown exactly as its source published it, with the source and month. Sources measure in
-            different ways: some to the nearest gate, some along the street, some in a straight line.
+            The main distance is shown as its source gave it, with the source and date. Many come from Infinite
+            Journey&apos;s own hotel list. Sources measure in different ways: some to the nearest gate, some along the
+            street, some in a straight line.
           </p>
           <p className="mt-2">
             So that hotels can be compared, we also calculate a straight-line distance{" "}

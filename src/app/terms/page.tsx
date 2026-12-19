@@ -42,10 +42,10 @@ export default function TermsPage() {
         endorses this website.
       </p>
       <p>
-        Hotel photos belong to the owners named in their credits and are used with permission or under the licence shown
-        with each photo. Do not reuse a photo unless its licence allows it, and keep the credit when you share it. If
-        you own a photo or represent a hotel and want something corrected or removed,{" "}
-        <Link href="/contact">contact us</Link>.
+        Photos belong to the authors named in their credits and are used under the free licence shown with each photo;
+        they are cropped to fit. Pictures of Makkah and Madinah in general are not photos of a hotel. Do not reuse a
+        photo unless its licence allows it, and keep the credit when you share it. If you own a photo or represent a
+        hotel and want something corrected or removed, <Link href="/contact">contact us</Link>.
       </p>
 
       <h2>Your content</h2>

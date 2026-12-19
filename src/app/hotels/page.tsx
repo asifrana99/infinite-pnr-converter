@@ -3,9 +3,12 @@ import { hotelsOpenGraph } from "@/lib/site";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HotelNotice } from "@/components/hotels/HotelNotice";
+import { PhotoCredit } from "@/components/hotels/HotelPhoto";
 import { PageHero } from "@/components/layout/PageHero";
 import { hotelsIn } from "@/lib/hotels/data";
 import { CATEGORIES, CITY } from "@/lib/hotels/labels";
+import type { HotelImage } from "@/types/hotel";
+import credits from "../../../data/hotels/photo-credits.json";
 
 export const metadata: Metadata = {
   title: "Makkah and Madinah Hotels for Umrah Agents – Infinite Journey",
@@ -15,11 +18,15 @@ export const metadata: Metadata = {
   openGraph: hotelsOpenGraph("/hotels"),
 };
 
+/** General pictures of the two cities; never a hotel's photo. */
+const AREA: Record<string, HotelImage | undefined> = credits.areas;
+
 export default async function HotelsPage() {
   const cities = await Promise.all(
     (["makkah", "madinah"] as const).map(async (id) => ({
       id,
       ...CITY[id],
+      photo: AREA[`area-${id}`],
       count: (await hotelsIn(id)).hotels.length,
     })),
   );
@@ -37,10 +44,27 @@ export default async function HotelsPage() {
         <h2 className="sr-only">Choose a city</h2>
         <ul className="grid gap-4 md:grid-cols-2">
           {cities.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} className="flex flex-col">
+              {c.photo && (
+                <figure className="mb-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- already resized, self-hosted WebP */}
+                  <img
+                    src={c.photo.file}
+                    srcSet={`${c.photo.thumb} 480w, ${c.photo.file} 960w`}
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    alt={c.photo.alt}
+                    width={960}
+                    height={600}
+                    className="aspect-[2/1] w-full rounded-2xl object-cover"
+                  />
+                  <figcaption className="mt-1 text-xs break-words text-slate-600">
+                    <PhotoCredit image={c.photo} />
+                  </figcaption>
+                </figure>
+              )}
               <Link
                 href={c.path}
-                className="group flex h-full items-center justify-between gap-4 rounded-2xl border bg-white p-6 shadow-sm outline-none hover:border-brand hover:shadow-md focus-visible:ring-3 focus-visible:ring-brand/40 sm:p-8"
+                className="group flex flex-1 items-center justify-between gap-4 rounded-2xl border bg-white p-6 shadow-sm outline-none hover:border-brand hover:shadow-md focus-visible:ring-3 focus-visible:ring-brand/40 sm:p-8"
               >
                 <span>
                   <span className="block text-2xl font-semibold text-navy">{c.name}</span>

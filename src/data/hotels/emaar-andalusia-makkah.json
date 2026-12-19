@@ -1,0 +1,24 @@
+{
+  "slug": "emaar-andalusia-makkah",
+  "name": "Emaar Andalusia",
+  "city": "makkah",
+  "category": "3-star",
+  "officialStars": null,
+  "area": "Misfalah",
+  "street": "Ibrahim Khalil Road",
+  "published": [
+    {
+      "value": 300,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

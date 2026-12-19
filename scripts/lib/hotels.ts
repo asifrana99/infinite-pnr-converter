@@ -4,6 +4,7 @@
  */
 import type { Hotel, HotelImage, PublicHotel, PublishedDistance } from "../../src/types/hotel";
 import { calculate, publishedRatio, publishedVsCalculated, straightLineMeters } from "../../src/lib/hotels/distance";
+import { OWN_SOURCE } from "../../src/lib/hotels/reference";
 import { hotelSchema } from "../../src/lib/hotels/schema";
 import { parseCsv } from "./csv";
 
@@ -11,21 +12,24 @@ const DIST_FIELDS = ["value", "unit", "from", "gate", "measure", "source", "url"
 const DIST_GROUPS = [1, 2] as const;
 
 export const HOTEL_COLUMNS: readonly string[] = [
+  // The short form: staff can paste just these and leave the rest of the row out.
   "publish",
-  "slug",
   "name",
-  "name_ar",
   "city",
   "category",
-  "official_stars",
-  "stars_source",
   "area",
+  "distance",
+  "access",
+  // Everything else is optional.
   "street",
   "address_note",
+  "slug",
+  "name_ar",
+  "official_stars",
+  "stars_source",
   "lat",
   "lon",
   ...DIST_GROUPS.flatMap((n) => DIST_FIELDS.map((f) => `dist${n}_${f}`)),
-  "access",
   "walk_minutes_published",
   "shuttle_available",
   "shuttle_frequency",
@@ -36,8 +40,6 @@ export const HOTEL_COLUMNS: readonly string[] = [
   "details_source",
   "features",
   "website",
-  "verified_by",
-  "verified_at",
   "status",
   "notes",
 ];
@@ -53,6 +55,12 @@ export interface RowReport {
   /** Worth a look, but does not stop publishing. */
   warnings: string[];
   conflicts: string[];
+  /** Optional facts that are empty; the website says "Not listed". */
+  missing: string[];
+  /** A lead from our online research, not from our own list. */
+  research: boolean;
+  /** Text that looks like a price. Prices must never be in this public file. */
+  price?: string;
   missingImage: boolean;
   missingCoordinates: boolean;
   singleSource: boolean;
@@ -90,6 +98,29 @@ function checkHeader(header: string[]) {
   if (problems.length) throw new Error(`hotels.csv header: ${problems.join("; ")}`);
 }
 
+const PRICE =
+  /\b(?:SAR|PKR|USD|Rs\.?|riyals?|rupees?)\s*[\d,.]*\d|\d[\d,.]*\s*(?:SAR|PKR|USD|riyals?|rupees?)\b|[$£€]\s*\d|\b(?:price|rate)s?\s*[:=]?\s*\d/i;
+
+/** "550-600 m", "1.2 km", "7 min walk" -> value, range and unit. */
+export function parseDistance(s: string): { value: number; valueMax?: number; unit: "m" | "km" | "min-walk" } | null {
+  const m = /^(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(m|km|min(?:utes?)?(?:[\s-]*walk)?)$/i.exec(
+    s.replace(/(\d),(?=\d{3})/g, "$1").trim(),
+  );
+  if (!m) return null;
+  const unit = m[3].toLowerCase();
+  return {
+    value: Number(m[1]),
+    ...(m[2] ? { valueMax: Number(m[2]) } : {}),
+    unit: unit === "m" || unit === "km" ? unit : "min-walk",
+  };
+}
+
+/** "3 STAR" -> "3-star"; 1 and 2 star hotels are economy here. */
+const category = (s: string) => {
+  const c = choice(s);
+  return c && /^([12]-stars?|economy-plus)$/.test(c) ? "economy" : c?.replace(/-stars$/, "-star");
+};
+
 /** "" -> undefined, TRUE/FALSE -> boolean, anything else -> the text itself, which the schema rejects. */
 const bool = (s: string) => (!s ? undefined : /^(true|yes)$/i.test(s) ? true : /^(false|no)$/i.test(s) ? false : s);
 const num = (s: string) => (!s ? undefined : /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s);
@@ -98,7 +129,9 @@ const choice = (s: string) => str(s.toLowerCase().replace(/\s+/g, "-"));
 const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 
 function toCandidate(c: Record<string, string>) {
-  const groups = DIST_GROUPS.filter((n) => DIST_FIELDS.some((f) => c[`dist${n}_${f}`]));
+  const short = /^not listed$/i.test(c.distance) ? "" : c.distance;
+  const quick = short ? parseDistance(short) : null;
+  const groups = DIST_GROUPS.filter((n) => (n === 1 && quick) || DIST_FIELDS.some((f) => c[`dist${n}_${f}`]));
   const shuttle = defined({
     available: bool(c.shuttle_available),
     frequency: str(c.shuttle_frequency),
@@ -108,14 +141,22 @@ function toCandidate(c: Record<string, string>) {
   });
   const features = c.features.split(/[|;]/).map((f) => f.trim());
   const slug = slugify(c.name);
+  const own = (quick && !c.dist1_source) || c.dist1_source === OWN_SOURCE;
   return {
     groups,
+    quick: !!quick,
+    distanceProblem:
+      short && !quick
+        ? `distance: "${short}" must look like 600 m, 550-600 m, 1.2 km or 7 min walk`
+        : quick && (c.dist1_value || c.dist1_unit)
+          ? "distance: fill either distance or dist1_value and dist1_unit, not both"
+          : null,
     value: defined({
       slug: c.slug || (slug && (slug.split("-").includes(c.city.toLowerCase()) ? slug : `${slug}-${slugify(c.city)}`)),
       name: str(c.name),
       nameAr: str(c.name_ar),
       city: choice(c.city),
-      category: choice(c.category),
+      category: category(c.category),
       officialStars: num(c.official_stars) ?? null,
       starsSource: str(c.stars_source),
       area: str(c.area),
@@ -125,6 +166,17 @@ function toCandidate(c: Record<string, string>) {
       lon: num(c.lon),
       published: groups.map((n) => {
         const g = (f: (typeof DIST_FIELDS)[number]) => c[`dist${n}_${f}`];
+        // The short form is our own figure, measured to the mosque, unless the dist1_ columns say otherwise.
+        if (n === 1 && quick)
+          return defined({
+            ...quick,
+            from: choice(g("from")) ?? (choice(c.city) === "madinah" ? "nabawi" : "haram"),
+            gateName: str(g("gate")),
+            measure: choice(g("measure")) ?? (quick.unit === "min-walk" ? "walking" : "unspecified"),
+            sourceName: str(g("source")) ?? OWN_SOURCE,
+            sourceUrl: str(g("url")),
+            retrievedAt: str(g("date")),
+          });
         return defined({
           value: num(g("value")),
           unit: choice(g("unit")),
@@ -140,11 +192,9 @@ function toCandidate(c: Record<string, string>) {
       walkMinutesPublished: num(c.walk_minutes_published),
       shuttle: Object.keys(shuttle).length ? shuttle : undefined,
       nearestGate: str(c.nearest_gate),
-      detailsSource: str(c.details_source),
+      detailsSource: str(c.details_source) ?? (own ? OWN_SOURCE : undefined),
       features: c.features ? features.filter(Boolean) : undefined,
       website: str(c.website),
-      verifiedBy: str(c.verified_by),
-      verifiedAt: str(c.verified_at),
       status: choice(c.status) ?? "active",
     }),
   };
@@ -177,17 +227,17 @@ function problemsOf(value: unknown, groups: readonly number[], today: string): s
       return `${column}: "${String(at)}" must be ${i.expected === "boolean" ? "TRUE or FALSE" : `a ${i.expected}`}`;
     return `${column}: ${i.message}`;
   });
-  const h = value as { published: { retrievedAt?: string }[]; verifiedAt?: string };
+  const h = value as { published: { retrievedAt?: string }[] };
   h.published.forEach((d, i) => {
     if (d.retrievedAt && d.retrievedAt > today) problems.push(`dist${groups[i]}_date: is in the future`);
   });
-  if (h.verifiedAt && h.verifiedAt > today) problems.push("verified_at: is in the future");
   return [...new Set(problems)];
 }
 
-const show = (d: PublishedDistance) => `${d.value} ${d.unit === "min-walk" ? "min walk" : d.unit} (${d.sourceName})`;
+const show = (d: PublishedDistance) =>
+  `${d.value}${d.valueMax ? `-${d.valueMax}` : ""} ${d.unit === "min-walk" ? "min walk" : d.unit} (${d.sourceName})`;
 
-/** Two sources more than double apart. A verifier has to settle this before the hotel can be published. */
+/** Two sources more than double apart. Staff have to settle this before the hotel can be published. */
 export function sourceConflict([a, b]: readonly PublishedDistance[]): string | null {
   return a && b && publishedRatio(a, b) > 2 ? `sources disagree: ${show(a)} vs ${show(b)}` : null;
 }
@@ -222,40 +272,38 @@ export function buildHotels(csv: string, o: BuildOptions): { hotels: PublicHotel
     const c = Object.fromEntries(header.map((h, k) => [h, (cells[k] ?? "").trim()]));
     return [{ row: i + 2, c, extra: cells.slice(header.length).some((x) => x.trim()), ...toCandidate(c) }];
   });
-  const count = new Map<unknown, number>();
-  for (const { value } of parsed) count.set(value.slug, (count.get(value.slug) ?? 0) + 1);
+  /** Rows to publish per slug. A research draft may share the slug of a published hotel. */
+  const live = new Map<unknown, number>();
+  for (const { c, value } of parsed)
+    if (bool(c.publish) === true) live.set(value.slug, (live.get(value.slug) ?? 0) + 1);
 
-  for (const { row, c, extra, value, groups } of parsed) {
+  for (const { row, c, extra, value, groups, quick, distanceProblem } of parsed) {
     const publish = bool(c.publish);
     const slug = String(value.slug ?? "");
-    const problems = problemsOf(value, groups, o.today);
+    const problems = problemsOf(value, groups, o.today).map((p) =>
+      quick ? p.replace(/^dist1_value:/, "distance:") : p,
+    );
+    if (distanceProblem) problems.push(distanceProblem);
     // Drafts may be half filled: only compare what can be compared.
     const complete = (value.published as Partial<PublishedDistance>[]).every(
       (d) => typeof d.value === "number" && d.unit && d.measure && d.sourceName,
     );
     if (typeof publish === "string") problems.push(`publish: "${publish}" must be TRUE or FALSE`);
     if (extra) problems.push('row: more cells than columns; put text that contains a comma in "double quotes"');
-    if (slug && count.get(slug)! > 1) problems.push(`slug: "${slug}" is used by more than one row`);
+    if (slug && (live.get(slug) ?? 0) > (publish === true ? 1 : 0))
+      problems.push(`slug: "${slug}" is used by ${publish === true ? "more than one row" : "a published row"}`);
     if (value.status === "closed") problems.push("status: closed hotels are not shown");
     if (!o.allowDemo && /^demo(-|$)/i.test(slug)) problems.push("slug: demo rows are for tests only");
 
     if (complete && sourceConflict(value.published as PublishedDistance[]))
-      problems.push(
-        "dist2_value: the two sources disagree; a verifier must keep one value with its source in dist1 and empty dist2",
-      );
-    if (!o.allowDemo && !value.verifiedBy && !value.verifiedAt)
-      problems.push("verified_by: a verifier must confirm the hotel first");
+      problems.push("dist2_value: the two sources disagree; keep one value with its source in dist1 and empty dist2");
 
     const hotel = problems.length ? undefined : (hotelSchema.parse(value) satisfies Hotel);
     const warnings: string[] = [];
     const stars = value.officialStars;
-    const category = String(value.category ?? "");
-    if (
-      typeof stars === "number" &&
-      category &&
-      (category === "economy" ? stars > 2 : !category.startsWith(`${stars}`))
-    )
-      warnings.push(`category "${category}" but official_stars is ${stars}`);
+    const group = String(value.category ?? "");
+    if (typeof stars === "number" && group && (group === "economy" ? stars > 2 : !group.startsWith(`${stars}`)))
+      warnings.push(`category "${group}" but official_stars is ${stars}`);
 
     const image = o.images?.[slug];
     if (publish === true && hotel) hotels.push({ ...hotel, ...calculate(hotel), ...(image ? { image } : {}) });
@@ -276,6 +324,16 @@ export function buildHotels(csv: string, o: BuildOptions): { hotels: PublicHotel
               ...(located ? { lat: value.lat as number, lon: value.lon as number } : {}),
             })
           : [],
+      research: c.notes.startsWith("SEED"),
+      missing: [
+        !groups.length && "distance",
+        !value.access && "access",
+        !value.street && "street",
+        value.officialStars === null && "official_stars",
+        !located && "lat/lon",
+        !image && "photo",
+      ].filter((x) => typeof x === "string"),
+      ...(PRICE.test(Object.values(c).join("\n")) ? { price: PRICE.exec(Object.values(c).join("\n"))![0] } : {}),
       missingImage: !image,
       missingCoordinates: !located,
       singleSource: sources.size === 1,
@@ -309,7 +367,7 @@ export function formatReport(rows: RowReport[], orphanImages: string[] = []): st
   section("SKIPPED: publish=TRUE but not shown until fixed", by("skipped").map(detail));
   const conflicts = rows.flatMap((r) => r.conflicts.map((c) => `${label(r)}: ${c}`));
   section(
-    "CONFLICTING SOURCES: cannot be published until a verifier picks one value and records its source",
+    "CONFLICTING SOURCES: cannot be published until you keep one value and its source",
     conflicts.filter((c) => c.includes(": sources disagree: ")),
   );
   section(

@@ -1,0 +1,23 @@
+{
+  "slug": "abdullah-fouzan-dyar-hijaz-madinah",
+  "name": "Abdullah Fouzan (Dyar Hijaz)",
+  "city": "madinah",
+  "category": "economy",
+  "officialStars": null,
+  "area": "Bilal Masjid",
+  "published": [
+    {
+      "value": 600,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

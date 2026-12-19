@@ -7,6 +7,7 @@ import type {
   PublishedDistance,
 } from "@/types/hotel";
 import { publishedWalkMinutes } from "./distance";
+import { OWN_SOURCE } from "./reference";
 
 /** `centre` is what REFERENCE in reference.ts points at. */
 export const CITY: Record<HotelCity, { name: string; mosque: string; path: string; centre: string }> = {
@@ -16,9 +17,9 @@ export const CITY: Record<HotelCity, { name: string; mosque: string; path: strin
 
 export const CATEGORIES: { id: HotelCategory; label: string; help: string }[] = [
   { id: "economy", label: "Economy", help: "1 and 2 star hotels, plus unrated budget hotels chosen by our staff." },
-  { id: "3-star", label: "3 Star", help: "3 star hotels, as listed by the hotel, a supplier or a public listing." },
-  { id: "4-star", label: "4 Star", help: "4 star hotels, as listed by the hotel, a supplier or a public listing." },
-  { id: "5-star", label: "5 Star", help: "5 star hotels, as listed by the hotel, a supplier or a public listing." },
+  { id: "3-star", label: "3 Star", help: "3 star hotels, as listed by us, the hotel, a supplier or a public listing." },
+  { id: "4-star", label: "4 Star", help: "4 star hotels, as listed by us, the hotel, a supplier or a public listing." },
+  { id: "5-star", label: "5 Star", help: "5 star hotels, as listed by us, the hotel, a supplier or a public listing." },
 ];
 export const BANDS: { id: DistanceBand; label: string }[] = [
   { id: "under-5", label: "Under 5 min" },
@@ -48,11 +49,23 @@ const MEASURE = { walking: " walking distance", "straight-line": " straight-line
 /** Exactly what the source says: "250 m from Masjid al-Haram", "4 min walk from King Abdul Aziz Gate". */
 export function distanceText(d: PublishedDistance, city: HotelCity): string {
   const to = d.from === "gate" ? (d.gateName ?? `a gate of ${CITY[city].mosque}`) : CITY[city].mosque;
-  return `${d.value}${UNIT[d.unit]}${d.unit === "min-walk" ? "" : MEASURE[d.measure]} from ${to}`;
+  const value = d.valueMax === undefined ? d.value : `${d.value}–${d.valueMax}`;
+  return `${value}${UNIT[d.unit]}${d.unit === "min-walk" ? "" : MEASURE[d.measure]} from ${to}`;
 }
 /** The credit every published distance carries. */
-export const distanceCredit = (d: PublishedDistance) =>
-  `Distance as published by ${d.sourceName}, retrieved ${fullDate(d.retrievedAt)}`;
+export function distanceCredit(d: PublishedDistance): string {
+  const day = d.retrievedAt && fullDate(d.retrievedAt);
+  return d.sourceName === OWN_SOURCE
+    ? `Distance as provided by ${OWN_SOURCE}${day ? `, ${day}` : ""}`
+    : `Distance as published by ${d.sourceName}${day ? `, retrieved ${day}` : ""}`;
+}
+/** The distance shown first, with its credit; says so when nobody has given one. */
+export function mainDistance(h: Pick<PublicHotel, "city" | "published">): { text: string; credit: string | null } {
+  const [d] = h.published;
+  return d
+    ? { text: distanceText(d, h.city), credit: distanceCredit(d) }
+    : { text: "Distance not listed", credit: null };
+}
 /** How the source measured it, as far as the source says. */
 export function measureText(d: PublishedDistance): string {
   if (d.unit === "min-walk") return "Walking time";
@@ -71,16 +84,16 @@ export function calculatedText(h: Pick<PublicHotel, "city" | "straightLineMeters
 
 /** "Walking · 4 min" when a source gives the time, "Walking · est. 9 min" when it is our estimate. */
 export function accessText(h: PublicHotel): string {
+  const published = publishedWalkMinutes(h);
+  if (!h.access) {
+    if (h.shuttle?.available) return "Shuttle service";
+    return published === undefined ? "Access not listed" : `Walking time ${published} min`;
+  }
   const label = labelOf(ACCESS, h.access);
   if (h.access === "shuttle-only") return label;
-  const published = publishedWalkMinutes(h);
   if (published !== undefined) return `${label} · ${published} min`;
   return h.estWalkMinutes === null ? label : `${label} · est. ${h.estWalkMinutes} min`;
 }
-
-/** Shown only when a verifier name is configured and the hotel has a date (see data.ts). */
-export const verifiedText = (h: Pick<PublicHotel, "verifiedBy" | "verifiedAt">) =>
-  h.verifiedBy && h.verifiedAt ? `Verified by ${h.verifiedBy} on ${fullDate(h.verifiedAt)}` : null;
 
 /** "Every 30 minutes, free", or null when no source gives any detail. */
 export function shuttleText(h: Pick<PublicHotel, "shuttle">): string | null {

@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { BadgeCheck } from "lucide-react";
-import { verifiedText } from "@/lib/hotels/labels";
 import { hotelPath } from "@/lib/site";
 import type { PublicHotel } from "@/types/hotel";
 import { HotelAccessLine, HotelBadges, HotelDistance } from "./HotelCard";
@@ -23,13 +21,6 @@ const Name = ({ hotel }: { hotel: PublicHotel }) => (
     >
       {hotel.name}
     </Link>
-    {hotel.verifiedBy && (
-      <>
-        {" "}
-        <BadgeCheck className="inline size-4 text-brand" aria-hidden />
-        <span className="sr-only">{verifiedText(hotel)}</span>
-      </>
-    )}
   </span>
 );
 const Street = ({ hotel }: { hotel: PublicHotel }) => (

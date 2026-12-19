@@ -1,17 +1,10 @@
 import type { HotelCity, PublicHotel } from "@/types/hotel";
 import publishedHotels from "@/data/hotels.json";
-import { HOTEL_VERIFIER_NAME } from "./config";
 
 export interface HotelList {
   hotels: PublicHotel[];
   /** Some of these are invented demo rows (local development and tests only). */
   demo: boolean;
-}
-
-/** The verifier's name comes from config.ts; without one, nothing is presented as verified. */
-export function withVerifier(h: PublicHotel, name: string): PublicHotel {
-  const { verifiedBy, verifiedAt, ...rest } = h;
-  return verifiedBy && verifiedAt && name.trim() ? { ...rest, verifiedBy: name.trim(), verifiedAt } : rest;
 }
 
 /**
@@ -20,10 +13,10 @@ export function withVerifier(h: PublicHotel, name: string): PublicHotel {
  * neither the demo rows nor the code that reads them.
  */
 export async function allHotels(): Promise<HotelList> {
-  const published = (publishedHotels as unknown as PublicHotel[]).map((h) => withVerifier(h, HOTEL_VERIFIER_NAME));
+  const published = publishedHotels as unknown as PublicHotel[];
   if (process.env.NODE_ENV !== "production") {
     const { demoHotels } = await import("./demo");
-    const demo = demoHotels().map((h) => withVerifier(h, "Demo Verifier (invented)"));
+    const demo = demoHotels();
     // Browser tests need a fixed list, whatever has been published since.
     return { hotels: process.env.HOTELS_DEMO_ONLY ? demo : [...demo, ...published], demo: true };
   }

@@ -53,7 +53,9 @@ export function calculate(h: Hotel): HotelCalculated {
   };
 }
 
-const metersOf = (d: PublishedDistance) => (d.unit === "km" ? d.value * 1000 : d.value);
+/** Metres of a published "m" or "km" distance; the middle of a range. For comparing and sorting, never shown. */
+export const metersOf = (d: PublishedDistance) =>
+  ((d.value + (d.valueMax ?? d.value)) / 2) * (d.unit === "km" ? 1000 : 1);
 
 /** How far a published distance is from the calculated one (0.4 = 40%), comparing like with like. */
 export function publishedVsCalculated(d: PublishedDistance, straight: number): number {

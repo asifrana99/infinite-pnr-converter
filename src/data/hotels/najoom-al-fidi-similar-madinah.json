@@ -1,0 +1,18 @@
+{
+  "slug": "najoom-al-fidi-similar-madinah",
+  "name": "Najoom Al Fidi / similar",
+  "city": "madinah",
+  "category": "economy",
+  "officialStars": null,
+  "area": "Bilal Masjid",
+  "street": "Qurban Road",
+  "published": [],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

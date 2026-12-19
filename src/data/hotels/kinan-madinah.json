@@ -1,0 +1,24 @@
+{
+  "slug": "kinan-madinah",
+  "name": "Kinan Madinah",
+  "city": "madinah",
+  "category": "economy",
+  "officialStars": null,
+  "area": "Bilal Masjid",
+  "street": "Qurban Road",
+  "published": [
+    {
+      "value": 900,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

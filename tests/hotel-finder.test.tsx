@@ -37,13 +37,17 @@ describe("filters", () => {
     expect(slugs(makkah, { band: ["under-5"], access: ["walking"] })).toEqual(["demo-five-makkah"]);
     expect(slugs(makkah, { band: ["under-5"], access: ["shuttle-only"] })).toEqual([]);
     expect(slugs(makkah, { access: ["walking", "shuttle-only"] })).toEqual(["demo-five-makkah", "demo-economy-makkah"]);
+    // "Shuttle service" without detail is found by both shuttle choices; unknown access by none.
+    const shuttle = like({ slug: "s", access: undefined, shuttle: { available: true } });
+    expect(slugs([shuttle], { access: ["shuttle-only"] })).toEqual(["s"]);
+    expect(slugs([shuttle], { access: ["walking"] })).toEqual([]);
+    expect(slugs([{ ...shuttle, shuttle: undefined }], { access: ["walking", "shuttle-only"] })).toEqual([]);
   });
 
-  test("area, street, gate, photo and verified", () => {
+  test("area, street, gate and photo", () => {
     expect(slugs(makkah, { area: "Misfalah" })).toEqual(["demo-three-makkah"]);
     expect(slugs(makkah, { area: "Demo Street, East" })).toEqual(["demo-economy-makkah"]);
     expect(slugs(makkah, { gate: "Demo Gate" })).toEqual(["demo-five-makkah"]);
-    expect(slugs(makkah, { verified: true })).toEqual(["demo-five-makkah"]);
     expect(slugs(makkah, { photo: true })).toEqual([]);
     expect(slugs(madinah, { photo: true })).toEqual(["demo-four-madinah"]);
   });
@@ -102,7 +106,6 @@ describe("filters in the page address", () => {
       area: "Demo Street, East",
       gate: "Demo Gate",
       photo: true,
-      verified: true,
       q: "tower & سكن, 50% + #1",
       sort: "stars",
       view: "table",
@@ -117,8 +120,8 @@ describe("filters in the page address", () => {
       ...NO_FILTERS,
       cat: ["5-star"],
     });
-    // With no verified hotels there is no checkbox to untick, so an old link must not hide everything.
-    expect(parseFilters(new URLSearchParams("verified=1"), { ...options, verified: false }).verified).toBe(false);
+    // Links saved before the verified filter was removed still open.
+    expect(parse("?verified=1")).toEqual(NO_FILTERS);
   });
 });
 

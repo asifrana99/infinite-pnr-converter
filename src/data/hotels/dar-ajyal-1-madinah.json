@@ -1,0 +1,24 @@
+{
+  "slug": "dar-ajyal-1-madinah",
+  "name": "Dar Ajyal 1",
+  "city": "madinah",
+  "category": "economy",
+  "officialStars": null,
+  "area": "Shumalia",
+  "addressNote": "Ladies Gate side",
+  "published": [
+    {
+      "value": 750,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

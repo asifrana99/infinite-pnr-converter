@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BadgeCheck } from "lucide-react";
 import { JsonLd } from "@/components/directory/JsonLd";
 import { BackToFinder } from "@/components/hotels/BackToFinder";
 import { HotelBadges } from "@/components/hotels/HotelCard";
@@ -18,9 +17,9 @@ import {
   distanceCredit,
   distanceText,
   locationText,
+  mainDistance,
   measureText,
   shuttleText,
-  verifiedText,
 } from "@/lib/hotels/labels";
 import { absoluteUrl, hotelPath, hotelsOpenGraph } from "@/lib/site";
 
@@ -33,9 +32,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/hotel/[slug]">): Promise<Metadata> {
   const h = await findHotel((await params).slug);
   if (!h) return { title: "Hotel not available – Infinite Journey", robots: { index: false } };
-  const [d] = h.published;
+  const d = h.published[0];
   const title = `${h.name}: distance and access – Infinite Journey`;
-  const description = `${h.name}, ${categoryLabel(h.category)} hotel in ${locationText(h)}, ${CITY[h.city].name}. ${distanceText(d, h.city)}, as published by ${d.sourceName}.`;
+  const description = `${h.name}, ${categoryLabel(h.category)} hotel in ${locationText(h)}, ${CITY[h.city].name}. ${mainDistance(h).text}${d ? `, ${distanceCredit(d).replace(/^Distance /, "")}` : ""}.`;
   return {
     title,
     description,
@@ -58,7 +57,6 @@ export default async function HotelPage({ params }: PageProps<"/hotel/[slug]">) 
   if (!h) notFound();
   const { name: city, mosque, path } = CITY[h.city];
   const calculated = calculatedText(h);
-  const verified = verifiedText(h);
   const facts: [string, React.ReactNode][] = [
     ["Category", categoryLabel(h.category)],
     [
@@ -150,6 +148,11 @@ export default async function HotelPage({ params }: PageProps<"/hotel/[slug]">) 
             <h2 id={`distance-${h.slug}`} className="text-lg font-semibold text-navy">
               Distance from {mosque}
             </h2>
+            {h.published.length === 0 && (
+              <p className="mt-3 rounded-lg bg-brand-50 px-4 py-3 text-base font-semibold text-navy">
+                Distance not listed
+              </p>
+            )}
             <ul className="mt-3 space-y-3">
               {h.published.map((d, i) => (
                 <li key={i} className="rounded-lg bg-brand-50 px-4 py-3 text-sm break-words">
@@ -174,12 +177,6 @@ export default async function HotelPage({ params }: PageProps<"/hotel/[slug]">) 
                 "Calculated straight-line distance: not available, because the hotel's map position is not listed."
               )}
             </p>
-            {verified && (
-              <p className="mt-3 flex items-start gap-1.5 border-t pt-3 text-sm font-medium text-brand">
-                <BadgeCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {verified}
-              </p>
-            )}
           </section>
         </div>
         <section aria-labelledby={`details-${h.slug}`} className="mt-6">

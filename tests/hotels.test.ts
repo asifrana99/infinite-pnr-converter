@@ -138,8 +138,6 @@ describe("validation", () => {
     ["half a coordinate", { lon: "" }, "lon: latitude and longitude must be given together"],
     ["gate without a source", { details_source: "" }, "details_source: say where"],
     ["shuttle contradiction", { access: "shuttle-only", shuttle_available: "FALSE" }, "shuttle_available: is FALSE"],
-    ["verified without a date", { verified_at: "" }, "verified_at: verified_by and verified_at"],
-    ["no verifier", { verified_by: "", verified_at: "" }, "verified_by: a verifier must confirm"],
     ["unsafe link", { website: "javascript:alert(1)" }, "website: must be a full web address"],
     ["reserved slug", { slug: "makkah" }, "slug: is reserved"],
     ["bad slug", { slug: "../x" }, "slug: use small letters"],
@@ -212,7 +210,7 @@ describe("build", () => {
     const ok = row({ ...far, dist1_value: "30", dist2_value: "1.4", dist2_unit: "km" });
     expect(build(ok).rows[0].conflicts).toEqual([]);
     const bad = build(row({ ...far, dist1_value: "30", dist2_value: "250" })).rows[0];
-    expect(bad.state).toBe("skipped"); // a verifier has to pick one
+    expect(bad.state).toBe("skipped"); // staff have to pick one
     expect(bad.problems.join("\n")).toContain("dist2_value: the two sources disagree");
     expect(bad.conflicts.join("\n")).toMatch(/250 m .* vs calculated 1390 m/);
     expect(bad.conflicts.join("\n")).toContain("sources disagree: 30 min walk");
@@ -245,7 +243,7 @@ describe("committed data", () => {
   test("the plan's unverified examples stay unpublished until staff confirm them", () => {
     const csv = parseCsvObjects(decodeCsv(fs.readFileSync(CSV_FILE)).replace(/^\uFEFF/, ""));
     const seeds = csv.filter((r) => r.notes.startsWith("SEED, unverified"));
-    expect(seeds.filter((r) => r.publish !== "FALSE" || r.verified_by)).toEqual([]);
+    expect(seeds.filter((r) => r.publish !== "FALSE")).toEqual([]);
   });
 });
 
@@ -260,7 +258,17 @@ describe("photo import", () => {
       sourceDir: path.join(dir, "src"),
       outDir: path.join(dir, "public"),
       manifestPath: path.join(dir, "photo-credits.json"),
-      publishedSlugs: new Set(["good", "small", "uncredited", "nourl", "ota", "google", "norow", "broken"]),
+      publishedSlugs: new Set([
+        "permission",
+        "good",
+        "small",
+        "uncredited",
+        "nourl",
+        "ota",
+        "google",
+        "norow",
+        "broken",
+      ]),
     });
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "hotels-"));
@@ -275,7 +283,18 @@ describe("photo import", () => {
   test("converts credited photos of published hotels and refuses everything else", async () => {
     const put = (f: string, b: Buffer | string) => fs.writeFileSync(path.join(dir, "src", "images", f), b);
     const big = await photo(1600, 1200);
-    for (const s of ["good", "uncredited", "nourl", "ota", "google", "norow", "unpublished"]) put(`${s}.jpg`, big);
+    for (const s of [
+      "good",
+      "uncredited",
+      "nourl",
+      "ota",
+      "google",
+      "permission",
+      "norow",
+      "unpublished",
+      "area-makkah",
+    ])
+      put(`${s}.jpg`, big);
     put("small.jpg", await photo(400, 300));
     put("broken.png", "not an image");
     put("good.gif", "x");
@@ -283,8 +302,8 @@ describe("photo import", () => {
       slug,
       alt: "Front",
       credit: "Hotel",
-      licence: "Permission",
-      sourceUrl: "https://hotel.example/",
+      licence: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Front.jpg",
       ...o,
     });
     fs.writeFileSync(
@@ -294,6 +313,8 @@ describe("photo import", () => {
         [
           ...["good", "small", "unpublished", "broken"].map((s) => credit(s)),
           credit("uncredited", { credit: "" }),
+          credit("permission", { licence: "Used with permission" }),
+          credit("area-makkah", { licence: "Unsplash License", sourceUrl: "https://unsplash.com/photos/x" }),
           credit("nourl", { sourceUrl: "" }),
           credit("ota", { sourceUrl: "https://cf.bstatic.com/images/hotel/x.jpg" }),
           credit("google", { sourceUrl: "https://www.google.com.pk/maps/place/x" }),
@@ -301,18 +322,22 @@ describe("photo import", () => {
       ),
     );
     const r = await run();
-    expect(r.imported).toEqual(["good"]);
+    expect(r.imported).toEqual(["area-makkah", "good"]);
     const why = Object.fromEntries(r.skipped.map((s) => [s.file, s.reason]));
     expect(why["norow.jpg"]).toMatch(/no row in images.csv/);
     expect(why["uncredited.jpg"]).toMatch(/needs alt, credit, licence and sourceUrl/);
     expect(why["nourl.jpg"]).toMatch(/needs alt, credit, licence and sourceUrl/);
-    expect(why["ota.jpg"]).toMatch(/is a booking site or Google/);
-    expect(why["google.jpg"]).toMatch(/is a booking site or Google/);
+    expect(why["ota.jpg"]).toMatch(/must be the photo's page on commons/);
+    expect(why["google.jpg"]).toMatch(/must be the photo's page on commons/);
+    expect(why["permission.jpg"]).toMatch(/must be CC0, CC BY/);
     expect(why["unpublished.jpg"]).toMatch(/publish first/);
     expect(why["small.jpg"]).toMatch(/too small \(400x300\)/);
     expect(why["broken.png"]).toBe("not a valid image");
     expect(why["good.gif"]).toMatch(/use a JPG/);
-    expect(fs.readdirSync(path.join(dir, "public"))).toEqual(["good"]);
+    expect(fs.readdirSync(path.join(dir, "public"))).toEqual(["area-makkah", "good"]);
+    // A general picture is recorded apart from hotel photos.
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, "photo-credits.json"), "utf8"));
+    expect([Object.keys(manifest.areas), Object.keys(manifest.hotels)]).toEqual([["area-makkah"], ["good"]]);
     const size = async (f: string) => {
       const m = await sharp(fs.readFileSync(path.join(dir, "public", "good", f))).metadata();
       return [m.width, m.height, m.format];
@@ -322,8 +347,8 @@ describe("photo import", () => {
     expect(JSON.parse(fs.readFileSync(path.join(dir, "photo-credits.json"), "utf8")).hotels.good).toMatchObject({
       file: "/hotels/good/cover.webp",
       credit: "Hotel",
-      licence: "Permission",
-      sourceUrl: "https://hotel.example/",
+      licence: "CC BY-SA 4.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Front.jpg",
     });
   });
 });

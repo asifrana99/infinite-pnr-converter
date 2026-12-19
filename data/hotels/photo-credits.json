@@ -1,0 +1,21 @@
+{
+  "areas": {
+    "area-madinah": {
+      "file": "/hotels/area-madinah/cover.webp",
+      "thumb": "/hotels/area-madinah/thumb.webp",
+      "alt": "The Green Dome and minarets of Masjid an-Nabawi, Madinah",
+      "credit": "TheHadiRahim",
+      "licence": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wide_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg"
+    },
+    "area-makkah": {
+      "file": "/hotels/area-makkah/cover.webp",
+      "thumb": "/hotels/area-makkah/thumb.webp",
+      "alt": "Pilgrims around the Kaaba in Masjid al-Haram, Makkah",
+      "credit": "Adli Wahid, edited by Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Kaaba_during_Hajj_-_edited.jpg"
+    }
+  },
+  "hotels": {}
+}

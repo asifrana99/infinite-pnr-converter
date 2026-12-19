@@ -4,7 +4,12 @@ import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const shots = process.env.SCREENSHOT_DIR;
-const published = JSON.parse(fs.readFileSync("src/data/hotels.json", "utf8")) as { city: string }[];
+const published = JSON.parse(fs.readFileSync("src/data/hotels.json", "utf8")) as {
+  slug: string;
+  name: string;
+  city: string;
+  published: unknown[];
+}[];
 
 test.describe("hotel pages as visitors get them", () => {
   for (const [city, name] of [
@@ -65,6 +70,28 @@ test.describe("hotel pages as visitors get them", () => {
     expect((await page.request.get("/hotels/jeddah")).status()).toBe(404);
   });
 
+  test("every published hotel: page, distance credit, no price, only our own images", async ({ page, request }) => {
+    test.skip(test.info().project.name !== "desktop" || !published.length, "run once");
+    for (const h of published) {
+      const res = await request.get(`/hotel/${h.slug}`);
+      expect(res.status(), h.slug).toBe(200);
+      const html = await res.text();
+      expect(html, h.slug).toContain(h.published.length ? "Distance as p" : "Distance not listed");
+      expect(html, h.slug).not.toMatch(/Verified by|rate sheet|\b(SAR|PKR|USD)\b|undefined,/);
+    }
+    for (const path of ["/hotels", "/hotels/makkah", "/hotels/madinah", `/hotel/${published[0].slug}`]) {
+      await page.goto(path);
+      const images = await page.evaluate(() => [...document.images].map((i) => new URL(i.currentSrc || i.src).origin));
+      expect(new Set(images)).toEqual(new Set([new URL(page.url()).origin]));
+    }
+    await page.goto("/hotels");
+    await expect(page.locator("main figcaption").first()).toContainText(
+      /Photo: .+ \((CC|Public|Unsplash|Pexels).*\), cropped/,
+    );
+    for (const img of await page.locator("main figure img").all())
+      expect(await img.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth > 0))).toBe(true);
+  });
+
   test("share and search tags", async ({ page, request, baseURL }) => {
     for (const path of ["/hotels", "/hotels/makkah", "/hotels/madinah"]) {
       await page.goto(path);
@@ -108,6 +135,7 @@ test.describe("hotel pages as visitors get them", () => {
       "/hotel/no-such-hotel",
       "/terms",
       "/privacy-policy",
+      ...published.map((h) => `/hotel/${h.slug}`),
     ]) {
       await page.goto(path);
       for (const width of [390, 768, 1366, 1920]) {
@@ -117,7 +145,7 @@ test.describe("hotel pages as visitors get them", () => {
         );
         expect(over, `${path} at ${width}`).toBe(0);
         if (shots && path.startsWith("/hotels/makkah"))
-          await page.screenshot({ path: `${shots}/empty-${width}.png`, fullPage: true });
+          await page.screenshot({ path: `${shots}/own-${width}.png`, fullPage: true });
       }
     }
   });

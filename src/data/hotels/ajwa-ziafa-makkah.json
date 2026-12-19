@@ -1,0 +1,17 @@
+{
+  "slug": "ajwa-ziafa-makkah",
+  "name": "Ajwa Ziafa",
+  "city": "makkah",
+  "category": "economy",
+  "officialStars": null,
+  "area": "Aziziyah",
+  "published": [],
+  "shuttle": {
+    "available": true
+  },
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

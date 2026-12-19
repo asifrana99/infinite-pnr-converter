@@ -1,0 +1,25 @@
+{
+  "slug": "hiba-hijra-5-similar-makkah",
+  "name": "Hiba Hijra 5 / similar",
+  "city": "makkah",
+  "category": "economy",
+  "officialStars": null,
+  "area": "Misfalah",
+  "street": "Hijra Road",
+  "published": [
+    {
+      "value": 750,
+      "valueMax": 800,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

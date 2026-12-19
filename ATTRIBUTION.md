@@ -40,10 +40,16 @@ WARRANTY OF ANY KIND.
 `src/lib/hotels/reference.ts` come from OpenStreetMap: © OpenStreetMap contributors, available under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). See https://www.openstreetmap.org/copyright.
 
-## Hotel photos
+## Hotel and city photos
 
-Hotel photos are self-hosted in `public/hotels/`. The credit, licence and source page of each one are recorded in
-`data/hotels/photo-credits.json` and shown on the hotel's page. That file does not exist until the first photo is added.
+Photos are self-hosted in `public/hotels/`, cropped and resized. Author, licence and source page of each one are recorded
+in `data/hotels/photo-credits.json` and shown with the photo. City pictures:
+
+- Makkah: [The Kaaba during Hajj](https://commons.wikimedia.org/wiki/File:The_Kaaba_during_Hajj_-_edited.jpg) by Adli Wahid,
+  edited by Basile Morin, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The cropped version is under the
+  same licence.
+- Madinah: [Wide shot of the Green Dome](<https://commons.wikimedia.org/wiki/File:Wide_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg>)
+  by TheHadiRahim, CC0.
 
 ## Fonts
 

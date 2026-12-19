@@ -1,8 +1,12 @@
 // The pre-publish check that runs at the start of `npm run build` (scripts/check-hotels.mts).
 import { describe, expect, test } from "vitest";
+import { DEFAULT_AGENCY } from "@/lib/agency/profile";
+import { accessText, distanceCredit, distanceText, mainDistance } from "@/lib/hotels/labels";
+import { hotelsWhatsappMessage } from "@/lib/hotels/share";
 import { breadcrumbLd, jsonLd } from "@/lib/site";
 import type { PublicHotel } from "@/types/hotel";
-import { checkPublished, type PublishCheck } from "../scripts/lib/hotel-check";
+import { checkPublished, formatMissing, type PublishCheck } from "../scripts/lib/hotel-check";
+import { HOTEL_COLUMNS, buildHotels, parseDistance } from "../scripts/lib/hotels";
 import { loadHotels } from "../scripts/lib/hotel-files";
 
 const HOTEL: PublicHotel = {
@@ -16,8 +20,6 @@ const HOTEL: PublicHotel = {
     { value: 250, unit: "m", from: "haram", measure: "walking", sourceName: "Hotel", retrievedAt: "2026-12-17" },
   ],
   access: "walking",
-  verifiedBy: "Infinite Journey",
-  verifiedAt: "2026-12-18",
   status: "active",
   straightLineMeters: null,
   estWalkMinutes: null,
@@ -27,8 +29,8 @@ const HOTEL: PublicHotel = {
     thumb: "/hotels/test-makkah/thumb.webp",
     alt: "Front",
     credit: "Hotel",
-    licence: "Permission",
-    sourceUrl: "https://hotel.example/",
+    licence: "CC BY-SA 4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Test.jpg",
   },
 };
 const check = (change: object = {}, o: Partial<PublishCheck> = {}) => {
@@ -37,7 +39,6 @@ const check = (change: object = {}, o: Partial<PublishCheck> = {}) => {
     shipped,
     built: shipped,
     rows: [],
-    verifierName: "Ayesha Khan",
     photoFolders: ["test-makkah"],
     fileExists: () => true,
     ...o,
@@ -47,14 +48,16 @@ const [distance] = HOTEL.published;
 const photo = (change: object) => ({ image: { ...HOTEL.image, ...change } });
 
 describe("pre-publish check", () => {
-  test("a complete hotel passes, with or without a photo; an empty list needs no verifier", () => {
+  test("a complete hotel passes, with or without a photo", () => {
     expect(check()).toEqual([]);
     expect(check({ image: undefined }, { photoFolders: [] })).toEqual([]);
-    expect(check({}, { shipped: [], built: [], photoFolders: [], verifierName: "" })).toEqual([]);
+    expect(check({}, { shipped: [], built: [], photoFolders: [] })).toEqual([]);
+    expect(check({ published: [] })).toEqual([]); // shown as "Distance not listed"
+    const own = { ...distance, sourceName: "Infinite Journey", retrievedAt: undefined };
+    expect(check({ published: [own] })).toEqual([]);
   });
 
   test.each([
-    ["no distance", { published: [] }, "has no published distance"],
     ["no distance source", { published: [{ ...distance, sourceName: " " }] }, "distance 1 has no source"],
     ["no distance date", { published: [{ ...distance, retrievedAt: undefined }] }, "distance 1 has no date"],
     [
@@ -62,12 +65,17 @@ describe("pre-publish check", () => {
       { published: [distance, { ...distance, value: 1, unit: "km", sourceName: "Supplier" }] },
       "sources disagree: 250 m (Hotel) vs 1 km (Supplier)",
     ],
-    ["no verifier", { verifiedBy: undefined }, "has no verifier"],
-    ["no verification date", { verifiedAt: undefined }, "has no verifier"],
     ["no photo credit", photo({ credit: "" }), "photo has no credit"],
     ["no photo licence", photo({ licence: undefined }), "photo has no licence"],
     ["no photo source page", photo({ sourceUrl: "" }), "photo has no source page"],
-    ["a booking-site photo", photo({ sourceUrl: "https://cf.bstatic.com/x.jpg" }), "is a booking site or Google"],
+    [
+      "a booking-site photo",
+      photo({ sourceUrl: "https://cf.bstatic.com/x.jpg" }),
+      "must be the photo's page on commons.wikimedia.org",
+    ],
+    ["an Unsplash photo of a hotel", photo({ sourceUrl: "https://unsplash.com/photos/x" }), "commons.wikimedia.org"],
+    ["a photo with no free licence", photo({ licence: "Used with permission" }), "must be CC0"],
+    ["a non-commercial licence", photo({ licence: "CC BY-NC 4.0" }), "must be CC0"],
     ["a photo on another site", photo({ file: "https://hotel.example/x.jpg" }), "photo file"],
   ])("%s stops the build", (_, change, message) => {
     const problems = check(change);
@@ -75,8 +83,7 @@ describe("pre-publish check", () => {
     expect(problems.every((p) => p.startsWith("test-makkah: "))).toBe(true);
   });
 
-  test("no verifier name, missing files, leftover photos and out-of-date data stop the build", () => {
-    expect(check({}, { verifierName: " " }).join()).toContain("HOTEL_VERIFIER_NAME");
+  test("missing files, leftover photos and out-of-date data stop the build", () => {
     expect(check({}, { fileExists: () => false })).toHaveLength(2);
     expect(check({}, { photoFolders: ["test-makkah", "old"] }).join()).toContain("public/hotels/old");
     expect(check({}, { built: [] }).join()).toContain("run npm run hotels:build");
@@ -86,11 +93,10 @@ describe("pre-publish check", () => {
     const rows = loadHotels().rows.map((r) => ({ ...r, state: "skipped" as const }));
     const out = check({}, { rows: rows.filter((r) => r.slug === "raffles-makkah-palace") }).join("\n");
     expect(out).toMatch(/raffles-makkah-palace \(row \d+ of hotels.csv\): dist2_value: the two sources disagree/);
-    expect(out).toContain("verified_by: a verifier must confirm the hotel first");
   });
 });
 
-test("the three known conflicts stay flagged drafts until a verifier decides", () => {
+test("the three known conflicts stay flagged drafts until staff decide", () => {
   const { rows } = loadHotels();
   for (const slug of ["raffles-makkah-palace", "le-meridien-towers-makkah", "pullman-zamzam-madina"]) {
     const r = rows.find((x) => x.slug === slug)!;
@@ -103,4 +109,73 @@ test("structured data cannot close its script element", () => {
   const out = jsonLd(breadcrumbLd([{ name: "</script><script>alert(1)</script>", path: "/" }]));
   expect(out).not.toContain("<");
   expect(JSON.parse(out).itemListElement[0].name).toContain("</script>");
+});
+
+describe("adding a hotel by pasting a short row", () => {
+  const add = (...lines: string[]) =>
+    buildHotels([HOTEL_COLUMNS.join(","), ...lines].join("\n"), { today: "2026-12-19" });
+
+  test("the short form is enough; the distance is credited to us", () => {
+    const { hotels, rows } = add("TRUE,Blue Tower,Makkah,3 STAR,Misfalah,750-800 m,walking");
+    expect(rows[0].problems).toEqual([]);
+    expect(hotels[0]).toMatchObject({
+      slug: "blue-tower-makkah",
+      category: "3-star",
+      officialStars: null,
+      access: "walking",
+      published: [{ value: 750, valueMax: 800, unit: "m", from: "haram", sourceName: "Infinite Journey" }],
+    });
+    expect(distanceText(hotels[0].published[0], "makkah")).toBe("750–800 m from Masjid al-Haram");
+    expect(distanceCredit(hotels[0].published[0])).toBe("Distance as provided by Infinite Journey");
+    expect(distanceCredit({ ...hotels[0].published[0], retrievedAt: "2026-12-19" })).toBe(
+      "Distance as provided by Infinite Journey, 19 Dec 2026",
+    );
+  });
+
+  test("distance and access may be unknown, and are never guessed", () => {
+    const [h] = add("TRUE,Blue Tower,madinah,economy,Bilal Masjid,not listed").hotels;
+    expect(h).toMatchObject({ published: [], distanceBand: null, straightLineMeters: null });
+    expect(h.access).toBeUndefined();
+    expect(mainDistance(h)).toEqual({ text: "Distance not listed", credit: null });
+    expect(accessText(h)).toBe("Access not listed");
+    expect(accessText({ ...h, shuttle: { available: true } })).toBe("Shuttle service");
+    const message = hotelsWhatsappMessage("madinah", [h], DEFAULT_AGENCY);
+    expect(message).toContain("Distance not listed");
+    expect(message).not.toMatch(/undefined|null/);
+  });
+
+  test("ways to write a distance", () => {
+    expect(parseDistance("1,200 m")).toEqual({ value: 1200, unit: "m" });
+    expect(parseDistance("1.2km")).toEqual({ value: 1.2, unit: "km" });
+    expect(parseDistance("7 min walk")).toEqual({ value: 7, unit: "min-walk" });
+    expect(parseDistance("near haram")).toBeNull();
+    expect(add("TRUE,A,makkah,economy,Misfalah,near haram").rows[0].problems.join()).toContain("must look like 600 m");
+    expect(add("TRUE,A,makkah,economy,Misfalah,800-750 m").rows[0].problems.join()).toContain("distance: write the");
+  });
+
+  test("missing fields are listed in the staff's own words", () => {
+    const { rows } = add("TRUE,Good,makkah,economy,Misfalah,600 m,walking", "FALSE,Half,makkah,,,600 m");
+    const text = formatMissing(rows);
+    expect(text).toContain("row 2 Good: street, official_stars, lat/lon, photo");
+    expect(text).toContain("row 3 Half: category: is missing, area: is missing");
+  });
+
+  test.each(["SAR 450", "Rs. 12,000", "price 300", "450 riyals", "PKR1200"])(
+    "a price (%s) stops the build",
+    (price) => {
+      const { rows } = add(`FALSE,Cheap,makkah,economy,Misfalah,600 m,walking,,"note ${price}"`);
+      expect(check({}, { rows }).join()).toContain("contains a price");
+    },
+  );
+});
+
+test("our own list is published with us as the source; research drafts and prices are not", () => {
+  const { rows, hotels } = loadHotels();
+  expect(rows.filter((r) => r.price)).toEqual([]);
+  expect(rows.filter((r) => r.state === "published").every((r) => !r.research)).toBe(true);
+  expect(hotels.every((h) => h.published.every((d) => d.sourceName))).toBe(true);
+  expect(hotels.find((h) => h.slug === "novotel-madinah")).toMatchObject({
+    category: "4-star",
+    published: [{ value: 100, valueMax: 150, sourceName: "Infinite Journey", retrievedAt: "2026-12-19" }],
+  });
 });

@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { HotelImage } from "../../src/types/hotel";
-import { hotelImageSchema } from "../../src/lib/hotels/schema";
+import { AREA_PHOTOS, areaImageSchema, hotelImageSchema } from "../../src/lib/hotels/schema";
 import { buildHotels } from "./hotels";
 
 export const CSV_FILE = "data/hotels/hotels.csv";
@@ -26,6 +26,12 @@ export function readImages(file = IMAGES_FILE): Record<string, HotelImage> {
   const { hotels } = JSON.parse(fs.readFileSync(file, "utf8")) as { hotels: Record<string, unknown> };
   return Object.fromEntries(Object.entries(hotels).map(([slug, i]) => [slug, hotelImageSchema.parse(i)]));
 }
+/** General pictures of Makkah and Madinah (Haram skyline and so on), kept apart from hotel photos. */
+export function readAreaImages(file = IMAGES_FILE): Record<string, HotelImage> {
+  if (!fs.existsSync(file)) return {};
+  const { areas = {} } = JSON.parse(fs.readFileSync(file, "utf8")) as { areas?: Record<string, unknown> };
+  return Object.fromEntries(Object.entries(areas).map(([slug, i]) => [slug, areaImageSchema.parse(i)]));
+}
 
 /** Dates are typed in Pakistan (UTC+5); a build server on UTC must not call today's date "in the future". */
 const todayInPakistan = () => new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10);
@@ -41,7 +47,10 @@ export const loadHotels = (today = todayInPakistan()) =>
     ),
   });
 
+/** Folders of hotel photos. */
 export const publicImageFolders = (dir = PUBLIC_DIR) =>
   fs.existsSync(dir)
-    ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? [path.basename(d.name)] : []))
+    ? fs
+        .readdirSync(dir, { withFileTypes: true })
+        .flatMap((d) => (d.isDirectory() && !AREA_PHOTOS.some((a) => a === d.name) ? [d.name] : []))
     : [];

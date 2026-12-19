@@ -71,9 +71,9 @@ test.describe("finder with demo hotels", () => {
     await expect(page).toHaveURL(/\?sort=name$/);
     await expect(page.getByRole("heading", { level: 3 }).first()).toContainText("DEMO economy");
     await page.getByLabel("Area or street").selectOption("Demo Street, East");
-    await page.getByLabel("Verified by Demo Verifier (invented)").check();
+    await page.getByLabel("Has photo").check();
     await expect(status(page)).toHaveText("No hotels match these filters.");
-    await page.getByLabel("Verified by Demo Verifier (invented)").uncheck();
+    await page.getByLabel("Has photo").uncheck();
     await expect(status(page)).toHaveText("Showing 1 of 1 hotel");
   });
 
@@ -139,7 +139,6 @@ test.describe("detail page and sharing with demo hotels", () => {
       "Distance as published by Demo website (invented), retrieved 17 Dec 2026",
       "How it was measured: Not stated by the source",
       "≈ 0.3 km straight-line to the Kaaba (calculated)",
-      "Verified by Demo Verifier (invented) on 12 Dec 2026",
       "5 star, as listed by",
       "Ajyad",
       "Demo Corniche",
@@ -162,7 +161,7 @@ test.describe("detail page and sharing with demo hotels", () => {
   test("photo shows its credit, licence and source; missing facts say Not listed", async ({ page }) => {
     await page.goto(DEV + "/hotel/demo-four-madinah");
     const figure = page.locator("main figure");
-    await expect(figure).toContainText("Photo: Infinite Journey (demo) (Demo licence)");
+    await expect(figure).toContainText("Photo: Infinite Journey (demo) (Demo licence), cropped");
     await expect(figure.getByRole("link")).toHaveAttribute("href", "https://example.com/demo-photo");
     expect(
       await figure.locator("img").evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth > 0)),

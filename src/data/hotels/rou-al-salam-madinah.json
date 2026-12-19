@@ -1,0 +1,24 @@
+{
+  "slug": "rou-al-salam-madinah",
+  "name": "Rou Al Salam",
+  "city": "madinah",
+  "category": "economy",
+  "officialStars": null,
+  "area": "Behind Widyar Al Madina",
+  "published": [
+    {
+      "value": 800,
+      "valueMax": 850,
+      "unit": "m",
+      "from": "nabawi",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

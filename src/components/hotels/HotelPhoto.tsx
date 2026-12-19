@@ -1,5 +1,34 @@
 import { Building2 } from "lucide-react";
-import type { PublicHotel } from "@/types/hotel";
+import type { HotelImage, PublicHotel } from "@/types/hotel";
+import { licenceUrl } from "@/lib/hotels/licence";
+
+const outside = {
+  target: "_blank",
+  rel: "noopener noreferrer nofollow",
+  className: "underline underline-offset-2",
+} as const;
+
+/** "Photo: author (licence), cropped", linked to the photo's page and its licence. */
+export function PhotoCredit({ image }: { image: HotelImage }) {
+  const licence = licenceUrl(image.licence);
+  return (
+    <>
+      Photo:{" "}
+      <a href={image.sourceUrl} {...outside}>
+        {image.credit}
+      </a>{" "}
+      (
+      {licence ? (
+        <a href={licence} {...outside}>
+          {image.licence}
+        </a>
+      ) : (
+        image.licence
+      )}
+      ), cropped
+    </>
+  );
+}
 
 /**
  * A hotel's own cleared, self-hosted photo, or a neutral placeholder. The box keeps its 8:5 shape either way, so
@@ -29,20 +58,7 @@ export function HotelPhoto({ hotel: { image }, page = false }: { hotel: PublicHo
       <figcaption
         className={`absolute inset-x-0 bottom-0 bg-navy/80 px-3 py-1.5 text-white ${page ? "text-xs break-words" : "truncate text-[11px]"}`}
       >
-        Photo:{" "}
-        {page ? (
-          <a
-            href={image.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="underline underline-offset-2"
-          >
-            {image.credit}
-          </a>
-        ) : (
-          image.credit
-        )}{" "}
-        ({image.licence})
+        {page ? <PhotoCredit image={image} /> : `Photo: ${image.credit} (${image.licence})`}
       </figcaption>
     </figure>
   );

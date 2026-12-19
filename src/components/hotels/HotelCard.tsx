@@ -1,14 +1,12 @@
-import { BadgeCheck, Bus, DoorOpen, Footprints, MapPin } from "lucide-react";
+import { Bus, DoorOpen, Footprints, MapPin } from "lucide-react";
 import Link from "next/link";
 import {
   accessText,
   calculatedText,
   categoryLabel,
-  distanceCredit,
-  distanceText,
   locationText,
+  mainDistance,
   shuttleText,
-  verifiedText,
 } from "@/lib/hotels/labels";
 import { hotelPath } from "@/lib/site";
 import type { PublicHotel } from "@/types/hotel";
@@ -21,16 +19,19 @@ export function HotelBadges({ hotel }: { hotel: PublicHotel }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <span className={`${badge} bg-navy text-white`}>{categoryLabel(hotel.category)}</span>
-      <span className={`${badge} border border-slate-300 bg-white text-slate-700`}>
-        {hotel.officialStars === null ? (
-          "Stars not listed"
-        ) : (
-          <>
-            <span aria-hidden>{hotel.officialStars}★</span>
-            <span className="sr-only">Listed as {hotel.officialStars} star</span>
-          </>
-        )}
-      </span>
+      {/* "3 Star" next to "Stars not listed" would contradict itself. */}
+      {(hotel.officialStars !== null || hotel.category === "economy") && (
+        <span className={`${badge} border border-slate-300 bg-white text-slate-700`}>
+          {hotel.officialStars === null ? (
+            "Stars not listed"
+          ) : (
+            <>
+              <span aria-hidden>{hotel.officialStars}★</span>
+              <span className="sr-only">Listed as {hotel.officialStars} star</span>
+            </>
+          )}
+        </span>
+      )}
       {hotel.status === "renovating" && (
         <span className={`${badge} border border-slate-300 bg-slate-100 text-slate-800`}>Under renovation</span>
       )}
@@ -40,19 +41,19 @@ export function HotelBadges({ hotel }: { hotel: PublicHotel }) {
 
 /** The published distance with its source, then our own calculated one. */
 export function HotelDistance({ hotel }: { hotel: PublicHotel }) {
-  const [first] = hotel.published;
+  const { text, credit } = mainDistance(hotel);
   const calculated = calculatedText(hotel);
   return (
     <div>
-      <p className="font-semibold text-navy">{distanceText(first, hotel.city)}</p>
-      <p className="text-xs text-slate-600">{distanceCredit(first)}</p>
+      <p className="font-semibold text-navy">{text}</p>
+      {credit && <p className="text-xs text-slate-600">{credit}</p>}
       {calculated && <p className="mt-1 text-xs text-slate-600">{calculated}</p>}
     </div>
   );
 }
 
 export function HotelAccessLine({ hotel }: { hotel: PublicHotel }) {
-  const Icon = hotel.access === "shuttle-only" ? Bus : Footprints;
+  const Icon = hotel.access === "shuttle-only" || (!hotel.access && hotel.shuttle?.available) ? Bus : Footprints;
   const shuttle = shuttleText(hotel);
   return (
     <div className="flex items-start gap-1.5">
@@ -66,7 +67,6 @@ export function HotelAccessLine({ hotel }: { hotel: PublicHotel }) {
 }
 
 export function HotelCard({ hotel }: { hotel: PublicHotel }) {
-  const verified = verifiedText(hotel);
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
       <HotelPhoto hotel={hotel} />
@@ -101,12 +101,6 @@ export function HotelCard({ hotel }: { hotel: PublicHotel }) {
           <p className="flex items-start gap-1.5 text-slate-700">
             <DoorOpen className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
             <span className="min-w-0 break-words">Nearest gate: {hotel.nearestGate}</span>
-          </p>
-        )}
-        {verified && (
-          <p className="flex items-start gap-1.5 text-xs font-medium text-brand">
-            <BadgeCheck className="size-4 shrink-0" aria-hidden />
-            <span className="min-w-0 break-words">{verified}</span>
           </p>
         )}
         <div className="mt-auto border-t pt-1">

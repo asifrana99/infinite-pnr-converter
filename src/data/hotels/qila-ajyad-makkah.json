@@ -1,0 +1,28 @@
+{
+  "slug": "qila-ajyad-makkah",
+  "name": "Qila Ajyad",
+  "city": "makkah",
+  "category": "economy",
+  "officialStars": null,
+  "area": "Ajyad",
+  "street": "Ajyad Road",
+  "published": [
+    {
+      "value": 1000,
+      "unit": "m",
+      "from": "haram",
+      "measure": "unspecified",
+      "sourceName": "Infinite Journey",
+      "retrievedAt": "2026-12-19"
+    }
+  ],
+  "shuttle": {
+    "available": true,
+    "free": true
+  },
+  "detailsSource": "Infinite Journey",
+  "status": "active",
+  "straightLineMeters": null,
+  "estWalkMinutes": null,
+  "distanceBand": null
+}

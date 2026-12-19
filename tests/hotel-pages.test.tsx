@@ -1,4 +1,4 @@
-// Hotel detail pages and sharing (Hotels milestone H3): verifier name, share message, PDF, shortlist, 404 routing.
+// Hotel detail pages and sharing (Hotels milestone H3): share message, PDF, shortlist, 404 routing.
 import fs from "node:fs";
 import path from "node:path";
 import { renderToBuffer } from "@react-pdf/renderer";
@@ -9,10 +9,9 @@ import { HotelsPdf } from "@/components/pdf/HotelsPdf";
 import { MAX_SHORTLIST, parseShortlists } from "@/hooks/useShortlist";
 import { DEFAULT_AGENCY } from "@/lib/agency/profile";
 import { whatsappUrl } from "@/lib/format/whatsapp";
-import { HOTEL_VERIFIER_NAME } from "@/lib/hotels/config";
-import { findHotel, withVerifier } from "@/lib/hotels/data";
+import { findHotel } from "@/lib/hotels/data";
 import { demoHotels } from "@/lib/hotels/demo";
-import { distanceCredit, measureText, verifiedText } from "@/lib/hotels/labels";
+import { distanceCredit, measureText } from "@/lib/hotels/labels";
 import { hotelsFileName, hotelsWhatsappMessage } from "@/lib/hotels/share";
 import { registerPdfFonts } from "@/lib/pdf/fonts";
 import { routeDecision } from "@/lib/routing";
@@ -23,20 +22,6 @@ const by = (slug: string) => DEMO.find((h) => h.slug === slug)!;
 const five = by("demo-five-makkah"),
   economy = by("demo-economy-makkah"),
   four = by("demo-four-madinah");
-
-describe("verified line", () => {
-  test("only with a configured name and a date", () => {
-    expect(verifiedText(withVerifier(five, "Ayesha Khan"))).toBe("Verified by Ayesha Khan on 12 Dec 2026");
-    const hidden = withVerifier(five, " ");
-    expect(verifiedText(hidden)).toBeNull();
-    expect(hidden).not.toHaveProperty("verifiedAt");
-    expect(verifiedText(withVerifier(economy, "Ayesha Khan"))).toBeNull();
-  });
-
-  test("the configured name is empty or a real-looking name, never a leftover demo value", () => {
-    expect(HOTEL_VERIFIER_NAME).not.toMatch(/demo|test|todo/i);
-  });
-});
 
 describe("published distances", () => {
   test("credit and measure type", () => {
