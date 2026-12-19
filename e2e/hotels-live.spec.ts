@@ -74,7 +74,8 @@ test.describe("hotel pages as visitors get them", () => {
 
   test("every published hotel: page, distance credit, no price, only our own images", async ({ page, request }) => {
     test.skip(test.info().project.name !== "desktop" || !published.length, "run once");
-    for (const h of published) {
+    test.slow();
+    const check = async (h: (typeof published)[number]) => {
       const res = await request.get(`/hotel/${h.slug}`);
       expect(res.status(), h.slug).toBe(200);
       const html = await res.text();
@@ -87,7 +88,9 @@ test.describe("hotel pages as visitors get them", () => {
         );
       if (h.starsDiffer) expect(html, h.slug).toContain("Star rating differs between sources");
       expect(html, h.slug).not.toMatch(/Verified by|rate sheet|\b(SAR|PKR|USD)\b|undefined,/);
-    }
+    };
+    // A few at a time: quick enough for the live site without flooding it.
+    for (let i = 0; i < published.length; i += 8) await Promise.all(published.slice(i, i + 8).map(check));
     for (const path of ["/hotels", "/hotels/makkah", "/hotels/madinah", `/hotel/${published[0].slug}`]) {
       await page.goto(path);
       const images = await page.evaluate(() => [...document.images].map((i) => new URL(i.currentSrc || i.src).origin));
